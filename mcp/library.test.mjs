@@ -1,12 +1,31 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Library } from './library.mjs';
 
-test('persistent library, tracking, DLC, stats and roundtrip export', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'gamerhoard-'));
+async function withLibraryDirectory(prefix, run) {
+  const dir = await mkdtemp(join(tmpdir(), prefix));
+  try {
+    await run(dir);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+test('temporary library fixtures are removed after a failure', async () => {
+  const failure = new Error('forced fixture failure');
+  let dir;
+  await assert.rejects(withLibraryDirectory('gamerhoard-', async (created) => {
+    dir = created;
+    await writeFile(join(dir, 'library.json'), '{}');
+    throw failure;
+  }), (error) => error === failure);
+  await assert.rejects(stat(dir), { code: 'ENOENT' });
+});
+
+test('persistent library, tracking, DLC, stats and roundtrip export', () => withLibraryDirectory('gamerhoard-', async (dir) => {
   const file = join(dir, 'library.json');
   const lib = new Library(file);
   const { game, added } = await lib.add({ title: 'Hollow Knight', state: 'backlog', ownedPlatforms: ['PC'], genres: ['Metroidvania'] });
@@ -28,20 +47,18 @@ test('persistent library, tracking, DLC, stats and roundtrip export', async () =
   assert.deepEqual(await restored.importFrom(out), { added: 1, skipped: 0, total: 1 });
   assert.equal((await restored.find(game.id)).dlcs[0].completed, true);
   assert.deepEqual(await restored.importFrom(out), { added: 0, skipped: 1, total: 1 });
-});
+}));
 
-test('validation leaves existing record intact', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'gamerhoard-'));
+test('validation leaves existing record intact', () => withLibraryDirectory('gamerhoard-', async (dir) => {
   const lib = new Library(join(dir, 'library.json'));
   const { game } = await lib.add({ title: 'Celeste' });
   await assert.rejects(lib.update(game.id, { rating: 11 }), /rating/);
   assert.equal((await lib.find(game.id)).rating, null);
   await assert.rejects(lib.add({ title: '' }), /título/);
   assert.equal((await lib.games()).length, 1);
-});
+}));
 
-test('Steam achievement summary persists without changing manual progress or sessions', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'gamerhoard-achievements-'));
+test('Steam achievement summary persists without changing manual progress or sessions', () => withLibraryDirectory('gamerhoard-achievements-', async (dir) => {
   const file = join(dir, 'library.json');
   const lib = new Library(file);
   const { game } = await lib.add({ title: 'Portal 2', steamAppId: 620 });
@@ -70,10 +87,9 @@ test('Steam achievement summary persists without changing manual progress or ses
   assert.equal(await readFile(file, 'utf8'), before);
   await assert.rejects(lib.setSteamAchievements(game.id, 4, 3), /no válido/);
   assert.equal(await readFile(file, 'utf8'), before);
-});
+}));
 
-test('legacy web export maps gamer fields', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'gamerhoard-'));
+test('legacy web export maps gamer fields', () => withLibraryDirectory('gamerhoard-', async (dir) => {
   const source = join(dir, 'old.json');
   await writeFile(source, JSON.stringify({ format: 'watchhoard-export', shows: [{ tvdb_id: 42, title: 'Game', state: 'watching', is_favorite: 1, user_rating: 8, notes: 'Boss', owned_platforms: '["pc"]', genres: '["RPG"]', watched_episodes: 2, total_episodes: 4 }] }));
   const lib = new Library(join(dir, 'new.json'));
@@ -84,10 +100,9 @@ test('legacy web export maps gamer fields', async () => {
   assert.equal(game.rating, 8);
   assert.equal(game.progressPercent, 50);
   assert.deepEqual(game.genres, ['RPG']);
-});
+}));
 
-test('sessions persist, upsert idempotently, apply corrections and filter totals independently of page limit', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'gamerhoard-sessions-'));
+test('sessions persist, upsert idempotently, apply corrections and filter totals independently of page limit', () => withLibraryDirectory('gamerhoard-sessions-', async (dir) => {
   const file = join(dir, 'library.json');
   const lib = new Library(file);
   const { game } = await lib.add({ title: 'Outer Wilds', playtimeMinutes: 600 });
@@ -130,10 +145,9 @@ test('sessions persist, upsert idempotently, apply corrections and filter totals
   assert.equal(global.minutes, 42);
   assert.equal(global.sessions.length, 1);
   assert.ok(global.sessions[0].gameId && global.sessions[0].title);
-});
+}));
 
-test('session JSON import/export preserves legacy playtime baseline and merges session ids without double-counting', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'gamerhoard-session-roundtrip-'));
+test('session JSON import/export preserves legacy playtime baseline and merges session ids without double-counting', () => withLibraryDirectory('gamerhoard-session-roundtrip-', async (dir) => {
   const file = join(dir, 'library.json');
   const lib = new Library(file);
   const { game } = await lib.add({ id: 'outer-wilds', title: 'Outer Wilds', playtimeMinutes: 300 });
@@ -172,4 +186,4 @@ test('session JSON import/export preserves legacy playtime baseline and merges s
   assert.deepEqual((await old.sessions(oldGame.id)).sessions, []);
   await old.logSession('old', { sessionId: 'old:001', minutes: 10, playedAt: '2026-09-10T18:00:00Z' });
   assert.equal((await old.find('old')).playtimeMinutes, 100);
-});
+}));
