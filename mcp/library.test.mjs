@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { Library } from './library.mjs';
 
 async function withLibraryDirectory(prefix, run) {
@@ -238,6 +238,32 @@ test('a transient sharing error during replacement does not lose a write', (t) =
     assert.deepEqual((await new Library(file).games()).map(game => game.title), ['First game', 'Second game']);
   } finally {
     rename.mock.restore();
+    syncBuiltinESMExports();
+  }
+}));
+
+test('a transient marker removal error preserves a successful write and releases the lock', (t) => withLibraryDirectory('gamerhoard-release-', async (dir) => {
+  const file = join(dir, 'library.json');
+  const first = new Library(file);
+  const second = new Library(file);
+  const original = fs.rm;
+  let blocked = false;
+  const remove = t.mock.method(fs, 'rm', async (file, options) => {
+    if (!blocked && basename(file).startsWith(process.pid + '-') && !file.endsWith('.tmp')) {
+      blocked = true;
+      throw Object.assign(new Error('Lock marker is temporarily in use'), { code: 'EPERM' });
+    }
+    return original(file, options);
+  });
+  syncBuiltinESMExports();
+  try {
+    assert.equal((await first.add({ id: 'first', title: 'First game' })).added, true);
+    assert.ok(blocked, 'the lock marker removal must have failed once');
+    assert.equal((await second.add({ id: 'second', title: 'Second game' })).added, true);
+    assert.deepEqual(JSON.parse(await readFile(file, 'utf8')).games.map(game => game.id), ['first', 'second']);
+    assert.deepEqual(await fs.readdir(dir), ['library.json']);
+  } finally {
+    remove.mock.restore();
     syncBuiltinESMExports();
   }
 }));

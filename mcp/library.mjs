@@ -98,15 +98,33 @@ async function acquireLock(file) {
   }
 }
 
-async function replaceLibrary(temp, file) {
+async function retrySharingError(operation) {
   const deadline = performance.now() + 2000;
   for (;;) {
-    try { await rename(temp, file); return; }
+    try { return await operation(); }
     catch (error) {
-      // Windows can deny the replacement while a reader has the old snapshot open.
       if (!['EACCES', 'EBUSY', 'EPERM'].includes(error.code) || performance.now() >= deadline) throw error;
       await delay(25);
     }
+  }
+}
+
+async function finishLock(dir, owner) {
+  let cleanupDir = dir;
+  try {
+    // Release the active name before deleting its marker. A failed cleanup
+    // of the retired directory then cannot block the next writer.
+    const retired = dir + '.' + owner;
+    await retrySharingError(() => rename(dir, retired));
+    cleanupDir = retired;
+  } catch {
+    // If the directory cannot be moved, retry removal in place.
+  }
+  try {
+    await retrySharingError(() => releaseLock(cleanupDir, owner));
+  } catch (error) {
+    // Cleanup must not change the result of a write that already committed.
+    console.warn('Could not clean up the library lock:', error.code);
   }
 }
 
@@ -144,10 +162,11 @@ export class Library {
       if (draft.changed) {
         const temp = join(dir, owner + '.tmp');
         await writeFile(temp, JSON.stringify(draft.db, null, 2) + '\n', { mode: 0o600 });
-        await replaceLibrary(temp, this.path);
+        // Windows can deny the replacement while a reader has the old snapshot open.
+        await retrySharingError(() => rename(temp, this.path));
       }
       return result;
-    } finally { await releaseLock(dir, owner); }
+    } finally { await finishLock(dir, owner); }
   }
 
   async load() { return this.#read(true); }

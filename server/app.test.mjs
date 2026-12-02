@@ -222,8 +222,9 @@ test('two sessions without explicit ids in the same millisecond are independent'
 
 test('Copilot info serves local metadata before discovery and settings follow placement', async (t) => {
   const httpFetch = globalThis.fetch;
-  const placement = Promise.withResolvers();
-  const placementStarted = Promise.withResolvers();
+  let resolvePlacement, signalPlacementStarted;
+  const placement = new Promise(resolve => { resolvePlacement = resolve; });
+  const placementStarted = new Promise(resolve => { signalPlacementStarted = resolve; });
   const placed = 'http://127.0.0.1:8';
   const dataDir = path.join(root, 'copilot');
   const { app } = createApp({ libraryPath: path.join(dataDir, 'library.json'), dataDir, distDir: dist });
@@ -238,8 +239,8 @@ test('Copilot info serves local metadata before discovery and settings follow pl
     const target = new URL(url);
     if (target.origin === base) return httpFetch(url, options);
     if (target.pathname === '/api/placement') {
-      placementStarted.resolve();
-      return placement.promise;
+      signalPlacementStarted();
+      return placement;
     }
     assert.equal(target.pathname, '/api/hoard-copilot/capabilities');
     return target.origin === placed ? Response.json({ contract_version: 1 }) : new Response(null, { status: 503 });
@@ -251,7 +252,7 @@ test('Copilot info serves local metadata before discovery and settings follow pl
       httpFetch(origin + '/api/copilot/info').then(async response => ({
         status: response.status, json: await response.json(),
       })),
-      placementStarted.promise.then(() => 'waiting for discovery'),
+      placementStarted.then(() => 'waiting for discovery'),
     ]);
     assert.notEqual(result, 'waiting for discovery');
     assert.equal(result.status, 200);
@@ -259,13 +260,13 @@ test('Copilot info serves local metadata before discovery and settings follow pl
     assert.ok(result.json.data_space_id);
     assert.equal(result.json.panel_url, '/api/copilot/panel.js');
     const settings = httpFetch(origin + result.json.settings_url, { redirect: 'manual' });
-    await placementStarted.promise;
-    placement.resolve(Response.json({ location: 'sparks', urls: { faustus: placed } }));
+    await placementStarted;
+    resolvePlacement(Response.json({ location: 'sparks', urls: { faustus: placed } }));
     const response = await settings;
     assert.equal(response.status, 302);
     assert.equal(response.headers.get('location'), placed + '/studio/settings');
   } finally {
-    placement.resolve(Response.json({}));
+    resolvePlacement(Response.json({}));
     forgetPlacement();
   }
 });
