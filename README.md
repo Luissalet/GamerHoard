@@ -19,15 +19,15 @@ npm run build:web    # once, and after changing the client: builds apps/mobile/d
 npm run server       # starts http://127.0.0.1:5207
 ```
 
-On Windows, `GamerHoard.bat` installs missing dependencies, builds the web client if needed and opens `http://127.0.0.1:5207`. For a custom port, use `npm run server` and open that port. Set `RAWG_API_KEY` before starting the server to enable catalogue search and metadata (covers, DLC lists and where to play). The shared library, notes, sessions and Steam import work without a RAWG key.
+On Windows, `GamerHoard.bat` installs the server dependencies if `server/node_modules` is absent. If `apps/mobile/dist/index.html` is missing, it installs the root dependencies when `node_modules` is absent and runs the web build. It opens `http://127.0.0.1:5207`. For a custom port, set `GAMERHOARD_PORT`, run `npm run server` and open that port. Set `RAWG_API_KEY` before starting the server to enable catalogue search and metadata (covers, DLC lists and where to play). The shared library, notes, sessions and Steam import work without a RAWG key.
 
-The web app and the MCP server read and write the same file and notice each other's changes: a game you mark as completed in the browser is completed for Faustus, and a session Faustus logs shows up in the browser after a refresh.
+By default, the web app in shared mode and the MCP server read and write the same file and notice each other's changes: a game you mark as completed in the browser is completed for Faustus, and a session Faustus logs shows up in the browser after a refresh.
 
 ## What the web app does
 
 - **Games**: home with "Playing now", "Almost done" and "Recently added", library grid by status (backlog, playing, paused, completed, dropped), search, sort (recent, A-Z, hours), favourites, genre filter and a weighted "what do I play now?" picker. Long-press a game for quick actions.
 - **Game page**: one-tap status, rating (1–10), personal notes, owned platforms, custom lists, a DLC checklist when RAWG lists the expansions, and Metacritic, store links, trailers, screenshots and similar games when available. In shared mode, log **play sessions** with minutes and an optional note.
-- **Saved Steam achievements**: in shared mode, the Achievements tab for a library game linked to Steam shows the snapshot date, overall unlocked/total progress, names, descriptions and known unlock dates. Search and unlocked/locked filters have their own result count and pages of 20. The overall progress stays the same. The tab distinguishes a missing snapshot from one with a summary only and reads local data.
+- **Saved Steam achievements**: in shared mode, the Achievements tab for a library game linked to Steam shows the snapshot date when available, overall unlocked/total progress, names, descriptions and known unlock dates. Search and unlocked/locked filters have their own result count and pages of 20. The overall progress stays the same. The tab distinguishes a missing snapshot from one with a summary only and reads local data.
 - **Explore**: search RAWG, trends, new releases, popular and top rated, by genre and platform; add straight to the backlog.
 - **Stats and profile**: totals, hours, completion, top genres, platforms and studios, games with most DLC.
 - **History**: recent activity by day, including logged sessions with minutes in shared mode.
@@ -63,12 +63,12 @@ Each context request captures the screen and pending fields before its native re
 - `gamer_remove`: delete a game from the library. Requires `confirm: true`.
 - `gamer_dlc`: record expansions by title and mark them complete. The [REST DLC endpoint](docs/API.md#library) also exposes the optional catalogue position (`number`) used by the web checklist.
 - `gamer_log_session`, `gamer_sessions`: record local play sessions and query their history for one game or the whole library. To correct a session, reuse its required `sessionId` for the same game and send the new total minutes and `playedAt` in ISO 8601 with a timezone. Filters accept UTC dates or ISO timestamps with inclusive endpoints. `limit` affects returned rows while `total` and `minutes` cover every matching session.
-- `gamer_stats`, `gamer_backlog`: summaries and deterministic backlog suggestions.
+- `gamer_stats` summarises the library. `gamer_backlog` gives deterministic suggestions from backlog and paused games by default. Set `includePaused: false` to exclude paused games.
 - `gamer_activity`: a local activity recap for an inclusive date range, ranked by minutes per game and grouped by UTC day. Only dated sessions count. See [Activity recaps](docs/ACTIVITY.md).
 - `gamer_search_catalog`, `gamer_add_from_catalog`: optional RAWG metadata (needs `RAWG_API_KEY` in the MCP process).
 - `gamer_import_steam`: pass a SteamID64 and Steam Web API key **in the call** to import a public library and playtime. `syncExistingPlaytime: true` refreshes playtime of existing Steam-linked games without counting logged sessions twice. The key is not stored in JSON or logs.
 - `gamer_sync_steam_achievements`, `gamer_achievements`: refresh the saved snapshot for a game linked to Steam using a SteamID64 and a key passed in the call, or browse the saved achievements with text search, an unlock filter and paging.
-- `gamer_import_json`, `gamer_export_json`: add games from a GamerHoard or legacy `watchhoard-export` file (up to 25 MiB), or export the whole shared library. Import keeps existing games and adds any missing sessions from the file; a rejected import leaves the library unchanged. Export creates a new file without overwriting an existing one.
+- `gamer_import_json`, `gamer_export_json`: add games from a GamerHoard or legacy `watchhoard-export` file (up to 25 MiB), or export the whole shared library. Import adds missing sessions to existing games when the file is a GamerHoard export; a rejected import leaves the library unchanged. Export creates a new file without overwriting an existing one.
 
 Statuses are `backlog`, `playing`, `paused`, `completed` and `dropped`. The web app shows them as Backlog, Playing, Paused, Completed and Dropped.
 
@@ -103,7 +103,7 @@ npm run typecheck    # the Expo client
 
 - The MCP tools and shared REST API operate on the shared local game library. Browser collections and cloud accounts use their own data sources.
 - The achievement panel uses the shared local library. Updating a snapshot is the explicit Steam MCP/API operation.
-- In shared mode, Clear data resets browser storage for historical collections, including the browser library, and keeps the shared games. Settings has a separate export for browser collections. That export may also contain shared game and history rows.
+- In shared mode, Clear data resets browser storage for historical collections, including the browser library, and keeps the shared games. In browser and cloud modes, Clear data removes library data from the active source. Settings has a separate export for browser collections. That export may also contain shared game and history rows.
 - Online catalogue requests in shared mode use the server's RAWG key. Saved cover URLs, including those from Steam imports, can still be displayed without it.
 - The iOS/Android runtime and real cloud connectivity need their configured environment; typechecking and the contract fixtures are separate from that.
 

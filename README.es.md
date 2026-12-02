@@ -19,15 +19,15 @@ npm run build:web    # una vez, y tras cambiar el cliente: genera apps/mobile/di
 npm run server       # arranca http://127.0.0.1:5207
 ```
 
-En Windows, `GamerHoard.bat` instala las dependencias que falten, compila el cliente web si hace falta y abre `http://127.0.0.1:5207`. Para usar otro puerto, ejecuta `npm run server` y abre ese puerto. Define `RAWG_API_KEY` antes de arrancar el servidor para activar la búsqueda en el catálogo y sus metadatos (portadas, listas de DLC y dónde jugar). La biblioteca compartida, las notas, las sesiones y la importación de Steam funcionan sin clave de RAWG.
+En Windows, `GamerHoard.bat` instala las dependencias del servidor si no existe `server/node_modules`. Si falta `apps/mobile/dist/index.html`, instala las dependencias de la raíz cuando no existe `node_modules` y compila el cliente web. Abre `http://127.0.0.1:5207`. Para usar otro puerto, define `GAMERHOARD_PORT`, ejecuta `npm run server` y abre ese puerto. Define `RAWG_API_KEY` antes de arrancar el servidor para activar la búsqueda en el catálogo y sus metadatos (portadas, listas de DLC y dónde jugar). La biblioteca compartida, las notas, las sesiones y la importación de Steam funcionan sin clave de RAWG.
 
-La app web y el servidor MCP leen y escriben el mismo archivo y se enteran de los cambios del otro: un juego que marcas como completado en el navegador queda completado para Faustus, y una sesión que registra Faustus aparece en el navegador al refrescar.
+Por defecto, la app web en modo compartido y el servidor MCP leen y escriben el mismo archivo y se enteran de los cambios del otro: un juego que marcas como completado en el navegador queda completado para Faustus, y una sesión que registra Faustus aparece en el navegador al refrescar.
 
 ## Qué hace la app web
 
 - **Juegos**: inicio con «Jugando ahora», «A punto de acabar» y «Añadidos recientes»; rejilla por estado (pendiente, jugando, pausado, completado, abandonado), búsqueda, orden (recientes, A-Z, horas), favoritos, filtro por género y el selector ponderado «¿a qué juego ahora?». Mantén pulsado un juego para las acciones rápidas.
 - **Ficha del juego**: cambio de estado con un toque, nota (1–10), notas personales, plataformas que tienes, listas personalizadas, lista de DLC cuando RAWG ofrece las expansiones y, según disponibilidad, Metacritic, enlaces a tiendas, tráileres, capturas y juegos similares. En el modo compartido puedes registrar **sesiones de juego** con minutos y una nota opcional.
-- **Logros guardados de Steam**: en el modo compartido, la pestaña Logros de un juego de la biblioteca vinculado a Steam muestra la fecha de la instantánea, el progreso global (desbloqueados/total), los nombres, las descripciones y las fechas de desbloqueo conocidas. La búsqueda y los filtros de desbloqueados o pendientes tienen su propio recuento y páginas de 20. El progreso global se conserva. La pestaña distingue una instantánea ausente de otra con solo el resumen y consulta los datos locales.
+- **Logros guardados de Steam**: en el modo compartido, la pestaña Logros de un juego de la biblioteca vinculado a Steam muestra la fecha de la instantánea cuando está disponible, el progreso global (desbloqueados/total), los nombres, las descripciones y las fechas de desbloqueo conocidas. La búsqueda y los filtros de desbloqueados o pendientes tienen su propio recuento y páginas de 20. El progreso global se conserva. La pestaña distingue una instantánea ausente de otra con solo el resumen y consulta los datos locales.
 - **Explora**: busca en RAWG, tendencias, novedades, populares y mejor valorados, por género y plataforma; añade juegos directamente a la lista de pendientes.
 - **Stats y perfil**: totales, horas, completado, géneros, plataformas y estudios más frecuentes, juegos con más DLC.
 - **Historial**: actividad reciente por días, incluidas las sesiones registradas con sus minutos en el modo compartido.
@@ -63,12 +63,12 @@ Cada petición de contexto captura la pantalla y los campos pendientes antes de 
 - `gamer_remove`: borra un juego de la biblioteca. Exige `confirm: true`.
 - `gamer_dlc`: registra expansiones por título y las marca como completadas. La [ruta REST de DLC](docs/API.md#library) también admite la posición opcional en el catálogo (`number`) que usa la lista web.
 - `gamer_log_session`, `gamer_sessions`: registran sesiones locales y consultan el historial de un juego o de toda la biblioteca. Para corregir una sesión, reutiliza su `sessionId` obligatorio en el mismo juego y envía el nuevo total de minutos y `playedAt` en ISO 8601 con zona horaria. Los filtros aceptan fechas UTC o marcas ISO con extremos inclusivos. `limit` afecta a las filas devueltas, mientras que `total` y `minutes` cubren todas las sesiones que encajan.
-- `gamer_stats`, `gamer_backlog`: resúmenes y sugerencias deterministas de juegos pendientes o pausados.
+- `gamer_stats` resume la biblioteca. `gamer_backlog` da sugerencias deterministas de juegos pendientes y pausados por defecto. Con `includePaused: false`, excluye los pausados.
 - `gamer_activity`: resumen de actividad de un rango de fechas inclusivo, ordenado por minutos y agrupado por día UTC. Solo cuentan las sesiones con fecha. Ver [Resúmenes de actividad](docs/ACTIVITY.md).
 - `gamer_search_catalog`, `gamer_add_from_catalog`: metadatos opcionales de RAWG (necesitan `RAWG_API_KEY` en el proceso MCP).
 - `gamer_import_steam`: pasa un SteamID64 y la Web API key **en la llamada** para importar una biblioteca pública y las horas. `syncExistingPlaytime: true` refresca las horas de juegos ya enlazados sin contar dos veces las sesiones registradas. La key no se guarda en el JSON ni en logs.
 - `gamer_sync_steam_achievements`, `gamer_achievements`: actualizan la instantánea de un juego vinculado a Steam con un SteamID64 y una clave en la llamada, o consultan los logros guardados con búsqueda, filtro de desbloqueo y paginación.
-- `gamer_import_json`, `gamer_export_json`: añaden juegos desde un archivo de GamerHoard o del formato antiguo `watchhoard-export` (hasta 25 MiB), o exportan toda la biblioteca compartida. La importación conserva los juegos existentes y añade las sesiones del archivo que falten; una importación rechazada deja la biblioteca intacta. La exportación crea un archivo nuevo sin sobrescribir otro.
+- `gamer_import_json`, `gamer_export_json`: añaden juegos desde un archivo de GamerHoard o del formato antiguo `watchhoard-export` (hasta 25 MiB), o exportan toda la biblioteca compartida. Al importar una exportación de GamerHoard se añaden a los juegos existentes las sesiones que falten; una importación rechazada deja la biblioteca intacta. La exportación crea un archivo nuevo sin sobrescribir otro.
 
 Los estados son `backlog`, `playing`, `paused`, `completed` y `dropped`. La app web los muestra como Pendiente, Jugando, Pausado, Completado y Abandonado.
 
@@ -103,7 +103,7 @@ npm run typecheck    # el cliente Expo
 
 - Las herramientas MCP y la API REST compartida operan sobre la biblioteca local compartida de juegos. Las colecciones del navegador y las cuentas en la nube tienen sus propias fuentes de datos.
 - El panel de logros usa la biblioteca local compartida. Actualizar la instantánea es la operación explícita MCP/API de Steam.
-- En el modo compartido, Borrar datos vacía el almacenamiento de las colecciones históricas del navegador, incluida la biblioteca del navegador, y conserva los juegos compartidos. Ajustes ofrece una exportación específica de las colecciones del navegador. Esta también puede incluir juegos y entradas de historial de la biblioteca compartida.
+- En el modo compartido, Borrar datos vacía el almacenamiento de las colecciones históricas del navegador, incluida la biblioteca del navegador, y conserva los juegos compartidos. En los modos de navegador y nube, Borrar datos elimina los datos de la biblioteca de la fuente activa. Ajustes ofrece una exportación específica de las colecciones del navegador. Esta también puede incluir juegos y entradas de historial de la biblioteca compartida.
 - Las consultas al catálogo en el modo compartido usan la clave de RAWG del servidor. Las URL de portadas guardadas, incluidas las de las importaciones de Steam, se pueden mostrar sin esa clave.
 - El funcionamiento en iOS/Android y la conexión a una nube real requieren su entorno configurado; la comprobación de tipos y los fixtures de contrato son aparte.
 

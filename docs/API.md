@@ -1,6 +1,6 @@
 # GamerHoard local API
 
-`node server/index.mjs` (default `http://127.0.0.1:5207`) serves the built web client and a small REST API over the same library file as the MCP tools (`~/.gamerhoard/library.json`, or `GAMERHOARD_DATA_FILE`). The server listens on `127.0.0.1`. `GAMERHOARD_ALLOWED_HOSTS` adds accepted HTTP host names. Errors are `{ "error": "..." }` with the HTTP status.
+`node server/index.mjs` (default `http://127.0.0.1:5207`) serves the built web client and a REST API. By default, REST and MCP use `~/.gamerhoard/library.json`. To share a different file, set `GAMERHOARD_DATA_FILE` to the same path in both processes. Setting `GAMERHOARD_DATA_DIR` on its own can change the web server's library path to `library.json` in that directory. MCP still uses its default path. The server listens on `127.0.0.1`. `GAMERHOARD_ALLOWED_HOSTS` adds accepted HTTP host names. Errors are `{ "error": "..." }` with the HTTP status.
 
 Games include `tvdbId`, the numeric ID used by the web client. It is the RAWG ID when available, `2000000000 + appid` for a Steam game without a RAWG ID, or a stable hash-based ID for a manual game. Pass either the library ID or `tvdbId` as `:id`.
 
@@ -25,7 +25,7 @@ Games include `tvdbId`, the numeric ID used by the web client. It is the RAWG ID
 | `GET /api/activity?from&to&limit` | activity recap |
 | `GET /api/backlog?genre&platform&includePaused&limit` | backlog suggestions |
 | `GET /api/export` | the whole library as JSON |
-| `POST /api/import` | atomic additive import of a library JSON up to 25 MiB (413 above the limit). Adds missing sessions to existing games while preserving their other data. |
+| `POST /api/import` | atomic additive import of a library JSON up to 25 MiB (413 above the limit). A GamerHoard export can add missing sessions to existing games. It keeps existing session edits and game metadata. When a session is added, the library derives the base playtime if needed, recalculates total minutes and updates the game's modification timestamp. |
 
 ## Catalogue and Steam
 
@@ -65,4 +65,4 @@ Shared games and sessions use the REST/MCP library. Lists and other historical b
 
 The repository includes the shared packages and the cloud schema in `supabase/`. Cloud mode requires a configured backend.
 
-The shared data source's REST client reads `EXPO_PUBLIC_GAMERHOARD_URL` when present at runtime and otherwise uses relative URLs. Steam import, RAWG, shared export and copilot use same-origin URLs.
+The shared data source's REST client reads `EXPO_PUBLIC_GAMERHOARD_URL` when present at runtime and otherwise uses relative URLs. In shared web mode, Steam profile import, RAWG catalogue requests, shared export and copilot use same-origin URLs. In browser and cloud modes, the client can query RAWG directly with the public build key.
