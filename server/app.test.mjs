@@ -186,8 +186,11 @@ test('serves the SPA with the Faustus launcher and the copilot routes', async (t
   assert.equal(launcher.status, 200);
   assert.ok(launcher.text.includes('hoardCopilot'));
   const info = await call('GET', '/api/copilot/info');
-  assert.equal(info.status, 503);
-  assert.equal(info.json.code, 'copilot_unavailable');
+  assert.equal(info.status, 200);
+  assert.equal(info.json.app_id, 'gamerhoard');
+  const panel = await call('GET', info.json.panel_url);
+  assert.equal(panel.status, 503);
+  assert.equal(panel.json.code, 'copilot_unavailable');
   assert.ok(upstreamPaths.includes('/api/placement'));
   assert.ok(upstreamPaths.includes('/api/hoard-copilot/capabilities'));
   assert.equal((await call('GET', '/api/unknown')).status, 404);
@@ -201,4 +204,68 @@ test('rejects foreign hosts', async () => {
     });
   });
   assert.equal(res, 403);
+});
+
+test('two sessions without explicit ids in the same millisecond are independent', async (t) => {
+  const added = await call('POST', '/api/games', { title: 'Session id test game' });
+  const sessionsUrl = '/api/games/' + added.json.game.id + '/sessions';
+  t.mock.method(Date, 'now', () => 1_800_000_000_000);
+  const first = await call('POST', sessionsUrl, { minutes: 10 });
+  const second = await call('POST', sessionsUrl, { minutes: 20 });
+  assert.equal(first.status, 201);
+  assert.equal(second.status, 201);
+  assert.notEqual(first.json.session.sessionId, second.json.session.sessionId);
+  const found = await call('GET', sessionsUrl);
+  assert.equal(found.json.total, 2);
+  assert.equal(found.json.minutes, 30);
+});
+
+test('Copilot info serves local metadata before discovery and settings follow placement', async (t) => {
+  const httpFetch = globalThis.fetch;
+  const placement = Promise.withResolvers();
+  const placementStarted = Promise.withResolvers();
+  const placed = 'http://127.0.0.1:8';
+  const dataDir = path.join(root, 'copilot');
+  const { app } = createApp({ libraryPath: path.join(dataDir, 'library.json'), dataDir, distDir: dist });
+  const isolated = await new Promise(resolve => {
+    const listener = app.listen(0, '127.0.0.1', () => resolve(listener));
+  });
+  const origin = 'http://127.0.0.1:' + isolated.address().port;
+  t.after(() => { isolated.closeAllConnections(); isolated.close(); });
+  const { forgetPlacement } = await import('./hoard-commons/placement.js');
+  forgetPlacement();
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    const target = new URL(url);
+    if (target.origin === base) return httpFetch(url, options);
+    if (target.pathname === '/api/placement') {
+      placementStarted.resolve();
+      return placement.promise;
+    }
+    assert.equal(target.pathname, '/api/hoard-copilot/capabilities');
+    return target.origin === placed ? Response.json({ contract_version: 1 }) : new Response(null, { status: 503 });
+  });
+
+  // Let the test fail promptly if this metadata request starts discovery.
+  try {
+    const result = await Promise.race([
+      httpFetch(origin + '/api/copilot/info').then(async response => ({
+        status: response.status, json: await response.json(),
+      })),
+      placementStarted.promise.then(() => 'waiting for discovery'),
+    ]);
+    assert.notEqual(result, 'waiting for discovery');
+    assert.equal(result.status, 200);
+    assert.equal(result.json.app_id, 'gamerhoard');
+    assert.ok(result.json.data_space_id);
+    assert.equal(result.json.panel_url, '/api/copilot/panel.js');
+    const settings = httpFetch(origin + result.json.settings_url, { redirect: 'manual' });
+    await placementStarted.promise;
+    placement.resolve(Response.json({ location: 'sparks', urls: { faustus: placed } }));
+    const response = await settings;
+    assert.equal(response.status, 302);
+    assert.equal(response.headers.get('location'), placed + '/studio/settings');
+  } finally {
+    placement.resolve(Response.json({}));
+    forgetPlacement();
+  }
 });

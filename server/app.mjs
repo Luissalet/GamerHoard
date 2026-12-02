@@ -2,10 +2,10 @@
 // library file as the MCP tools (mcp/library.mjs); no storage logic lives here.
 import express from 'express';
 import fs from 'node:fs';
-import os from 'node:os';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Library, DATA_PATH } from '../mcp/library.mjs';
+import { Library, DATA_PATH, MAX_IMPORT_BYTES } from '../mcp/library.mjs';
 import { searchCatalog, addFromCatalog, steamImport, steamAchievements, resolveSteamId } from '../mcp/integrations.mjs';
 import * as family from './hoard-link.js';
 import { createGuard, installSpa, installErrorHandlers } from './hoard-commons/express.js';
@@ -46,7 +46,7 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
   const library = new Library(libraryPath);
   family.configure({ app: 'gamerhoard', dataDir });
 
-  // The library file is read-modify-written whole, so API calls run one at a time.
+  // Keep API requests ordered, including catalogue calls that set a request-specific key.
   let tail = Promise.resolve();
   const serial = (fn) => {
     const run = tail.then(fn, fn);
@@ -72,7 +72,7 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
   const app = express();
   app.disable('x-powered-by');
   app.use(createGuard({ port, allowedHosts: allowedHosts ?? config.allowedHosts }));
-  app.use(express.json({ limit: '25mb' }));
+  app.use(express.json({ limit: MAX_IMPORT_BYTES }));
   const api = express.Router();
 
   api.get('/health', route(async (req, res) => {
@@ -113,7 +113,7 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
   api.post('/games/:id/sessions', route(async (req, res) => {
     const game = await gameById(req.params.id);
     const body = { ...(req.body || {}) };
-    if (!body.sessionId) body.sessionId = `web-${Date.now().toString(36)}`;
+    if (!body.sessionId) body.sessionId = `web-${randomUUID()}`;
     if (!body.playedAt) body.playedAt = new Date().toISOString();
     res.status(201).json(await library.logSession(game.id, body));
   }));
@@ -178,9 +178,7 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     res.json({ ...db, exportedAt: new Date().toISOString() });
   }));
   api.post('/import', route(async (req, res) => {
-    const tmp = path.join(os.tmpdir(), `gamerhoard-import-${process.pid}-${Date.now()}.json`);
-    fs.writeFileSync(tmp, JSON.stringify(req.body ?? {}), { mode: 0o600 });
-    try { res.json(await library.importFrom(tmp)); } finally { fs.rmSync(tmp, { force: true }); }
+    res.json(await library.importData(req.body ?? {}));
   }));
 
   app.use('/api', api);

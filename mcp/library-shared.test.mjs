@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Library } from './library.mjs';
@@ -52,4 +54,43 @@ test('add and update keep studio, DLC total and cover; list pages with an offset
   await assert.rejects(lib.update(first.id, { dlcTotal: -1 }), /dlcTotal/);
   const page = await lib.list({ limit: 2, offset: 2 });
   assert.deepEqual([page.total, page.games.map(g => g.title)], [3, ['C']]);
+});
+test('concurrent library writers in different processes keep every addition', { timeout: 180000 }, async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'gamerhoard-writers-'));
+  const file = join(dir, 'library.json');
+  const writer = `
+    import { once } from 'node:events';
+    const [moduleUrl, file, name] = process.argv.slice(1);
+    const { Library } = await import(moduleUrl);
+    const library = new Library(file);
+    for (let i = 0; i < 10; i++) {
+      const go = once(process, 'message');
+      process.send('ready');
+      await go;
+      await library.add({ title: name + '-' + i });
+    }
+    process.disconnect();
+  `;
+  const children = ['left', 'right'].map(name => spawn(process.execPath, [
+    '--input-type=module', '--eval', writer, new URL('./library.mjs', import.meta.url).href, file, name,
+  ], { stdio: ['ignore', 'ignore', 'inherit', 'ipc'], windowsHide: true }));
+  const exited = children.map(child => once(child, 'exit'));
+  t.after(async () => {
+    for (const child of children) if (child.exitCode === null && child.signalCode === null) child.kill();
+    await Promise.all(exited);
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  let ready = children.map(child => once(child, 'message'));
+  for (let i = 0; i < 10; i++) {
+    await Promise.race([
+      Promise.all(ready),
+      ...exited.map(exit => exit.then(([code]) => { throw new Error('Writer exited early: ' + code); })),
+    ]);
+    ready = children.map(child => once(child, 'message'));
+    for (const child of children) child.send('go');
+  }
+  assert.deepEqual(await Promise.all(exited), [[0, null], [0, null]]);
+  const expected = ['left', 'right'].flatMap(name => Array.from({ length: 10 }, (_, i) => name + '-' + i));
+  assert.deepEqual((await new Library(file).games()).map(game => game.title).sort(), expected.sort());
 });

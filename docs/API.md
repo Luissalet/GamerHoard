@@ -17,7 +17,7 @@ Games are returned in the library shape plus `tvdbId`, a numeric id the web clie
 | `DELETE /api/games/:id` | remove the game |
 | `PUT /api/games/:id/dlc` | `{ title, completed, number? }` mark a DLC |
 | `GET /api/games/:id/sessions?from&to&limit` | play sessions of a game |
-| `POST /api/games/:id/sessions` | `{ minutes, playedAt?, notes?, sessionId? }` log a session (id and time are filled in when missing) |
+| `POST /api/games/:id/sessions` | `{ minutes, playedAt?, notes?, sessionId? }` log a session (a unique ID and the current time are filled in when missing) |
 | `GET /api/games/:id/achievements?unlocked&query&offset&limit` | saved Steam achievements; `summary` contains the global snapshot `{ unlocked, total }` or null, while `total` counts filtered results independently of paging. `available` distinguishes an individual list from a summary-only or absent snapshot; `syncedAt` is its saved timestamp. Also returned by `gamer_achievements`. |
 | `POST /api/games/:id/steam-achievements` | `{ steamId, apiKey }` refresh them (the key is not stored) |
 | `GET /api/sessions?from&to&limit` | sessions of every game |
@@ -25,7 +25,7 @@ Games are returned in the library shape plus `tvdbId`, a numeric id the web clie
 | `GET /api/activity?from&to&limit` | activity recap |
 | `GET /api/backlog?genre&platform&includePaused&limit` | backlog suggestions |
 | `GET /api/export` | the whole library as JSON |
-| `POST /api/import` | additive import of a library JSON |
+| `POST /api/import` | atomic additive import of a library JSON up to 25 MiB (413 above the limit) |
 
 ## Catalogue and Steam
 
@@ -42,12 +42,13 @@ Installed automatically by the shared server helpers after `family.configure`:
 
 | Route | Purpose |
 |-------|---------|
-| `GET /api/copilot/info` | app id and name, panel URL, Faustus settings URL (503 with `copilot_unavailable` when no candidate responds with copilot capabilities) |
+| `GET /api/copilot/info` | local app and data-space metadata, panel URL, and a local settings URL. No upstream lookup. |
 | `GET /api/copilot/panel.js` | the `faustus-chat` element, relayed from Faustus |
+| `GET /api/copilot/settings` | redirects to the settings page on the selected Faustus endpoint |
 | `ALL /api/copilot/proxy` | relay of the chat requests, including streaming |
 | `GET /api/copilot/launcher.js` | the floating button and side panel, injected as `<script type="module">` into every HTML page |
 
-Discovery checks the configured endpoints first, followed by the address reported by the Hub when the copilot has been moved. The launcher is served locally even when discovery fails.
+Discovery checks the configured endpoints first, followed by the address reported by the Hub when the copilot has been moved. The panel, settings and proxy return 503 with `copilot_unavailable` when no candidate responds with copilot capabilities.
 
 The client side is `window.hoardCopilot` (`apps/mobile/src/copilot.ts`, context builders in `apps/mobile/src/copilotContext.ts`):
 

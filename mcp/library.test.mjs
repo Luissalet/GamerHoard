@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -186,4 +188,56 @@ test('session JSON import/export preserves legacy playtime baseline and merges s
   assert.deepEqual((await old.sessions(oldGame.id)).sessions, []);
   await old.logSession('old', { sessionId: 'old:001', minutes: 10, playedAt: '2026-09-10T18:00:00Z' });
   assert.equal((await old.find('old')).playtimeMinutes, 100);
+}));
+
+test('a rejected import leaves the existing library unchanged', () => withLibraryDirectory('gamerhoard-import-rollback-', async (dir) => {
+  const file = join(dir, 'library.json');
+  const lib = new Library(file);
+  const original = await lib.add({ id: 'existing', title: 'Existing game' });
+  const before = await readFile(file, 'utf8');
+  const source = join(dir, 'import.json');
+  await writeFile(source, JSON.stringify({
+    format: 'gamerhoard-library', version: 1, games: [
+      { id: original.game.id, title: original.game.title, playtimeMinutes: 10,
+        sessions: [{ sessionId: 'new-session', minutes: 10, playedAt: '2026-09-10T18:00:00Z' }] },
+      { id: 'valid', title: 'Valid game', rating: 7 },
+      { id: 'invalid', title: 'Invalid game', rating: 11 },
+    ],
+  }));
+  await assert.rejects(lib.importFrom(source), /rating/);
+  assert.deepEqual((await lib.list()).games.map(({ id, sessions }) => ({ id, sessions })), [{ id: 'existing', sessions: [] }]);
+  assert.equal(await readFile(file, 'utf8'), before);
+}));
+
+test('an oversized JSON file is rejected at the library import boundary', () => withLibraryDirectory('gamerhoard-import-size-', async (dir) => {
+  const source = join(dir, 'import.json');
+  const lib = new Library(join(dir, 'library.json'));
+  const json = JSON.stringify({ format: 'gamerhoard-library', version: 1, games: [{ title: 'Too large' }] });
+  await writeFile(source, json.padEnd(25 * 1024 * 1024 + 1));
+  await assert.rejects(lib.importFrom(source), /25 MiB/);
+  assert.equal((await lib.list()).total, 0);
+}));
+
+test('a transient sharing error during replacement does not lose a write', (t) => withLibraryDirectory('gamerhoard-sharing-', async (dir) => {
+  const file = join(dir, 'library.json');
+  const lib = new Library(file);
+  await lib.add({ title: 'First game' });
+  const original = fs.rename;
+  let blocked = false;
+  const rename = t.mock.method(fs, 'rename', async (source, destination) => {
+    if (destination === file && !blocked) {
+      blocked = true;
+      throw Object.assign(new Error('File is still open for reading'), { code: 'EPERM' });
+    }
+    return original(source, destination);
+  });
+  syncBuiltinESMExports();
+  try {
+    await lib.add({ title: 'Second game' });
+    assert.ok(blocked);
+    assert.deepEqual((await new Library(file).games()).map(game => game.title), ['First game', 'Second game']);
+  } finally {
+    rename.mock.restore();
+    syncBuiltinESMExports();
+  }
 }));

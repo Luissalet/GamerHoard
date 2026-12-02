@@ -67,7 +67,7 @@ Each context request captures the screen and pending fields before its native re
 - `gamer_search_catalog`, `gamer_add_from_catalog`: optional RAWG metadata (needs `RAWG_API_KEY` in the MCP process).
 - `gamer_import_steam`: pass a SteamID64 and Steam Web API key **in the call** to import a public library and playtime. `syncExistingPlaytime: true` refreshes playtime of existing Steam-linked games without counting logged sessions twice. The key is not stored in JSON or logs.
 - `gamer_sync_steam_achievements`, `gamer_achievements`: refresh and browse one Steam game's individual achievements.
-- `gamer_import_json`, `gamer_export_json`: additive import and export. GamerHoard exports and the old `watchhoard-export` format are accepted; existing entries are skipped. Exports create new files and never overwrite one.
+- `gamer_import_json`, `gamer_export_json`: additive import and export. Imports accept GamerHoard exports and the old `watchhoard-export` format up to 25 MiB. Existing games keep their fields and can receive missing sessions. A rejected import leaves the library unchanged. Exports create new files and never overwrite one.
 
 Statuses are `backlog`, `playing`, `paused`, `completed` and `dropped`. The web app shows them as Backlog, Playing, Paused, Completed and Dropped.
 

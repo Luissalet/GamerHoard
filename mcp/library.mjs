@@ -1,9 +1,11 @@
-import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
+import { mkdir, open, readdir, rename, rm, rmdir, writeFile } from 'node:fs/promises';
+import { setTimeout as delay } from 'node:timers/promises';
 import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
 import { randomUUID } from 'node:crypto';
 
 export const DATA_PATH = process.env.GAMERHOARD_DATA_FILE || join(homedir(), '.gamerhoard', 'library.json');
+export const MAX_IMPORT_BYTES = 25 * 1024 * 1024;
 export const STATES = ['backlog', 'playing', 'paused', 'completed', 'dropped'];
 const FORMAT = 'gamerhoard-library';
 const now = () => new Date().toISOString();
@@ -36,45 +38,129 @@ function filterDate(value, name, endOfDay = false) {
 }
 function sessionTotal(game) { return (Array.isArray(game.sessions) ? game.sessions : []).reduce((sum, s) => sum + s.minutes, 0); }
 
-export class Library {
-  constructor(path = DATA_PATH) { this.path = path; this.db = null; this.stamp = null; }
-  // The file can be changed by another process (MCP server, local web server): re-read it when it did.
-  async fileStamp() {
-    try { const s = await stat(this.path); return `${s.mtimeMs}:${s.size}`; } catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+
+function findGame(games, id) {
+  const game = games.find(g => g.id === id || (g.rawgId && String(g.rawgId) === String(id)) || (g.steamAppId && 'steam:' + g.steamAppId === id));
+  if (!game) throw new Error('Juego no encontrado: ' + id);
+  return game;
+}
+
+async function releaseLock(dir, owner) {
+  if (owner) {
+    await rm(join(dir, owner + '.tmp'), { force: true });
+    await rm(join(dir, owner), { force: true });
   }
-  async load() {
-    const stamp = await this.fileStamp();
-    if (this.db && stamp === this.stamp) return this.db;
-    try {
-      const parsed = JSON.parse(await readFile(this.path, 'utf8'));
-      if (parsed.format !== FORMAT || parsed.version !== 1 || !Array.isArray(parsed.games)) throw new Error('formato no reconocido');
-      this.db = parsed;
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw new Error(`No se puede abrir ${this.path}: ${error.message}`);
-      this.db = blank();
+  try { await rmdir(dir); }
+  catch (error) {
+    if (!['ENOENT', 'ENOTEMPTY', 'EEXIST'].includes(error.code)) throw error;
+  }
+}
+
+async function clearStaleLock(dir) {
+  let entries;
+  try { entries = await readdir(dir); }
+  catch (error) { if (error.code === 'ENOENT') return; throw error; }
+  const owner = entries.find(name => /^[1-9]\d*-[0-9a-f-]{36}$/.test(name));
+  if (!owner) {
+    // A previous release may have removed the marker just before rmdir.
+    if (!entries.length) await releaseLock(dir);
+    return;
+  }
+  try { process.kill(Number(owner.split('-')[0]), 0); }
+  catch (error) { if (error.code === 'ESRCH') await releaseLock(dir, owner); }
+}
+
+async function acquireLock(file) {
+  const dir = file + '.lock';
+  const owner = process.pid + '-' + randomUUID();
+  const candidate = dir + '.' + owner;
+  await mkdir(dirname(file), { recursive: true });
+  await mkdir(candidate);
+  try {
+    // Publish a populated directory in one step. A stale cleaner can remove
+    // only its observed owner and can never remove a populated newer lock.
+    await writeFile(join(candidate, owner), '');
+    const deadline = performance.now() + 15000;
+    for (;;) {
+      try { await rename(candidate, dir); return { dir, owner }; }
+      catch (error) {
+        if (!['EEXIST', 'ENOTEMPTY', 'EACCES', 'EPERM'].includes(error.code)) throw error;
+      }
+      await clearStaleLock(dir);
+      if (performance.now() >= deadline) {
+        throw Object.assign(new Error('La biblioteca está ocupada'), { status: 503, expose: true });
+      }
+      await delay(25);
     }
-    this.stamp = stamp;
-    return this.db;
+  } catch (error) {
+    await releaseLock(candidate, owner);
+    throw error;
   }
-  async save() {
-    await mkdir(dirname(this.path), { recursive: true });
-    const temp = `${this.path}.${process.pid}.${randomUUID()}.tmp`;
-    await writeFile(temp, JSON.stringify(this.db, null, 2) + '\n', { mode: 0o600 });
-    await rename(temp, this.path);
-    this.stamp = await this.fileStamp();
+}
+
+async function replaceLibrary(temp, file) {
+  const deadline = performance.now() + 2000;
+  for (;;) {
+    try { await rename(temp, file); return; }
+    catch (error) {
+      // Windows can deny the replacement while a reader has the old snapshot open.
+      if (!['EACCES', 'EBUSY', 'EPERM'].includes(error.code) || performance.now() >= deadline) throw error;
+      await delay(25);
+    }
   }
+}
+
+export class Library {
+  #snapshot = null;
+  constructor(path = DATA_PATH) { this.path = path; }
+
+  async #read(cache = false) {
+    let file;
+    try {
+      file = await open(this.path, 'r');
+      // Key the cache to the opened file, even if a writer replaces its path
+      // between the stat and the read.
+      let stamp;
+      if (cache) {
+        const { dev, ino, mtimeNs, size } = await file.stat({ bigint: true });
+        stamp = [dev, ino, mtimeNs, size].join(':');
+        if (this.#snapshot?.stamp === stamp) return this.#snapshot.db;
+      }
+      const db = JSON.parse(await file.readFile('utf8'));
+      if (db.format !== FORMAT || db.version !== 1 || !Array.isArray(db.games)) throw new Error('formato no reconocido');
+      if (cache) this.#snapshot = { stamp, db };
+      return db;
+    } catch (error) {
+      if (error.code === 'ENOENT' && !file) return blank();
+      throw new Error('No se puede abrir ' + this.path + ': ' + error.message, { cause: error });
+    } finally { await file?.close(); }
+  }
+
+  async #write(edit) {
+    const { dir, owner } = await acquireLock(this.path);
+    try {
+      const draft = { db: await this.#read(), changed: false };
+      const result = edit(draft);
+      if (draft.changed) {
+        const temp = join(dir, owner + '.tmp');
+        await writeFile(temp, JSON.stringify(draft.db, null, 2) + '\n', { mode: 0o600 });
+        await replaceLibrary(temp, this.path);
+      }
+      return result;
+    } finally { await releaseLock(dir, owner); }
+  }
+
+  async load() { return this.#read(true); }
   async games() { return (await this.load()).games; }
-  async find(id) {
-    const game = (await this.games()).find(g => g.id === id || (g.rawgId && String(g.rawgId) === String(id)) || (g.steamAppId && `steam:${g.steamAppId}` === id));
-    if (!game) throw new Error(`Juego no encontrado: ${id}`);
-    return game;
-  }
+  async find(id) { return findGame(await this.games(), id); }
   async remove(id) {
-    const game = await this.find(id);
-    const db = await this.load();
-    db.games.splice(db.games.indexOf(game), 1);
-    await this.save();
-    return { removed: true, gameId: game.id, title: game.title };
+    return this.#write(draft => {
+      const { games } = draft.db;
+      const game = findGame(games, id);
+      games.splice(games.indexOf(game), 1);
+      draft.changed = true;
+      return { removed: true, gameId: game.id, title: game.title };
+    });
   }
   async list({ query = '', state, favorite, platform, limit = 100, offset = 0 } = {}) {
     if (state && !STATES.includes(state)) throw new Error('Estado no válido');
@@ -86,10 +172,11 @@ export class Library {
     const start = Math.max(0, Math.floor(Number(offset) || 0));
     return { total: items.length, games: items.slice(start, start + Math.min(500, Math.max(1, Number(limit) || 100))) };
   }
-  async add(input) {
+  async add(input) { return this.#write(draft => this.#add(draft, input)); }
+  #add(draft, input) {
     const title = str(input.title);
     if (!title) throw new Error('Falta el título');
-    const games = await this.games();
+    const { games } = draft.db;
     const rawgId = finite(input.rawgId, 'rawgId', 1);
     const steamAppId = finite(input.steamAppId, 'steamAppId', 1);
     const id = str(input.id) || (steamAppId ? `steam:${steamAppId}` : rawgId ? `rawg:${rawgId}` : randomUUID());
@@ -100,11 +187,13 @@ export class Library {
     const date = now();
     const playtimeBaseMinutes = finite(input.playtimeBaseMinutes, 'playtimeBaseMinutes') ?? (finite(input.playtimeMinutes, 'playtimeMinutes') || 0);
     const game = { id, title, state, favorite: false, rating: null, notes: '', ownedPlatforms: unique(input.ownedPlatforms), platforms: unique(input.platforms), genres: unique(input.genres), tags: [], dlcs: [], sessions: [], playtimeBaseMinutes, playtimeMinutes: playtimeBaseMinutes, progressPercent: 0, rawgId: rawgId || null, steamAppId: steamAppId || null, steamAchievements: null, released: str(input.released) || null, coverUrl: str(input.coverUrl) || null, description: str(input.description), studio: str(input.studio) || null, dlcTotal: finite(input.dlcTotal, 'dlcTotal') ?? null, addedAt: date, updatedAt: date };
-    games.push(game); await this.save();
+    games.push(game);
+    draft.changed = true;
     return { game, added: true };
   }
-  async update(id, patch) {
-    const g = await this.find(id);
+  async update(id, patch) { return this.#write(draft => this.#update(draft, id, patch)); }
+  #update(draft, id, patch) {
+    const g = findGame(draft.db.games, id);
     const next = { ...g };
     if (patch.state !== undefined) { if (!STATES.includes(patch.state)) throw new Error('Estado no válido'); next.state = patch.state; }
     if (patch.rating !== undefined) next.rating = patch.rating === null ? null : finite(patch.rating, 'rating', 1, 10);
@@ -125,37 +214,43 @@ export class Library {
     if (patch.dlcTotal !== undefined) next.dlcTotal = patch.dlcTotal === null ? null : finite(patch.dlcTotal, 'dlcTotal');
     for (const field of ['ownedPlatforms', 'platforms', 'genres', 'tags']) if (patch[field] !== undefined) next[field] = unique(patch[field]);
     next.updatedAt = now();
-    Object.assign(g, next); await this.save(); return g;
+    Object.assign(g, next);
+    draft.changed = true;
+    return g;
   }
   async syncSteamPlaytime(id, steamAppId, minutes) {
-    const game = await this.find(id);
-    if (game.steamAppId !== steamAppId) throw new Error('El Steam App ID no coincide con el juego');
-    const steamMinutes = finite(minutes, 'Steam playtimeMinutes');
-    if (steamMinutes === undefined) throw new Error('Faltan minutos de Steam');
-    const base = Math.max(0, steamMinutes - sessionTotal(game));
-    const total = base + sessionTotal(game);
-    if (game.playtimeBaseMinutes === base && game.playtimeMinutes === total && game.steamPlaytimeMinutes === steamMinutes) return { game, updated: false };
-    game.playtimeBaseMinutes = base;
-    game.playtimeMinutes = total;
-    game.steamPlaytimeMinutes = steamMinutes;
-    game.updatedAt = now();
-    await this.save();
-    return { game, updated: true };
+    return this.#write(draft => {
+      const game = findGame(draft.db.games, id);
+      if (game.steamAppId !== steamAppId) throw new Error('El Steam App ID no coincide con el juego');
+      const steamMinutes = finite(minutes, 'Steam playtimeMinutes');
+      if (steamMinutes === undefined) throw new Error('Faltan minutos de Steam');
+      const base = Math.max(0, steamMinutes - sessionTotal(game));
+      const total = base + sessionTotal(game);
+      if (game.playtimeBaseMinutes === base && game.playtimeMinutes === total && game.steamPlaytimeMinutes === steamMinutes) return { game, updated: false };
+      game.playtimeBaseMinutes = base;
+      game.playtimeMinutes = total;
+      game.steamPlaytimeMinutes = steamMinutes;
+      game.updatedAt = now();
+      draft.changed = true;
+      return { game, updated: true };
+    });
   }
   async setSteamAchievements(id, unlocked, total, items = null) {
-    const game = await this.find(id);
-    if (!game.steamAppId) throw new Error('Este juego no tiene Steam App ID');
-    if (!Number.isInteger(unlocked) || !Number.isInteger(total) || total <= 0 || unlocked < 0 || unlocked > total) {
-      throw new Error('Resumen de logros de Steam no válido');
-    }
-    if (items !== null && (!Array.isArray(items) || items.length !== total || items.some(item => !item.apiName || typeof item.unlocked !== 'boolean'))) {
-      throw new Error('Lista de logros de Steam no válida');
-    }
-    game.steamAchievements = { unlocked, total, syncedAt: now(), ...(items === null ? {} : { items }) };
-    game.updatedAt = now();
-    await this.save();
-    const { items: _items, ...summary } = game.steamAchievements;
-    return { gameId: game.id, title: game.title, steamAppId: game.steamAppId, ...summary };
+    return this.#write(draft => {
+      const game = findGame(draft.db.games, id);
+      if (!game.steamAppId) throw new Error('Este juego no tiene Steam App ID');
+      if (!Number.isInteger(unlocked) || !Number.isInteger(total) || total <= 0 || unlocked < 0 || unlocked > total) {
+        throw new Error('Resumen de logros de Steam no válido');
+      }
+      if (items !== null && (!Array.isArray(items) || items.length !== total || items.some(item => !item.apiName || typeof item.unlocked !== 'boolean'))) {
+        throw new Error('Lista de logros de Steam no válida');
+      }
+      game.steamAchievements = { unlocked, total, syncedAt: now(), ...(items === null ? {} : { items }) };
+      game.updatedAt = now();
+      draft.changed = true;
+      const { items: _items, ...summary } = game.steamAchievements;
+      return { gameId: game.id, title: game.title, steamAppId: game.steamAppId, ...summary };
+    });
   }
   async achievements(id, { unlocked, query = '', offset = 0, limit = 20 } = {}) {
     const game = await this.find(id);
@@ -172,24 +267,28 @@ export class Library {
       available: Array.isArray(snapshot?.items), total: matches.length, offset: start,
       achievements: matches.slice(start, start + size) };
   }
-  async dlc(id, { title, completed, notes = '', number }) {
-    const g = await this.find(id);
+  async dlc(id, input) { return this.#write(draft => this.#dlc(draft, id, input)); }
+  #dlc(draft, id, { title, completed, notes = '', number }) {
+    const g = findGame(draft.db.games, id);
     title = str(title);
     if (!title || typeof completed !== 'boolean') throw new Error('Indica título y completed booleano');
     let item = g.dlcs.find(d => d.title.toLocaleLowerCase() === title.toLocaleLowerCase());
     const position = Number.isInteger(number) && number > 0 ? number : undefined;
     if (item) { item.completed = completed; item.notes = str(notes); if (position) item.number = position; }
     else { item = { title, completed, notes: str(notes), ...(position ? { number: position } : {}) }; g.dlcs.push(item); }
-    g.updatedAt = now(); await this.save(); return { gameId: g.id, dlc: item };
+    g.updatedAt = now();
+    draft.changed = true;
+    return { gameId: g.id, dlc: item };
   }
-  async logSession(id, { sessionId, minutes, playedAt, notes } = {}) {
+  async logSession(id, input) { return this.#write(draft => this.#logSession(draft, id, input)); }
+  #logSession(draft, id, { sessionId, minutes, playedAt, notes } = {}) {
     // Validate the complete input before looking up or changing any stored object.
     sessionId = str(sessionId);
     if (!sessionId) throw new Error('Falta sessionId estable');
     minutes = finite(minutes, 'minutes');
     if (minutes === undefined) throw new Error('Falta minutes');
     playedAt = sessionDate(playedAt, 'playedAt');
-    const game = await this.find(id);
+    const game = findGame(draft.db.games, id);
     const sessions = Array.isArray(game.sessions) ? game.sessions : [];
     const previous = sessions.find(s => s.sessionId === sessionId);
     const base = Number.isFinite(game.playtimeBaseMinutes) ? game.playtimeBaseMinutes : Math.max(0, (Number(game.playtimeMinutes) || 0) - sessionTotal(game));
@@ -200,7 +299,7 @@ export class Library {
     game.playtimeBaseMinutes = base;
     game.playtimeMinutes = base + nextSessions.reduce((sum, s) => sum + s.minutes, 0);
     game.updatedAt = now();
-    await this.save();
+    draft.changed = true;
     return { gameId: game.id, session: updated, created: !previous, playtimeMinutes: game.playtimeMinutes };
   }
   async sessions(id, { from, to, limit = 50 } = {}) {
@@ -255,19 +354,43 @@ export class Library {
     return games.sort((a,b) => (Number(b.favorite)*3 + (b.rating || 0)/10 + Number(b.state === 'paused')) - (Number(a.favorite)*3 + (a.rating || 0)/10 + Number(a.state === 'paused'))).slice(0, Math.min(20, Math.max(1, Number(limit) || 5)));
   }
   async exportTo(path) {
-    await this.load();
+    const db = await this.load();
     if (!path || path === this.path) throw new Error('Indica una ruta de exportación distinta del archivo activo');
     await mkdir(dirname(path), { recursive: true });
-    await writeFile(path, JSON.stringify({ ...this.db, exportedAt: now() }, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
-    return { path, games: this.db.games.length };
+    await writeFile(path, JSON.stringify({ ...db, exportedAt: now() }, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+    return { path, games: db.games.length };
   }
   async importFrom(path) {
-    const imported = JSON.parse(await readFile(path, 'utf8'));
+    const file = await open(path, 'r');
+    let imported;
+    try {
+      const tooLarge = () => Object.assign(new Error('El archivo de importación supera 25 MiB'), { status: 413, expose: true });
+      const stat = await file.stat();
+      if (!stat.isFile()) throw new Error('La importación requiere un archivo de datos');
+      if (stat.size > MAX_IMPORT_BYTES) throw tooLarge();
+      // The file may grow after stat. Read at most the limit plus one byte.
+      const chunks = [];
+      let size = 0;
+      for await (const chunk of file.createReadStream({ start: 0, end: MAX_IMPORT_BYTES, autoClose: false })) {
+        size += chunk.length;
+        if (size > MAX_IMPORT_BYTES) throw tooLarge();
+        chunks.push(chunk);
+      }
+      imported = JSON.parse(Buffer.concat(chunks, size).toString('utf8'));
+    } finally { await file.close(); }
+    return this.importData(imported);
+  }
+
+  async importData(imported) {
+    return this.#write(draft => this.#import(draft, imported));
+  }
+
+  #import(draft, imported) {
     let rows;
     if (imported.format === FORMAT && imported.version === 1 && Array.isArray(imported.games)) rows = imported.games;
     else if (imported.format === 'watchhoard-export' && Array.isArray(imported.shows)) rows = imported.shows.map(s => ({ title: s.title, state: ({ watching: 'playing', stopped: 'paused', archived: 'completed' })[s.state] || 'backlog', rawgId: Number(s.tvdb_id) > 0 && Number(s.tvdb_id) < 2000000000 ? Number(s.tvdb_id) : null, steamAppId: Number(s.steam_appid) || (Number(s.tvdb_id) >= 2000000000 ? Number(s.tvdb_id) - 2000000000 : null), favorite: !!s.is_favorite, rating: s.user_rating, notes: s.notes, playtimeMinutes: s.playtime_minutes, ownedPlatforms: s.owned_platforms, platforms: s.platforms, genres: s.genres, coverUrl: s.poster, progressPercent: s.total_episodes > 0 ? Math.min(100, Math.round((s.watched_episodes || 0) / s.total_episodes * 100)) : 0 }));
     else throw new Error('Formato de importación desconocido');
-    // Validate session payloads up front so a bad session cannot leave a half-imported library.
+    // Validate session shape and duplicates, including sessions already present.
     for (const row of rows) {
       if (!Array.isArray(row.sessions)) continue;
       const seenSessionIds = new Set();
@@ -288,19 +411,19 @@ export class Library {
       const sessionMinutes = sessions.reduce((sum, session) => sum + Number(session.minutes), 0);
       const importedPlaytime = finite(row.playtimeMinutes, 'playtimeMinutes') || 0;
       if (sessionMinutes > importedPlaytime) throw new Error('El tiempo total importado no puede ser menor que la suma de sus sesiones');
-      const outcome = await this.add({ ...row, playtimeBaseMinutes: importedPlaytime - sessionMinutes, ownedPlatforms: typeof row.ownedPlatforms === 'string' ? parseArray(row.ownedPlatforms) : row.ownedPlatforms, platforms: typeof row.platforms === 'string' ? parseArray(row.platforms) : row.platforms, genres: typeof row.genres === 'string' ? parseArray(row.genres) : row.genres });
+      const outcome = this.#add(draft, { ...row, playtimeBaseMinutes: importedPlaytime - sessionMinutes, ownedPlatforms: typeof row.ownedPlatforms === 'string' ? parseArray(row.ownedPlatforms) : row.ownedPlatforms, platforms: typeof row.platforms === 'string' ? parseArray(row.platforms) : row.platforms, genres: typeof row.genres === 'string' ? parseArray(row.genres) : row.genres });
       if (!outcome.added) skipped++;
       const patch = { favorite: !!row.favorite, rating: row.rating == null ? null : Number(row.rating), notes: row.notes || '', progressPercent: row.progressPercent || 0, tags: row.tags || [] };
       if (outcome.added) {
-        await this.update(outcome.game.id, patch);
-        for (const d of Array.isArray(row.dlcs) ? row.dlcs : []) if (d.title) await this.dlc(outcome.game.id, d);
+        this.#update(draft, outcome.game.id, patch);
+        for (const d of Array.isArray(row.dlcs) ? row.dlcs : []) if (d.title) this.#dlc(draft, outcome.game.id, d);
         added++;
       }
       const existingSessionIds = new Set((Array.isArray(outcome.game.sessions) ? outcome.game.sessions : []).map(session => session.sessionId));
       for (const session of sessions) {
         const sessionId = str(session.sessionId);
         if (existingSessionIds.has(sessionId)) continue;
-        await this.logSession(outcome.game.id, session);
+        this.#logSession(draft, outcome.game.id, session);
         existingSessionIds.add(sessionId);
       }
     }
