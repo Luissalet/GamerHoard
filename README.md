@@ -8,7 +8,7 @@ A **video game library with web and native apps**. In shared local mode, the web
 - the **MCP tools** that Faustus (or any MCP client) uses from a chat,
 - an optional **native app** (Expo, SQLite on the device).
 
-Shared local mode opens without login. Optional Supabase mode retains the original accounts and community features; the native app can use its own SQLite library. Requires Node.js 22 or newer.
+Shared local mode opens without login. Optional Supabase mode retains accounts and community features. The native app uses its own SQLite library by default. Faustus declares Node.js 22.13 or newer for this plugin.
 
 ## Quick start
 
@@ -19,55 +19,56 @@ npm run build:web    # once, and after changing the client: builds apps/mobile/d
 npm run server       # starts http://127.0.0.1:5207
 ```
 
-On Windows, `GamerHoard.bat` does the same and opens the browser. Optional: set `RAWG_API_KEY` (free at rawg.io/apidocs) before starting to enable the online game catalogue (search, covers, DLC lists, "where to play"). Without it the app still works with your library, notes, sessions and Steam import.
+On Windows, `GamerHoard.bat` installs missing dependencies, builds the web client if needed and opens `http://127.0.0.1:5207`. For a custom port, use `npm run server` and open that port. Set `RAWG_API_KEY` before starting the server to enable catalogue search and metadata (covers, DLC lists and where to play). The shared library, notes, sessions and Steam import work without a RAWG key.
 
 The web app and the MCP server read and write the same file and notice each other's changes: a game you mark as completed in the browser is completed for Faustus, and a session Faustus logs shows up in the browser after a refresh.
 
 ## What the web app does
 
-- **Games**: home with "Playing now", "Almost done" and recently added, library grid by status (backlog, playing, paused, completed, dropped), search, sort (recent, A-Z, hours), favourites, genre filter and a weighted "what do I play now?" picker. Long-press a game for quick actions.
-- **Game page**: one-tap status, rating (1-10), personal notes, owned platforms, DLC checklist (when RAWG knows the DLCs), **play sessions** (minutes and a note per session), Metacritic and store links, trailer, screenshots, similar games.
-- **Saved Steam achievements**: the Achievements tab on a Steam game's page in shared local mode shows the saved snapshot, overall unlocked/total progress, names, descriptions and known unlock dates. Search and unlocked/locked filters have their own result count and pages of 20; overall progress stays the same. Missing lists and summary-only snapshots are identified explicitly. Viewing the panel reads local data only.
+- **Games**: home with "Playing now", "Almost done" and "Recently added", library grid by status (backlog, playing, paused, completed, dropped), search, sort (recent, A-Z, hours), favourites, genre filter and a weighted "what do I play now?" picker. Long-press a game for quick actions.
+- **Game page**: one-tap status, rating (1–10), personal notes, owned platforms, custom lists, a DLC checklist when RAWG lists the expansions, and Metacritic, store links, trailers, screenshots and similar games when available. In shared mode, log **play sessions** with minutes and an optional note.
+- **Saved Steam achievements**: in shared mode, the Achievements tab for a library game linked to Steam shows the snapshot date, overall unlocked/total progress, names, descriptions and known unlock dates. Search and unlocked/locked filters have their own result count and pages of 20. The overall progress stays the same. The tab distinguishes a missing snapshot from one with a summary only and reads local data.
 - **Explore**: search RAWG, trends, new releases, popular and top rated, by genre and platform; add straight to the backlog.
 - **Stats and profile**: totals, hours, completion, top genres, platforms and studios, games with most DLC.
-- **History**: logged sessions (with minutes) and DLC marked as done.
-- **Import from Steam**: profile (vanity name, URL or SteamID64) plus your Steam Web API key. The key is remembered in the browser only; it never goes into the library file.
-- **Settings**: language (English or Spanish), install as an app, export the library as JSON.
+- **History**: recent activity by day, including logged sessions with minutes in shared mode.
+- **Import from Steam**: enter a profile (vanity name, URL or SteamID64) and a Steam Web API key. After a successful import the client remembers them locally. In shared mode, importing again refreshes the Steam playtime of linked games while preserving local sessions, notes and progress.
+- **Settings**: change language (English by default, or Spanish), select a data source, install the web app where supported and export data as JSON.
 
 ## Connect to Faustus
 
-Faustus loads [`faustus-plugin.json`](faustus-plugin.json) with `GAMERHOARD_DIR` pointing to this repository. It declares the stdio MCP server (`mcp/server.mjs`), the web app (port 5207, health at `/api/health`, launched with `node server/index.mjs`) and the copilot. For a manual MCP client use `command: node` and `args: ["C:/path/GamerHoard/mcp/server.mjs"]`.
+Faustus loads [`faustus-plugin.json`](faustus-plugin.json) with `GAMERHOARD_DIR` pointing to this repository. It declares the stdio MCP server (`mcp/server.mjs`), the web app (port 5207, health at `GET /api/health`, launched with `node server/index.mjs`) and the copilot. To configure a manual MCP client, use `node` with the absolute path to `mcp/server.mjs` as its argument. From the repository, `npm start` starts the same stdio server. The manifest's `APP_URL` sets the web URL Faustus uses.
 
 ### Faustus copilot
 
-Every page the server sends carries the Faustus button (bottom right). It opens the Faustus chat in a side panel and, with every message, sends the context of what you are looking at (`window.hoardCopilot.context`):
+The server adds the Faustus button to the web app's HTML by default. The button opens a side panel. With each message, `window.hoardCopilot.context` includes the selected data source in `view.backend` and the context of the current view.
 
 | View | What Faustus receives |
 |------|----------------------|
-| Game page (`/show/<id>`) | the open game as `active_objects`: library id, title, state, platforms, rating, hours, favourite, DLC done/total, studio, genres; unsaved fields in `view.editor` (notes you typed, minutes of a session not logged yet) |
-| Library (`/`) | the games listed on screen (up to 8, in display order) plus the tab, status filter, genre, favourites-only and sort in `view`; the search text in `view.editor` |
-| Stats and profile | a summary in `view.summary` (games by status, hours, favourites, most played) |
+| Game page (`/show/<id>`) | the open game in `active_objects` with its ID, title, state and available platform, rating, hours, favourite, DLC, studio and genre details. Unsaved notes and session minutes or notes go in `view.editor`. |
+| Library (`/`) | up to eight games from the displayed results, or from "Playing now" and "Recently added" on the home tab. The tab, filters and sort go in `view`. The search text goes in `view.editor`. |
+| Stats and profile | a summary in `view.summary` (games by status, hours, favourites, most played). The profile view also includes the profile from the selected source in `view.profile` when available. |
+| Custom list (`/list/<id>`) | a saved list from the selected source with its ID, name, item count and visibility in `active_objects` |
 | Explore | the search text in `view.editor` |
 | Steam import | the profile you typed (never the API key) |
-| Anything else, or a game that is not in the library | `active_objects: []` |
+| Other views, or a game or list missing from the selected source | `active_objects: []` |
 
-After each Faustus turn the open lists refresh once without losing what you are typing. Set `HOARD_COPILOT=0` before starting the server to remove the button. The routes are listed in [docs/API.md](docs/API.md).
+After each Faustus turn the open lists refresh once while keeping what you are typing. Set `HOARD_COPILOT=0` before starting the server to disable the button and copilot routes. See the [REST and copilot routes](docs/API.md).
 
 Each context request captures the screen and pending fields before its native reads finish, so navigating during a request does not mix two views. A filtered library with no matches sends no game objects. Personal notes being edited remain dirty when a turn refresh changes the saved note; the next Save writes the retained local draft.
 
 ## MCP tools
 
-- `gamer_list`, `gamer_get`: find and inspect games, with status, favourite and platform filters and paging (`offset`).
+- `gamer_list` searches and filters games by status, favourite and platform, with paging (`offset`). `gamer_get` inspects a single game by library ID, RAWG ID or `steam:<appid>`.
 - `gamer_add`, `gamer_update`: add games and update status, rating from 1 to 10, notes, favourites, owned platforms, tags, hours, progress, cover, studio and DLC total.
 - `gamer_remove`: delete a game from the library. Requires `confirm: true`.
-- `gamer_dlc`: record expansions and mark them complete (an optional `number` keeps the catalogue position so the web checklist matches).
-- `gamer_log_session`, `gamer_sessions`: record local play sessions and query their history. A stable `sessionId` makes repeats update the same session instead of adding time twice. Correcting minutes changes the total by the difference. `playedAt` requires ISO 8601 with a timezone. Filters accept UTC dates or ISO timestamps with inclusive endpoints; `limit` affects returned rows while `total` and `minutes` cover every matching session.
+- `gamer_dlc`: record expansions by title and mark them complete. The [REST DLC endpoint](docs/API.md#library) also exposes the optional catalogue position (`number`) used by the web checklist.
+- `gamer_log_session`, `gamer_sessions`: record local play sessions and query their history for one game or the whole library. To correct a session, reuse its required `sessionId` for the same game and send the new total minutes and `playedAt` in ISO 8601 with a timezone. Filters accept UTC dates or ISO timestamps with inclusive endpoints. `limit` affects returned rows while `total` and `minutes` cover every matching session.
 - `gamer_stats`, `gamer_backlog`: summaries and deterministic backlog suggestions.
 - `gamer_activity`: a local activity recap for an inclusive date range, ranked by minutes per game and grouped by UTC day. Only dated sessions count. See [Activity recaps](docs/ACTIVITY.md).
 - `gamer_search_catalog`, `gamer_add_from_catalog`: optional RAWG metadata (needs `RAWG_API_KEY` in the MCP process).
 - `gamer_import_steam`: pass a SteamID64 and Steam Web API key **in the call** to import a public library and playtime. `syncExistingPlaytime: true` refreshes playtime of existing Steam-linked games without counting logged sessions twice. The key is not stored in JSON or logs.
-- `gamer_sync_steam_achievements`, `gamer_achievements`: refresh and browse one Steam game's individual achievements.
-- `gamer_import_json`, `gamer_export_json`: additive import and export. Imports accept GamerHoard exports and the old `watchhoard-export` format up to 25 MiB. Existing games keep their fields and can receive missing sessions. A rejected import leaves the library unchanged. Exports create new files and never overwrite one.
+- `gamer_sync_steam_achievements`, `gamer_achievements`: refresh the saved snapshot for a game linked to Steam using a SteamID64 and a key passed in the call, or browse the saved achievements with text search, an unlock filter and paging.
+- `gamer_import_json`, `gamer_export_json`: add games from a GamerHoard or legacy `watchhoard-export` file (up to 25 MiB), or export the whole shared library. Import keeps existing games and adds any missing sessions from the file; a rejected import leaves the library unchanged. Export creates a new file without overwriting an existing one.
 
 Statuses are `backlog`, `playing`, `paused`, `completed` and `dropped`. The web app shows them as Backlog, Playing, Paused, Completed and Dropped.
 
@@ -77,18 +78,19 @@ Statuses are `backlog`, `playing`, `paused`, `completed` and `dropped`. The web 
 |----------|---------|---------|
 | `GAMERHOARD_PORT` | `5207` | port of the web app |
 | `GAMERHOARD_DATA_FILE` | `~/.gamerhoard/library.json` | library file (shared by server and MCP; set it in both) |
-| `GAMERHOARD_DATA_DIR` | folder of the library | where the copilot keeps its small state |
+| `GAMERHOARD_DATA_DIR` | folder of the library | server state folder for the copilot. If `GAMERHOARD_DATA_FILE` is unset, the web server uses `library.json` in this folder. Set `GAMERHOARD_DATA_FILE` explicitly in both processes to share a library here. |
 | `GAMERHOARD_DIST` | `apps/mobile/dist` | built web client |
-| `GAMERHOARD_ALLOWED_HOSTS` | local names only | extra host names accepted |
-| `RAWG_API_KEY` | none | enables the online catalogue; stays on the server |
-| `HOARD_FAUSTUS_URL` | `http://127.0.0.1:7000` | where the copilot reaches Faustus |
-| `HOARD_COPILOT` | on | `0` removes the Faustus button |
+| `GAMERHOARD_ALLOWED_HOSTS` | local names only | comma-separated extra HTTP host names. The server binds to `127.0.0.1`. |
+| `RAWG_API_KEY` | none | catalogue key for the server and MCP. The local web server also accepts `EXPO_PUBLIC_RAWG_KEY` as a fallback in its process environment. |
+| `GAMERHOARD_FAUSTUS_URL`, `HOARD_FAUSTUS_URL` | `http://127.0.0.1:7000`, then `http://127.0.0.1:7001` | copilot endpoint override, with the GamerHoard-specific variable taking precedence. The copilot can also discover the address through the Hub. |
+| `HOARD_FAUSTUS_TOKEN` | none | optional authentication for the copilot relay to Faustus |
+| `HOARD_COPILOT` | on | `0` disables the button and copilot routes |
 
-The library file is the single source of truth and is not part of the repository: copy it for a backup, or use Settings > Export data or `gamer_export_json`.
+For a backup of the shared library, copy the library file or use Settings > Export data or `gamer_export_json`. Browser collections are stored separately.
 
 ## Native app
 
-`apps/mobile` is an Expo project. The native build keeps its own SQLite database on the device (it does not read the computer's library file) and calls RAWG directly with `EXPO_PUBLIC_RAWG_KEY` from `apps/mobile/.env`. Copy `apps/mobile/.env.example` first. The web app is the one that shares data with Faustus.
+`apps/mobile` is an Expo project. In its default local mode, the native app keeps its library in SQLite on the device. It calls RAWG directly when `EXPO_PUBLIC_RAWG_KEY` is configured. Use `apps/mobile/.env.example` as a template. The same public build key enables RAWG catalogue requests if you use the browser or cloud data source on the web.
 
 ## Verify
 
@@ -99,17 +101,17 @@ npm run typecheck    # the Expo client
 
 ## Limits
 
-- The MCP tools operate on the shared local game library; they do not claim access to a browser collection or a cloud account.
+- The MCP tools and shared REST API operate on the shared local game library. Browser collections and cloud accounts use their own data sources.
 - The achievement panel uses the shared local library. Updating a snapshot is the explicit Steam MCP/API operation.
-- In shared mode, Clear data clears browser collections while keeping the shared games. The interface states this boundary and offers exports for both. The other modes keep their own clear operation.
-- Online metadata (covers, DLC lists, trailers) needs `RAWG_API_KEY`.
+- In shared mode, Clear data resets browser storage for historical collections, including the browser library, and keeps the shared games. Settings has a separate export for browser collections. That export may also contain shared game and history rows.
+- Online catalogue requests in shared mode use the server's RAWG key. Saved cover URLs, including those from Steam imports, can still be displayed without it.
 - The iOS/Android runtime and real cloud connectivity need their configured environment; typechecking and the contract fixtures are separate from that.
 
 ## Data sources
 
 Settings lets the web user choose the shared Faustus library, the browser library or the cloud account. `EXPO_PUBLIC_BACKEND=localapi` is the web default; `memory` and `local` use browser storage on web, `local` uses SQLite on native, and `supabase` selects the cloud source on either platform. Cloud mode reads `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` from configuration and uses the original login flow, including the Steam account import alongside the manual profile import. Shared and browser modes need no login and never refresh a cloud session; the cloud landing page offers a way back to the shared library.
 
-Shared games and sessions go through the REST/MCP library. Lists, movies and other browser collections use browser storage and survive reloads; a game can be added to a custom list from its detail page. Cloud social and account functions use the Supabase client and schema; browser collections are not published or synced. Episode-counter writes that native games do not support report that limit instead of reporting success.
+Shared games and sessions go through the REST/MCP library. Custom lists and other historical collections in the shared and browser modes use browser storage and survive reloads. Add a game to a list from its detail page. Cloud mode uses its own account, library and community features. The browser collections stay on that browser.
 
 `packages/` and `supabase/` hold the shared source and the cloud schema; nothing here runs migrations, deployments or provider accounts.
 
@@ -126,7 +128,7 @@ Shared games and sessions go through the REST/MCP library. Lists, movies and oth
 
 ## Skills
 
-The `skills` block of `faustus-plugin.json` names the procedure of the family's skill library that fits this app (`game-library-tracking`). The hub's Skills tab shows and changes it.
+The `skills` block of `faustus-plugin.json` selects `game-library-tracking` from the family's skill library. When skills are available to MCP, `skills_list` lists them and `skill_read` opens one. Set `GAMERHOARD_SKILLS_DIR` to override the directory or `HOARD_SKILLS=0` to disable the tools. Without an override, MCP looks for `skills/` beside `GAMERHOARD_DATA_FILE` if set, or `data/skills/` in the repository.
 
 ## Licence
 

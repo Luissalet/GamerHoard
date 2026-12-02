@@ -8,7 +8,7 @@ Una **biblioteca de videojuegos con app web y nativa**. En el modo compartido, l
 - las **herramientas MCP** que usa Faustus (o cualquier cliente MCP) desde un chat,
 - una **app nativa** opcional (Expo, SQLite en el dispositivo).
 
-El modo local compartido se abre sin iniciar sesión. Supabase conserva opcionalmente las cuentas y funciones de comunidad; la app nativa puede usar su propia biblioteca SQLite. Necesita Node.js 22 o superior.
+El modo local compartido se abre sin iniciar sesión. El modo opcional de Supabase conserva las cuentas y funciones de comunidad. La app nativa usa por defecto su propia biblioteca SQLite. Faustus declara Node.js 22.13 o superior para este plugin.
 
 ## Puesta en marcha
 
@@ -19,55 +19,56 @@ npm run build:web    # una vez, y tras cambiar el cliente: genera apps/mobile/di
 npm run server       # arranca http://127.0.0.1:5207
 ```
 
-En Windows, `GamerHoard.bat` hace lo mismo y abre el navegador. Opcional: define `RAWG_API_KEY` (gratis en rawg.io/apidocs) antes de arrancar para activar el catálogo online (búsqueda, portadas, lista de DLC, «dónde jugar»). Sin ella la app funciona igual con tu biblioteca, notas, sesiones e importación de Steam.
+En Windows, `GamerHoard.bat` instala las dependencias que falten, compila el cliente web si hace falta y abre `http://127.0.0.1:5207`. Para usar otro puerto, ejecuta `npm run server` y abre ese puerto. Define `RAWG_API_KEY` antes de arrancar el servidor para activar la búsqueda en el catálogo y sus metadatos (portadas, listas de DLC y dónde jugar). La biblioteca compartida, las notas, las sesiones y la importación de Steam funcionan sin clave de RAWG.
 
 La app web y el servidor MCP leen y escriben el mismo archivo y se enteran de los cambios del otro: un juego que marcas como completado en el navegador queda completado para Faustus, y una sesión que registra Faustus aparece en el navegador al refrescar.
 
 ## Qué hace la app web
 
-- **Juegos**: inicio con «Jugando ahora», «A punto de acabar» y añadidos recientes; rejilla por estado (pendiente, jugando, pausado, completado, abandonado), búsqueda, orden (recientes, A-Z, horas), favoritos, filtro por género y el selector ponderado «¿a qué juego ahora?». Mantén pulsado un juego para las acciones rápidas.
-- **Ficha del juego**: estado de un toque, nota (1-10), notas personales, plataformas que tienes, lista de DLC (cuando RAWG los conoce), **sesiones de juego** (minutos y una nota por sesión), Metacritic y enlaces a tiendas, tráiler, capturas y juegos similares.
-- **Logros guardados**: la pestaña Logros de un juego Steam en modo local compartido muestra progreso global, fecha de la instantánea, nombres, descripciones y desbloqueos conocidos. Búsqueda y filtros de desbloqueados/pendientes con recuento propio y páginas de 20; el progreso global se conserva. Distingue lista ausente de instantánea con sólo resumen. Consultarlo lee datos locales.
-- **Explora**: busca en RAWG, tendencias, novedades, populares y mejor valorados, por género y plataforma; añade directo al backlog.
+- **Juegos**: inicio con «Jugando ahora», «A punto de acabar» y «Añadidos recientes»; rejilla por estado (pendiente, jugando, pausado, completado, abandonado), búsqueda, orden (recientes, A-Z, horas), favoritos, filtro por género y el selector ponderado «¿a qué juego ahora?». Mantén pulsado un juego para las acciones rápidas.
+- **Ficha del juego**: cambio de estado con un toque, nota (1–10), notas personales, plataformas que tienes, listas personalizadas, lista de DLC cuando RAWG ofrece las expansiones y, según disponibilidad, Metacritic, enlaces a tiendas, tráileres, capturas y juegos similares. En el modo compartido puedes registrar **sesiones de juego** con minutos y una nota opcional.
+- **Logros guardados de Steam**: en el modo compartido, la pestaña Logros de un juego de la biblioteca vinculado a Steam muestra la fecha de la instantánea, el progreso global (desbloqueados/total), los nombres, las descripciones y las fechas de desbloqueo conocidas. La búsqueda y los filtros de desbloqueados o pendientes tienen su propio recuento y páginas de 20. El progreso global se conserva. La pestaña distingue una instantánea ausente de otra con solo el resumen y consulta los datos locales.
+- **Explora**: busca en RAWG, tendencias, novedades, populares y mejor valorados, por género y plataforma; añade juegos directamente a la lista de pendientes.
 - **Stats y perfil**: totales, horas, completado, géneros, plataformas y estudios más frecuentes, juegos con más DLC.
-- **Historial**: sesiones registradas (con minutos) y DLC marcados.
-- **Importar de Steam**: perfil (nombre, URL o SteamID64) y tu Steam Web API key. La key se recuerda solo en el navegador; nunca va al archivo de la biblioteca.
-- **Ajustes**: idioma (español o inglés), instalar como app, exportar la biblioteca en JSON.
+- **Historial**: actividad reciente por días, incluidas las sesiones registradas con sus minutos en el modo compartido.
+- **Importar de Steam**: escribe un perfil (nombre personalizado, URL o SteamID64) y una clave de la API web de Steam. El cliente los recuerda localmente tras una importación correcta. En el modo compartido, volver a importar actualiza las horas de Steam de los juegos vinculados y conserva las sesiones locales, las notas y el progreso.
+- **Ajustes**: cambiar de idioma (inglés por defecto, o español), elegir la fuente de datos, instalar la app web en navegadores compatibles y exportar datos en JSON.
 
 ## Conectar con Faustus
 
-Faustus carga [`faustus-plugin.json`](faustus-plugin.json) con `GAMERHOARD_DIR` apuntando a este repositorio. Declara el servidor MCP stdio (`mcp/server.mjs`), la app web (puerto 5207, salud en `/api/health`, se lanza con `node server/index.mjs`) y el copiloto. Para un cliente MCP manual usa `command: node` y `args: ["C:/ruta/GamerHoard/mcp/server.mjs"]`.
+Faustus carga [`faustus-plugin.json`](faustus-plugin.json) con `GAMERHOARD_DIR` apuntando a este repositorio. Declara el servidor MCP por stdio (`mcp/server.mjs`), la app web (puerto 5207, salud en `GET /api/health`, arranque con `node server/index.mjs`) y el copiloto. Para configurar un cliente MCP manualmente, usa `node` con la ruta absoluta a `mcp/server.mjs` como argumento. Desde el repositorio, `npm start` inicia el mismo servidor por stdio. El campo `APP_URL` del manifiesto indica la URL que usa Faustus para la web.
 
 ### Copiloto de Faustus
 
-Todas las páginas que sirve el servidor llevan el botón de Faustus (abajo a la derecha). Abre el chat de Faustus en un panel lateral y, con cada mensaje, le envía el contexto de lo que estás viendo (`window.hoardCopilot.context`):
+El servidor añade por defecto el botón de Faustus al HTML de la app web. El botón abre un panel lateral. Con cada mensaje, `window.hoardCopilot.context` incluye la fuente de datos seleccionada en `view.backend` y el contexto de la vista actual.
 
 | Vista | Qué recibe Faustus |
 |-------|--------------------|
-| Ficha de juego (`/show/<id>`) | el juego abierto como `active_objects`: id de la biblioteca, título, estado, plataformas, nota, horas, favorito, DLC hechos/total, estudio, géneros; los campos sin guardar en `view.editor` (notas que has escrito, minutos de una sesión aún sin registrar) |
-| Biblioteca (`/`) | los juegos listados en pantalla (hasta 8, en el orden mostrado) y en `view` la pestaña, el filtro de estado, el género, solo favoritos y el orden; el texto de búsqueda en `view.editor` |
-| Stats y perfil | un resumen en `view.summary` (juegos por estado, horas, favoritos, más jugados) |
+| Ficha de juego (`/show/<id>`) | el juego abierto en `active_objects` con su id, título, estado y los datos disponibles de plataformas, nota, horas, favorito, DLC, estudio y géneros. Las notas personales, los minutos y las notas de sesión sin guardar van en `view.editor`. |
+| Biblioteca (`/`) | hasta ocho juegos de los resultados mostrados, o de «Jugando ahora» y «Añadidos recientes» en Inicio. La pestaña, los filtros y el orden van en `view`. El texto de búsqueda va en `view.editor`. |
+| Estadísticas y perfil | un resumen en `view.summary` (juegos por estado, horas, favoritos y más jugados). La vista de perfil también incluye el perfil de la fuente seleccionada en `view.profile` cuando está disponible. |
+| Lista personalizada (`/list/<id>`) | una lista guardada de la fuente seleccionada con su id, nombre, número de elementos y visibilidad en `active_objects` |
 | Explora | el texto de búsqueda en `view.editor` |
 | Importar de Steam | el perfil que has escrito (nunca la API key) |
-| Cualquier otra, o un juego que no está en la biblioteca | `active_objects: []` |
+| Otras vistas, o un juego o lista ausente de la fuente seleccionada | `active_objects: []` |
 
-Tras cada turno de Faustus se refrescan una vez las listas abiertas sin perder lo que estás escribiendo. Define `HOARD_COPILOT=0` antes de arrancar el servidor para quitar el botón. Las rutas están en [docs/API.md](docs/API.md).
+Tras cada turno de Faustus se refrescan una vez las listas abiertas sin perder lo que estás escribiendo. Define `HOARD_COPILOT=0` antes de arrancar el servidor para desactivar el botón y las rutas del copiloto. Consulta las [rutas REST y del copiloto](docs/API.md).
 
 Cada petición de contexto captura la pantalla y los campos pendientes antes de que terminen las lecturas nativas, para no mezclar dos vistas si navegas durante la petición. Una biblioteca filtrada sin coincidencias envía cero juegos. Las notas personales que estás editando siguen pendientes cuando un turno actualiza la nota guardada; el siguiente Guardar escribe el borrador local conservado.
 
 ## Herramientas MCP
 
-- `gamer_list`, `gamer_get`: buscar e inspeccionar juegos, con filtros de estado, favorito y plataforma y paginación (`offset`).
+- `gamer_list` busca y filtra juegos por estado, favorito y plataforma, con paginación (`offset`). `gamer_get` consulta un juego por su id en la biblioteca, su id de RAWG o `steam:<appid>`.
 - `gamer_add`, `gamer_update`: añadir juegos y actualizar estado, nota de 1 a 10, notas, favoritos, plataformas, etiquetas, horas, progreso, portada, estudio y total de DLC.
 - `gamer_remove`: borra un juego de la biblioteca. Exige `confirm: true`.
-- `gamer_dlc`: registra expansiones y las marca como completadas (un `number` opcional guarda la posición del catálogo para que la lista web coincida).
-- `gamer_log_session`, `gamer_sessions`: registran sesiones locales y consultan el historial. Un `sessionId` estable hace que repetir actualice la misma sesión en vez de sumar tiempo dos veces. Corregir los minutos cambia el total por la diferencia. `playedAt` exige ISO 8601 con zona horaria. Los filtros aceptan fechas UTC o marcas ISO con extremos inclusivos; `limit` afecta a las filas devueltas, mientras `total` y `minutes` cubren todas las sesiones que encajan.
-- `gamer_stats`, `gamer_backlog`: resúmenes y sugerencias deterministas del backlog.
+- `gamer_dlc`: registra expansiones por título y las marca como completadas. La [ruta REST de DLC](docs/API.md#library) también admite la posición opcional en el catálogo (`number`) que usa la lista web.
+- `gamer_log_session`, `gamer_sessions`: registran sesiones locales y consultan el historial de un juego o de toda la biblioteca. Para corregir una sesión, reutiliza su `sessionId` obligatorio en el mismo juego y envía el nuevo total de minutos y `playedAt` en ISO 8601 con zona horaria. Los filtros aceptan fechas UTC o marcas ISO con extremos inclusivos. `limit` afecta a las filas devueltas, mientras que `total` y `minutes` cubren todas las sesiones que encajan.
+- `gamer_stats`, `gamer_backlog`: resúmenes y sugerencias deterministas de juegos pendientes o pausados.
 - `gamer_activity`: resumen de actividad de un rango de fechas inclusivo, ordenado por minutos y agrupado por día UTC. Solo cuentan las sesiones con fecha. Ver [Resúmenes de actividad](docs/ACTIVITY.md).
 - `gamer_search_catalog`, `gamer_add_from_catalog`: metadatos opcionales de RAWG (necesitan `RAWG_API_KEY` en el proceso MCP).
 - `gamer_import_steam`: pasa un SteamID64 y la Web API key **en la llamada** para importar una biblioteca pública y las horas. `syncExistingPlaytime: true` refresca las horas de juegos ya enlazados sin contar dos veces las sesiones registradas. La key no se guarda en el JSON ni en logs.
-- `gamer_sync_steam_achievements`, `gamer_achievements`: refrescan y consultan los logros de un juego de Steam.
-- `gamer_import_json`, `gamer_export_json`: importación aditiva y exportación. La importación admite las exportaciones de GamerHoard y el formato antiguo `watchhoard-export` hasta 25 MiB. Los juegos existentes conservan sus datos y pueden incorporar sesiones que faltan. Una importación rechazada deja la biblioteca intacta. Las exportaciones crean archivos nuevos y nunca sobrescriben.
+- `gamer_sync_steam_achievements`, `gamer_achievements`: actualizan la instantánea de un juego vinculado a Steam con un SteamID64 y una clave en la llamada, o consultan los logros guardados con búsqueda, filtro de desbloqueo y paginación.
+- `gamer_import_json`, `gamer_export_json`: añaden juegos desde un archivo de GamerHoard o del formato antiguo `watchhoard-export` (hasta 25 MiB), o exportan toda la biblioteca compartida. La importación conserva los juegos existentes y añade las sesiones del archivo que falten; una importación rechazada deja la biblioteca intacta. La exportación crea un archivo nuevo sin sobrescribir otro.
 
 Los estados son `backlog`, `playing`, `paused`, `completed` y `dropped`. La app web los muestra como Pendiente, Jugando, Pausado, Completado y Abandonado.
 
@@ -77,18 +78,19 @@ Los estados son `backlog`, `playing`, `paused`, `completed` y `dropped`. La app 
 |----------|-------------|-------------|
 | `GAMERHOARD_PORT` | `5207` | puerto de la app web |
 | `GAMERHOARD_DATA_FILE` | `~/.gamerhoard/library.json` | archivo de la biblioteca (lo comparten servidor y MCP; defínela en ambos) |
-| `GAMERHOARD_DATA_DIR` | carpeta de la biblioteca | donde el copiloto guarda su pequeño estado |
+| `GAMERHOARD_DATA_DIR` | carpeta de la biblioteca | carpeta de estado del servidor para el copiloto. Si `GAMERHOARD_DATA_FILE` no está definida, el servidor web usa `library.json` en esta carpeta. Define `GAMERHOARD_DATA_FILE` en ambos procesos para compartir la biblioteca de esta carpeta. |
 | `GAMERHOARD_DIST` | `apps/mobile/dist` | cliente web compilado |
-| `GAMERHOARD_ALLOWED_HOSTS` | solo nombres locales | nombres de host extra aceptados |
-| `RAWG_API_KEY` | ninguna | activa el catálogo online; se queda en el servidor |
-| `HOARD_FAUSTUS_URL` | `http://127.0.0.1:7000` | dónde llega el copiloto a Faustus |
-| `HOARD_COPILOT` | activo | `0` quita el botón de Faustus |
+| `GAMERHOARD_ALLOWED_HOSTS` | solo nombres locales | nombres de host HTTP adicionales separados por comas. El servidor escucha en `127.0.0.1`. |
+| `RAWG_API_KEY` | ninguna | clave del catálogo para el servidor y MCP. El servidor web local también admite `EXPO_PUBLIC_RAWG_KEY` como alternativa en el entorno de su proceso. |
+| `GAMERHOARD_FAUSTUS_URL`, `HOARD_FAUSTUS_URL` | `http://127.0.0.1:7000` y después `http://127.0.0.1:7001` | dirección alternativa del copiloto. La variable específica de GamerHoard tiene prioridad. El copiloto también puede localizar Faustus a través del Hub. |
+| `HOARD_FAUSTUS_TOKEN` | ninguno | autenticación opcional del enlace entre el copiloto y Faustus |
+| `HOARD_COPILOT` | activo | `0` desactiva el botón y las rutas del copiloto |
 
-El archivo de la biblioteca es la única fuente de verdad y no forma parte del repositorio: cópialo para una copia de seguridad, o usa Ajustes > Exportar datos o `gamer_export_json`.
+Para hacer una copia de la biblioteca compartida, copia el archivo de la biblioteca o usa Ajustes > Exportar datos o `gamer_export_json`. Las colecciones del navegador se guardan por separado.
 
 ## App nativa
 
-`apps/mobile` es un proyecto Expo. La compilación nativa mantiene su propia base SQLite en el dispositivo (no lee el archivo de la biblioteca del ordenador) y llama a RAWG directamente con `EXPO_PUBLIC_RAWG_KEY` de `apps/mobile/.env`. Copia antes `apps/mobile/.env.example`. La app web es la que comparte datos con Faustus.
+`apps/mobile` es un proyecto Expo. En su modo local por defecto, la app nativa guarda su biblioteca en SQLite en el dispositivo. Consulta RAWG directamente cuando se configura `EXPO_PUBLIC_RAWG_KEY`. Usa `apps/mobile/.env.example` como plantilla. La misma clave pública de compilación permite consultar RAWG en los modos de navegador y nube de la web.
 
 ## Verificar
 
@@ -99,17 +101,17 @@ npm run typecheck    # el cliente Expo
 
 ## Límites
 
-- Las herramientas MCP trabajan con los juegos de la biblioteca local compartida; no afirman acceso a las colecciones del navegador ni a la cuenta en la nube.
+- Las herramientas MCP y la API REST compartida operan sobre la biblioteca local compartida de juegos. Las colecciones del navegador y las cuentas en la nube tienen sus propias fuentes de datos.
 - El panel de logros usa la biblioteca local compartida. Actualizar la instantánea es la operación explícita MCP/API de Steam.
-- En el modo compartido, Borrar datos vacía las colecciones del navegador y conserva los juegos compartidos. La interfaz lo explica y permite exportar ambos. Los demás modos conservan su propia operación de borrado.
-- Los metadatos online (portadas, lista de DLC, tráilers) necesitan `RAWG_API_KEY`.
+- En el modo compartido, Borrar datos vacía el almacenamiento de las colecciones históricas del navegador, incluida la biblioteca del navegador, y conserva los juegos compartidos. Ajustes ofrece una exportación específica de las colecciones del navegador. Esta también puede incluir juegos y entradas de historial de la biblioteca compartida.
+- Las consultas al catálogo en el modo compartido usan la clave de RAWG del servidor. Las URL de portadas guardadas, incluidas las de las importaciones de Steam, se pueden mostrar sin esa clave.
 - El funcionamiento en iOS/Android y la conexión a una nube real requieren su entorno configurado; la comprobación de tipos y los fixtures de contrato son aparte.
 
 ## Fuentes de datos
 
 En Ajustes puedes elegir la biblioteca compartida con Faustus, la biblioteca del navegador o tu cuenta en la nube. `EXPO_PUBLIC_BACKEND=localapi` es el modo web por defecto; `memory` y `local` usan el almacenamiento del navegador en web, `local` usa SQLite en nativo y `supabase` selecciona la fuente en la nube en ambas plataformas. La nube lee `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY` de la configuración y usa el inicio de sesión original, con la importación por cuenta de Steam junto a la importación manual por perfil. Los modos compartido y navegador no requieren inicio de sesión ni renuevan una sesión de nube; la entrada de la nube ofrece volver a la biblioteca compartida.
 
-Los juegos y sesiones compartidos pasan por la biblioteca REST/MCP. Las listas, películas y demás colecciones del navegador usan el almacenamiento del navegador y sobreviven a la recarga; puedes añadir un juego a una lista personalizada desde su ficha. Las cuentas y funciones sociales de la nube usan el cliente y el esquema de Supabase; las colecciones del navegador no se publican ni se sincronizan. Las escrituras de contadores de episodios que los juegos nativos no admiten comunican ese límite en lugar de afirmar que se guardó.
+Los juegos y las sesiones compartidos pasan por la biblioteca REST/MCP. Las listas personalizadas y otras colecciones históricas de los modos compartido y de navegador utilizan el almacenamiento del navegador y se conservan al recargar la página. Añade un juego a una lista desde su ficha. El modo nube usa su propia cuenta, biblioteca y funciones de comunidad. Las colecciones del navegador se quedan en ese navegador.
 
 `packages/` y `supabase/` contienen el código compartido y el esquema de la nube; aquí no se ejecutan migraciones, despliegues ni cuentas de proveedores.
 
@@ -126,7 +128,7 @@ Los juegos y sesiones compartidos pasan por la biblioteca REST/MCP. Las listas, 
 
 ## Skills
 
-El bloque `skills` de `faustus-plugin.json` nombra el procedimiento de la biblioteca de skills de la familia que encaja con esta app (`game-library-tracking`). La pestaña Skills del hub lo muestra y lo cambia.
+El bloque `skills` de `faustus-plugin.json` selecciona `game-library-tracking` de la biblioteca de la familia. Cuando hay skills disponibles para MCP, `skills_list` las enumera y `skill_read` abre una. Define `GAMERHOARD_SKILLS_DIR` para cambiar la carpeta o `HOARD_SKILLS=0` para desactivar las herramientas. Si no defines otra carpeta, MCP busca `skills/` junto a `GAMERHOARD_DATA_FILE` cuando está definida, o `data/skills/` en el repositorio.
 
 ## Licencia
 
