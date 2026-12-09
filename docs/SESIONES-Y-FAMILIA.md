@@ -54,6 +54,8 @@ En **Acciones de familia**, elige el proyecto de Atlas. **Enviar a la agenda** e
 
 El **Historial de envíos** de la ficha conserva las peticiones y sus estados aunque cierres la página. Pulsa **Consultar envío** para recuperar el estado desde el destino. Si el destino indica que todavía no lo recibió, Gamer Hoard reanuda el envío con los datos guardados. Los resultados confirmados se abren desde su fila. La copia de biblioteca conserva el historial.
 
+**Envíos de familia pendientes** en Inicio lleva a la fila exacta del juego. Cuando el destino confirma el envío, deja de aparecer en Inicio y se puede seguir abriendo desde el historial.
+
 ## Lista de deseos
 
 Desde la ficha, añade un juego a **Lista de deseos**. Puedes guardar un precio objetivo, su moneda y la URL de la tienda. **Inicio** da acceso a la lista y cada entrada lleva a su ficha. La lista se guarda con la biblioteca y se incluye en su exportación.
@@ -91,6 +93,7 @@ En **Estadísticas**, elige los últimos 7, 30 o 90 días para ver las sesiones 
 | Cambiar una colección | `POST /api/collections`, `PATCH /api/collections/{id}` y `DELETE /api/collections/{id}` | `gamer_save_collection` |
 | Consultar el proyecto de envío | `GET /api/play-projects` | `gamer_play_projects` |
 | Enviar a la familia y recuperar enlaces | `POST /api/games/{id}/family-actions` y `GET /api/games/{id}/family-actions` | `gamer_send_family_action` y `gamer_get` |
+| Consultar los envíos pendientes | `GET /api/family-actions/pending` | `gamer_pending_family_sends` |
 | Consultar o reanudar un envío | `POST /api/games/{id}/family-actions/{requestId}/resume` | `gamer_resume_family_action` |
 | Recibir cambios de agenda y repeticiones | `POST /api/agent/call` | `agenda_apply_change`, `attach_game_replay`, `family_delivery_get` |
 | Consultar una reserva | `GET /api/games/{id}/play-plan` | `gamer_play_plan` |

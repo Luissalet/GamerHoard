@@ -44,12 +44,12 @@ const parseOwned = (json?: string | null): Set<string> => {
 };
 
 export default function GameDetail() {
-  const { id, family, section, plan, reservation } = useLocalSearchParams<{ id: string; family?: string; section?: string; plan?: string; reservation?: string }>();
-  return <GameScreen key={id} id={id} family={family} section={section} planKey={plan} reservationKey={reservation} />;
+  const { id, family, section, plan, reservation, delivery } = useLocalSearchParams<{ id: string; family?: string; section?: string; plan?: string; reservation?: string; delivery?: string }>();
+  return <GameScreen key={id} id={id} family={family} section={section} planKey={plan} reservationKey={reservation} deliveryId={delivery} />;
 }
 
-function GameScreen({ id, family, section, planKey, reservationKey }: {
-  id: string; family?: string; section?: string; planKey?: string; reservationKey?: string;
+function GameScreen({ id, family, section, planKey, reservationKey, deliveryId }: {
+  id: string; family?: string; section?: string; planKey?: string; reservationKey?: string; deliveryId?: string;
 }) {
   const router = useRouter();
   const { t } = useTranslation();
@@ -322,7 +322,7 @@ function GameScreen({ id, family, section, planKey, reservationKey }: {
                   : <SessionsCard gameId={game.tvdb_id} onLogged={refreshGame} />
               ) : null}
               {inLibrary && familyWeb ? React.createElement('div', { ref: planPanel, tabIndex: -1, 'data-testid': 'play-plan-section' },
-                <PlayPlanEditor key={game.tvdb_id + ":" + (reservationKey ?? "")} gameId={game.tvdb_id} selectedKey={reservationKey} />) : null}
+                <PlayPlanEditor key={game.tvdb_id + ":" + (reservationKey ?? "")} gameId={game.tvdb_id} selectedKey={reservationKey} deliveryId={deliveryId} />) : null}
               {inLibrary && familyWeb ? <GameGoals gameId={game.tvdb_id} /> : null}
               {inLibrary && familyWeb ? <GameGuides gameId={game.tvdb_id} /> : null}
               {inLibrary && familyWeb ? <GameMemory gameId={game.tvdb_id} uri={game.family_uri} /> : null}

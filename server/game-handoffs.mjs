@@ -21,6 +21,13 @@ export function gameDeliveries(game) {
   return (game.familySends ?? []).map(deliveryView).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
+export function pendingGameDeliveries(games) {
+  return games.flatMap((game) => gameDeliveries(game)
+    .filter((entry) => entry.status === 'pending' || (entry.status === 'failed' && entry.retryable))
+    .map((entry) => ({ ...entry, gameId: game.id, title: game.title })))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
 export async function playProjects() {
   const found = await callTool('atlas', 'atlas_projects', { state: 'active' }, { timeoutS: 6 });
   if (!found.ok) return { ok: false };

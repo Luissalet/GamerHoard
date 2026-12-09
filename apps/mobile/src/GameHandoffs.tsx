@@ -7,12 +7,17 @@ import { GameDeliveryLog } from './GameDeliveryLog';
 import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';
 
-export function GameHandoffs({ gameId, reservation, selectedKey }: { gameId: number; reservation?: Reservation | null; selectedKey?: string }) {
+export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId }: {
+  gameId: number; reservation?: Reservation | null; selectedKey?: string; deliveryId?: string;
+}) {
   const { t, i18n } = useTranslation();
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(Boolean(deliveryId));
+  useEffect(() => { if (deliveryId) setVisible(true); }, [deliveryId]);
   const [attempt, setAttempt] = useState(0);
   const [outputVersion, setOutputVersion] = useState(0);
-  const projectsQuery = useQuery(() => visible ? loadPlayProjects() : Promise.resolve(null), [visible, attempt]);
+  const [compose, setCompose] = useState(false);
+  const showForm = visible && (!deliveryId || compose);
+  const projectsQuery = useQuery(() => showForm ? loadPlayProjects() : Promise.resolve(null), [showForm, attempt]);
   const outputsQuery = useQuery(() => visible ? loadGameOutputs(gameId) : Promise.resolve(null), [visible, gameId, outputVersion]);
   const [projectUri, setProjectUri] = useState('');
   const [format, setFormat] = useState('');
@@ -35,7 +40,6 @@ export function GameHandoffs({ gameId, reservation, selectedKey }: { gameId: num
       const result = await sendGameAction(gameId, action, project, { format, orderRef, currency, reservationKey: selectedKey });
       setStatus(result.code === 'lookup_unavailable' ? 'lookup_unavailable'
         : result.code === 'tool_missing' || result.code === 'app_missing' ? 'unavailable' : result.status);
-
     } catch { setStatus('failed'); }
     finally {
       pending.current = false;
@@ -57,36 +61,47 @@ export function GameHandoffs({ gameId, reservation, selectedKey }: { gameId: num
       </Pressable>
       {visible ? (
         <>
-          {projectsQuery.error || projectsQuery.data?.ok === false ? (
-            <View>
-              <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.projectError')}</Text>
-              <Pressable accessibilityRole="button" onPress={() => setAttempt((n) => n + 1)} style={s.button}>
-                <Text style={s.action}>{t('common.retry')}</Text>
-              </Pressable>
-            </View>
-          ) : !projects ? <Text style={font.muted}>{t('handoffs.loadingProjects')}</Text>
-            : !projects.length ? <Text style={font.muted}>{t('handoffs.noProjects')}</Text> : (
-              <select aria-label={t('handoffs.project')} value={project?.ref.uri ?? ''} style={selectorStyle}
-                onChange={(event) => setProjectUri(event.target.value)}>
-                <option value="">{t('handoffs.project')}</option>
-                {projects.map(({ name, ref }) => <option key={ref.uri} value={ref.uri}>{name}</option>)}
-              </select>
-            )}
-          {reservation ? action('agenda', true) : null}
-          {reservation?.state === 'planned' ? (
-            <View style={s.row}>
-              <TextInput value={format} onChangeText={setFormat} style={s.input} accessibilityLabel={t('handoffs.format')}
-                placeholder={t('handoffs.format')} placeholderTextColor={colors.textMuted} />
-              {action('prepare', Boolean(format.trim()))}
-            </View>
-          ) : null}
-          {selectedKey ? null : <View style={s.row}>
-            <TextInput value={orderRef} onChangeText={setOrderRef} style={s.input} accessibilityLabel={t('handoffs.order')}
-              placeholder={t('handoffs.order')} placeholderTextColor={colors.textMuted} />
-            <TextInput value={currency} onChangeText={setCurrency} style={s.currency} accessibilityLabel={t('handoffs.currency')}
-              placeholder={t('handoffs.currency')} placeholderTextColor={colors.textMuted} autoCapitalize="characters" />
-            {action('purchase', Boolean(orderRef.trim() && currency.trim()))}
-          </View>}
+          {showForm ? (
+            <>
+              {projectsQuery.error || projectsQuery.data?.ok === false ? (
+                <View>
+                  <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.projectError')}</Text>
+                  <Pressable accessibilityRole="button" onPress={() => setAttempt((n) => n + 1)} style={s.button}>
+                    <Text style={s.action}>{t('common.retry')}</Text>
+                  </Pressable>
+                </View>
+              ) : !projects ? <Text style={font.muted}>{t('handoffs.loadingProjects')}</Text>
+                : !projects.length ? <Text style={font.muted}>{t('handoffs.noProjects')}</Text> : (
+                  <select aria-label={t('handoffs.project')} value={project?.ref.uri ?? ''} style={selectorStyle}
+                    onChange={(event) => setProjectUri(event.target.value)}>
+                    <option value="">{t('handoffs.project')}</option>
+                    {projects.map(({ name, ref }) => <option key={ref.uri} value={ref.uri}>{name}</option>)}
+                  </select>
+                )}
+              {reservation ? action('agenda', true) : null}
+              {reservation?.state === 'planned' ? (
+                <View style={s.row}>
+                  <TextInput value={format} onChangeText={setFormat} style={s.input} accessibilityLabel={t('handoffs.format')}
+                    placeholder={t('handoffs.format')} placeholderTextColor={colors.textMuted} />
+                  {action('prepare', Boolean(format.trim()))}
+                </View>
+              ) : null}
+              {selectedKey ? null : <View style={s.row}>
+                <TextInput value={orderRef} onChangeText={setOrderRef} style={s.input} accessibilityLabel={t('handoffs.order')}
+                  placeholder={t('handoffs.order')} placeholderTextColor={colors.textMuted} />
+                <TextInput value={currency} onChangeText={setCurrency} style={s.currency} accessibilityLabel={t('handoffs.currency')}
+                  placeholder={t('handoffs.currency')} placeholderTextColor={colors.textMuted} autoCapitalize="characters" />
+                {action('purchase', Boolean(orderRef.trim() && currency.trim()))}
+              </View>}
+            </>
+          ) : (
+            <Pressable accessibilityRole="button" onPress={() => setCompose(true)} style={s.button}>
+              <Text style={s.action}>{t('handoffs.newDelivery')}</Text>
+            </Pressable>
+          )}
+          {deliveryId && !outputsQuery.data && !outputsQuery.error ? <Text style={font.muted}>{t('handoffs.loadingDelivery')}</Text> : null}
+          {deliveryId && outputsQuery.data && !outputsQuery.data.deliveries.some((entry) => entry.requestId === deliveryId)
+            ? <Text style={font.muted}>{t('handoffs.missingDelivery')}</Text> : null}
           {outputsQuery.error ? <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.outputsError')}</Text> : null}
           {outputsQuery.data?.outputs.filter((row) => !selectedKey || row.key === row.action + ':' + selectedKey).map((output) => (
             <Pressable key={output.key} accessibilityRole="link" style={s.button} onPress={async () => {
@@ -99,8 +114,8 @@ export function GameHandoffs({ gameId, reservation, selectedKey }: { gameId: num
             </Pressable>
           ))}
           {status ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('handoffs.' + status)}</Text> : null}
-          <GameDeliveryLog gameId={gameId} onResume={() => setOutputVersion((value) => value + 1)}
-            deliveries={(outputsQuery.data?.deliveries ?? []).filter((row) => !selectedKey || row.reservationKey === selectedKey)} />
+          <GameDeliveryLog gameId={gameId} deliveryId={deliveryId} onResume={() => setOutputVersion((value) => value + 1)}
+            deliveries={(outputsQuery.data?.deliveries ?? []).filter((row) => !selectedKey || row.reservationKey === selectedKey || row.requestId === deliveryId)} />
         </>
       ) : null}
     </View>

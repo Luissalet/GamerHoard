@@ -84,6 +84,8 @@ export type GameDelivery = {
   reservationKey?: string; start?: string; orderRef?: string; format?: string; retryable?: boolean;
   code?: string; jobId?: string; result?: FamilyRef;
 };
+export const loadPendingFamilySends = () =>
+  request<{ deliveries: (GameDelivery & { gameId: string; title: string; tvdbId: number })[] }>('GET', '/api/family-actions/pending');
 type GameOutput = { key: string; action: GameHandoff; result: FamilyRef; orderRef?: string; start?: string };
 export const loadPlayProjects = () => request<{ ok: true; projects: PlayProject[] } | { ok: false }>('GET', '/api/play-projects');
 export const loadGameOutputs = (gameId: number) =>

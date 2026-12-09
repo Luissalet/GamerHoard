@@ -543,6 +543,8 @@ const en = {
     loadError: 'The collections could not be loaded.', saveError: 'The collection could not be changed. Try again.',
   },
   handoffs: {
+    pendingTitle: 'Pending family deliveries',
+    newDelivery: 'New delivery', loadingDelivery: 'Loading delivery…', missingDelivery: 'This delivery could not be found.',
     checkDelivery: 'Check delivery', checking: 'Checking delivery…',
     lookup_unavailable: 'The destination could not confirm this delivery. Try again.',
     log: 'Delivery history', state_pending: 'Pending', state_failed: 'Unconfirmed', state_done: 'Confirmed', openResult: 'Open result',

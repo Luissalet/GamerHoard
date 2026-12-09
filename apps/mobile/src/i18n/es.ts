@@ -545,6 +545,8 @@ const es: Dict = {
     loadError: 'No se han podido cargar las colecciones.', saveError: 'No se ha podido cambiar la colección. Inténtalo de nuevo.',
   },
   handoffs: {
+    pendingTitle: 'Envíos de familia pendientes',
+    newDelivery: 'Nuevo envío', loadingDelivery: 'Cargando envío…', missingDelivery: 'No se ha encontrado este envío.',
     checkDelivery: 'Consultar envío', checking: 'Consultando envío…',
     lookup_unavailable: 'El destino no ha podido confirmar el envío. Inténtalo de nuevo.',
     log: 'Historial de envíos', state_pending: 'Pendiente', state_failed: 'Sin confirmar', state_done: 'Confirmado', openResult: 'Abrir resultado',
