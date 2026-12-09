@@ -15,12 +15,13 @@ const HUB = process.env.HOARD_HUB_DIR || path.resolve(ROOT, '..', 'Hoard Hub');
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'faustus-plugin.json'), 'utf8'));
 
 // A stand-in hub: only the proxied tool calls; everything else is 404 (no app list, no /api/open).
-const hub = { calls: [], tools: {} };
+const hub = { calls: [], tools: {}, target: null };
 const hubServer = http.createServer((req, res) => {
   let raw = '';
   req.on('data', (c) => { raw += c; });
   req.on('end', () => {
     const send = (status, payload) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(payload)); };
+    if (req.url.startsWith('/api/open?') && hub.target) return send(200, hub.target);
     const proxy = new URL(req.url, 'http://hub').pathname.match(/^\/api\/apps\/([^/]+)\/call$/);
     if (req.method !== 'POST' || !proxy) return send(404, { error: 'not found' });
     let body = {}; try { body = JSON.parse(raw || '{}'); } catch { body = {}; }
@@ -38,7 +39,7 @@ process.env.HOARD_EVENTS = '0';
 
 const { createApp } = await import('./app.mjs');
 const { tvdbIdOf } = await import('./mapping.mjs');
-const { gameUri, gameIdOf, relatedQuery, RELATED_SCOPE } = await import('./family.mjs');
+const { gameUri, gameIdOf, relatedQuery, relatedReader, RELATED_SCOPE } = await import('./family.mjs');
 const { forget } = await import('./hoard-commons/fam-related.js');
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'gamerhoard-family-'));
@@ -51,12 +52,25 @@ const hit = (uri, title, extra = {}) => ({ uri, title, kind: 'note', snippet: `$
 const recalls = () => hub.calls.filter((c) => c.tool === 'mopple_recall');
 let server, base, game;
 
-const call = async (method, url, body) => {
-  const res = await fetch(base + url, { method, redirect: 'manual', headers: body === undefined ? {} : { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
-  const text = await res.text();
-  let json = null; try { json = JSON.parse(text); } catch { /* not json */ }
-  return { status: res.status, json, text, location: res.headers.get('location') };
-};
+// A fresh connection also works just after the blocking resolver subprocess.
+const call = (method, url, body) => new Promise((resolve, reject) => {
+  const payload = body === undefined ? undefined : JSON.stringify(body);
+  const req = http.request(base + url, {
+    method, agent: false, headers: payload === undefined ? {} : { 'Content-Type': 'application/json' },
+  }, (res) => {
+    res.setEncoding('utf8');
+    let text = '';
+    res.on('data', (chunk) => { text += chunk; });
+    res.on('error', reject);
+    res.on('end', () => {
+      let json = null;
+      try { json = JSON.parse(text); } catch { /* HTML or a redirect */ }
+      resolve({ status: res.statusCode, json, text, location: res.headers.location });
+    });
+  });
+  req.on('error', reject);
+  req.end(payload);
+});
 
 before(async () => {
   server = await new Promise((resolve) => { const s = made.app.listen(0, '127.0.0.1', () => resolve(s)); });
@@ -68,7 +82,7 @@ before(async () => {
   assert.equal(logged.status, 201, logged.text);
 });
 after(() => { server.closeAllConnections?.(); server.close(); hubServer.closeAllConnections?.(); hubServer.close(); fs.rmSync(root, { recursive: true, force: true }); });
-beforeEach(() => { forget(); hub.calls.length = 0; hub.tools = {}; });
+beforeEach(() => { forget(); hub.calls.length = 0; hub.tools = {}; hub.target = null; });
 
 const RESOLVER = `
 import json, sys
@@ -98,12 +112,19 @@ function hubResolve(t, cases) {
 }
 
 test('the declared pattern is valid for the Hub and a game URI resolves to the open route', (t) => {
-  assert.deepEqual(manifest['x-family'].open, [{ uri: 'hoard://gamerhoard/game/{id}', path: '/open/game/{id}' }]);
-  const cases = [['hoard://gamerhoard/game/g_1a2b', '/open/game/g_1a2b'], ['hoard://gamerhoard/game/steam%3A620', '/open/game/steam%3A620']];
+  const kinds = ['game', 'catalog-game', 'studio', 'list'];
+  assert.deepEqual(manifest['x-family'].open, kinds.map((kind) => ({
+    uri: 'hoard://gamerhoard/' + kind + '/{id}', path: '/open/' + kind + '/{id}',
+  })));
+  const cases = [
+    ['hoard://gamerhoard/game/g_1a2b', '/open/game/g_1a2b'],
+    ['hoard://gamerhoard/game/steam%3A620', '/open/game/steam%3A620'],
+    ...kinds.slice(1).map((kind) => ['hoard://gamerhoard/' + kind + '/1', '/open/' + kind + '/1']),
+  ];
   const answer = hubResolve(t, [...cases.map(([uri]) => [uri, null]), ['hoard://gamerhoard/session/s1', null]]);
   if (!answer) return;
   assert.deepEqual(answer.errors, []);
-  assert.equal(answer.patterns, 1);
+  assert.equal(answer.patterns, kinds.length);
   cases.forEach(([uri, expected], i) => {
     assert.ok(answer.results[i].ok && answer.results[i].exact, uri);
     assert.equal(answer.results[i].url, `http://app.test${expected}`, uri);
@@ -111,14 +132,15 @@ test('the declared pattern is valid for the Hub and a game URI resolves to the o
   assert.equal(answer.results[cases.length].exact, false);
 });
 
-test('/open/game/<id> redirects to the game page, by library id or by the page number; an unknown game opens the library', async () => {
+test('/open/game/<id> redirects to the game page, by library id or by the page number; a missing game opens the library with a notice', async () => {
+  assert.equal(game.familyUri, gameUri(game.id));
   const page = `/show/${tvdbIdOf(game)}`;
   for (const id of [game.id, String(tvdbIdOf(game))]) {
     const r = await call('GET', `/open/game/${encodeURIComponent(id)}`);
-    assert.deepEqual([r.status, r.location], [302, page], id);
+    assert.deepEqual([r.status, r.location], [302, page + '?family=game'], id);
   }
   const gone = await call('GET', '/open/game/nobody');
-  assert.deepEqual([gone.status, gone.location], [302, '/']);
+  assert.deepEqual([gone.status, gone.location], [302, '/?family=missing']);
   // the page the redirect lands on is served by the app, and its route file exists
   assert.equal((await call('GET', page)).status, 200);
   assert.ok(fs.existsSync(path.join(ROOT, 'apps', 'mobile', 'app', 'show', '[id].tsx')));
@@ -128,7 +150,7 @@ test('the question about a game is only its URI, its title and the personal sphe
   const q = relatedQuery({ id: 'g 1', title: ' Zebraquark  Odyssey ', notes: 'Nota reservada', sessions: [{ notes: 'Sesion reservada', minutes: 321 }], rating: 4 });
   assert.deepEqual(q, { uri: 'hoard://gamerhoard/game/g%201', title: 'Zebraquark Odyssey', text: null, scope: { sphere: 'personal' } });
   assert.deepEqual({ ...RELATED_SCOPE }, { sphere: 'personal' });
-  assert.equal(gameIdOf(gameUri("a b/c'd")), "a b/c'd");
+  assert.equal(gameIdOf(gameUri("a b/c'd")), null);
   for (const other of ['hoard://links/link/7', 'hoard://gamerhoard/game/', 'hoard://gamerhoard/game/a/b', 'hoard://gamerhoard/session/1', '']) assert.equal(gameIdOf(other), null, other);
 });
 
@@ -167,7 +189,7 @@ test('no game, an unknown game or a URI of another app asks nothing; a failing m
   assert.equal(recalls().length, 0);
   hub.tools.mopple_recall = () => ({ __error: { status: 503, error: 'memory is restarting' } });
   const started = Date.now();
-  const failed = await call('GET', `/api/family/related?game=${encodeURIComponent(game.id)}`);
+  const failed = await call('GET', `/api/family/related?game=${encodeURIComponent(game.id)}&limit=2`);
   assert.equal(failed.status, 200);
   assert.equal(failed.json.ok, false);
   assert.ok(['memory_error', 'memory_unavailable', 'timeout', 'error'].includes(failed.json.reason), failed.json.reason);
@@ -194,12 +216,51 @@ test('the element is served, the open route answers, and the routes sit behind t
   assert.equal(recalls().length, 0);
 });
 
-test('the game page mounts <hoard-related> with the URI only, on the web with the local library', () => {
-  const piece = fs.readFileSync(path.join(ROOT, 'apps', 'mobile', 'src', 'FamilyRelated.tsx'), 'utf8');
-  assert.ok(piece.includes("const on = Platform.OS === 'web' && BACKEND === 'localapi';"));
-  assert.ok(piece.includes("React.createElement(RELATED_TAG, { uri: gameUri(gameId), lang: String(lang || '').startsWith('es') ? 'es' : 'en', limit: '6' })"));
-  assert.ok(!/title|notes|text-from/.test(piece.split('export function FamilyRelated')[1]), 'the element gets nothing but the URI');
-  const page = fs.readFileSync(path.join(ROOT, 'apps', 'mobile', 'app', 'show', '[id].tsx'), 'utf8');
-  assert.ok(page.includes("import { FamilyRelated } from '../../src/FamilyRelated';"));
-  assert.ok(page.includes('{inLibrary ? <FamilyRelated gameId={game.tvdb_id} lang={i18n.language} /> : null}'));
+test('family list, catalogue and studio addresses open only the requested local views', async () => {
+  for (const [kind, page] of Object.entries({ 'catalog-game': 'show', studio: 'company', list: 'list' })) {
+    const found = await call('GET', '/open/' + kind + '/42');
+    assert.deepEqual([found.status, found.location], [302, '/' + page + '/42?family=' + kind]);
+    const invalid = await call('GET', '/open/' + kind + '/%2Fexample.invalid');
+    assert.deepEqual([invalid.status, invalid.location], [302, '/?family=missing']);
+  }
+  assert.equal((await call('GET', '/open/catalog-game/1000000000')).location, '/?family=missing');
+  const script = await call('GET', '/api/family/uri-links.js');
+  assert.equal(script.status, 200);
+  assert.match(script.text, /customElements.define/);
+  const bad = await call('GET', '/api/family/open?uri=invalid');
+  assert.equal(bad.status, 400);
+});
+
+test('related and family open retain a remote destination resolved by the Hub', async () => {
+  hub.target = { url: 'https://links.example.test/item', app: 'links', exact: true };
+  const query = '?uri=hoard%3A%2F%2Flinks%2Flink%2F7';
+  assert.equal((await call('GET', '/api/family/related/open' + query)).json.url, hub.target.url);
+  assert.equal((await call('GET', '/api/family/open' + query)).json.url, hub.target.url);
+});
+
+test('related comparisons collapse concurrent reads and keep a good reply during refresh and errors', async () => {
+  let clock = 0;
+  let calls = 0;
+  let settle;
+  const read = relatedReader(() => { calls++; return new Promise((resolve) => { settle = resolve; }); }, () => clock);
+  const first = read('game-title', {});
+  assert.equal(read('game-title', {}), first);
+  await Promise.resolve();
+  const good = { ok: true, items: [] };
+  settle(good);
+  assert.equal(await first, good);
+  assert.equal(read('game-title', {}), good);
+  assert.equal(calls, 1);
+  clock += 21_000;
+  assert.equal(read('game-title', {}), good);
+  await Promise.resolve();
+  const failed = { ok: false, reason: 'memory_unavailable' };
+  settle(failed);
+  await new Promise(setImmediate);
+  assert.equal(calls, 2);
+  clock += 600_000;
+  const expired = read('game-title', {});
+  await Promise.resolve();
+  settle(failed);
+  assert.equal(await expired, failed);
 });

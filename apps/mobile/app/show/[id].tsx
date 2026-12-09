@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -20,7 +20,7 @@ import { ShareButton } from '../../src/ShareButton';
 import { ListPickerModal } from '../../src/ListPickerModal';
 import { Fireworks } from '../../src/Fireworks';
 import { progress, categoryOf, type GameState } from '../../src/categories';
-import { FamilyRelated } from '../../src/FamilyRelated';
+import { FamilyArrival, FamilyNotice, FamilyRelated, FamilyText, RelatedJump, gameUri } from '../../src/FamilyRelated';
 
 const addPayload = (g: ShowRow) => ({ tvdb_id: g.tvdb_id, title: g.title, poster: g.poster, tmdb_status: g.tmdb_status, total_episodes: g.total_episodes, network: g.network, last_aired_season: g.last_aired_season, last_aired_episode: g.last_aired_episode });
 const virtualGame = (id: number, d: Details): ShowRow => ({
@@ -37,12 +37,19 @@ const parseOwned = (json?: string | null): Set<string> => {
 };
 
 export default function GameDetail() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, family } = useLocalSearchParams<{ id: string; family?: string }>();
+  return <GameScreen key={id} id={id} family={family} />;
+}
+
+function GameScreen({ id, family }: { id: string; family?: string }) {
   const router = useRouter();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const gameId = Number(id) || 0;
-  const { data: initial } = useQuery((d) => d.getShowById(gameId), [id]);
+  const [detailRetry, setDetailRetry] = useState(0);
+  const relatedPanel = useRef<HTMLElement>(null);
+  const [relatedCount, setRelatedCount] = useState<number | null>(null);
+  const { data: initial, loading, error } = useQuery((d) => d.getShowById(gameId), [id, detailRetry]);
   const [game, setGame] = useState<ShowRow | null>(null);
   const [inLibrary, setInLibrary] = useState(false);
   const [favorite, setFavorite] = useState(false);
@@ -188,6 +195,16 @@ export default function GameDetail() {
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const pr = useMemo(() => (game ? progress(game) : { frac: 0, color: 'none' as const }), [game]);
+  const backToLibrary = () => router.replace('/');
+  if (!game && !loading && (error || (family === 'game' && !initial) || (!detLoading && !det))) {
+    const missing = family === 'game' && !error && !initial;
+    return (
+      <View style={s.center}>
+        <FamilyNotice message={t(missing ? 'family.missing' : 'family.itemError')} onBack={backToLibrary}
+          onRetry={missing ? undefined : () => { setDetailRetry((n) => n + 1); setDetNonce((n) => n + 1); }} />
+      </View>
+    );
+  }
   if (!game) return <View style={s.center}><ActivityIndicator color={colors.accent} /></View>;
   const prColor = ({ watching: colors.accent, up_to_date: colors.success, finished: colors.purple, none: colors.surfaceAlt } as const)[pr.color];
   const cover = game.poster ?? gameImg(det?.posterPath) ?? posterFor(game.tvdb_id);
@@ -208,18 +225,21 @@ export default function GameDetail() {
       <Image source={{ uri: hero }} style={s.hero} contentFit="cover" blurRadius={det?.backdrop ? 0 : 3} />
       <View style={s.fade} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 230, paddingBottom: space(10) }}>
+        <FamilyArrival active={family === 'game' || family === 'catalog-game'} title={game.title}>
         <View style={s.headerRow}>
-          <Pressable onPress={() => setPickerOpen(true)}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('family.editCover')} onPress={() => setPickerOpen(true)}>
             <Image source={{ uri: cover }} style={s.cover} contentFit="cover" />
             <View style={s.coverEdit}><Ionicons name="brush" size={12} color={colors.text} /></View>
           </Pressable>
           <View style={{ flex: 1, marginLeft: space(3), justifyContent: 'flex-end' }}>
-            <Text style={font.display} numberOfLines={3}>{game.title}</Text>
+            <Text accessibilityRole="header" style={font.display} numberOfLines={3}>{game.title}</Text>
             <Meta det={det} />
             {game.playtime_minutes ? <Text style={{ color: colors.accent, fontWeight: '700', marginTop: 2 }}>{t('gameDetail.yourHours', { h: Math.round((game.playtime_minutes || 0) / 60) })}</Text> : null}
             <Text style={[font.muted, { marginTop: 2 }]}>{inLibrary ? t('categories.' + cat) : t('gameDetail.notInLibrary')}</Text>
+            {inLibrary && tab === 'info' ? <RelatedJump count={relatedCount} panel={relatedPanel} /> : null}
           </View>
         </View>
+        </FamilyArrival>
         <View style={s.headerBarTrack}><View style={{ height: 5, width: `${Math.max(pr.frac * 100, pr.color === 'none' ? 0 : 2)}%`, backgroundColor: prColor }} /></View>
 
         <View style={s.actionRow}>
@@ -258,7 +278,7 @@ export default function GameDetail() {
               <WherePlay stores={det?.stores} />
               <PlatformOwnership platforms={det?.platforms} owned={owned} onToggle={toggleOwnedPlatform} />
               <Genres genres={det?.genres} />
-              {det?.overview ? <Text style={s.overview}>{det.overview}</Text> : detLoading ? <ActivityIndicator style={{ marginTop: space(4) }} color={colors.textMuted} /> : !det ? (
+              {det?.overview ? <Text style={s.overview}><FamilyText>{det.overview}</FamilyText></Text> : detLoading ? <ActivityIndicator style={{ marginTop: space(4) }} color={colors.textMuted} /> : !det ? (
                 <Pressable style={s.retryRow} onPress={() => setDetNonce((n) => n + 1)}>
                   <Ionicons name="refresh" size={16} color={colors.accent} />
                   <Text style={{ color: colors.accent, fontWeight: '700' }}>  {t('detail.loadError')} · {t('common.retry')}</Text>
@@ -268,13 +288,13 @@ export default function GameDetail() {
               <Pressable onPress={() => setListPickerOpen(true)} style={{ padding: space(3), marginVertical: space(2) }}><Text style={[font.body, { color: colors.accent }]}>{t('lists.addTo')}</Text></Pressable>
               <ListPickerModal visible={listPickerOpen} target={{ kind: 'series', tvdb: gameId }} onEnsure={ensureInLibrary} onClose={() => setListPickerOpen(false)} />
               {inLibrary ? <SessionsCard gameId={game.tvdb_id} onLogged={refreshGame} /> : null}
-              {inLibrary ? <FamilyRelated gameId={game.tvdb_id} lang={i18n.language} /> : null}
               <StudioRow developers={det?.developers} publishers={det?.publishers} />
               <SagaRow gameId={det?.tmdbId} currentId={det?.tmdbId} />
               <Trailer url={det?.trailerUrl} />
               <Screenshots gameId={det?.tmdbId} />
               <AlsoPlayed items={det?.recommendations} />
               <Scores metacritic={det?.metacritic} rating={det?.rating} title={game.title} website={det?.website} />
+              {inLibrary ? <FamilyRelated uri={game.family_uri ?? gameUri(game.tvdb_id)} panel={relatedPanel} onCount={setRelatedCount} /> : null}
             </>
           ) : (
             <View style={{ paddingTop: space(3) }}>
@@ -301,7 +321,7 @@ export default function GameDetail() {
 
       <PosterPickerModal visible={pickerOpen} tmdbId={det?.tmdbId} current={game.poster} onClose={() => setPickerOpen(false)} onPick={pickCover} />
       {celebrate && <Fireworks label={celebrate} onDone={() => setCelebrate(null)} />}
-      <Pressable onPress={goBack} style={[s.back, { top: insets.top + space(2) }]} hitSlop={10}><Ionicons name="chevron-down" size={26} color={colors.text} /></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('family.back')} onPress={goBack} style={[s.back, { top: insets.top + space(2) }]} hitSlop={10}><Ionicons name="chevron-down" size={26} color={colors.text} /></Pressable>
       <ShareButton title={game.title} path={`/show/${game.tvdb_id}`} top={insets.top + space(2)} />
     </View>
   );

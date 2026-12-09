@@ -9,26 +9,31 @@
 import {
   related, openTarget, relatedScript, RELATED_PATH, OPEN_SUFFIX, SCRIPT_PATH, DEFAULT_LIMIT, MAX_LIMIT,
 } from './hoard-commons/fam-related.js';
+import { installOpen } from './hoard-commons/fam-open.js';
+import { gameUri } from '../mcp/library.mjs';
 import { findGame, tvdbIdOf } from './mapping.mjs';
 
-export { RELATED_PATH, OPEN_SUFFIX, SCRIPT_PATH };
+export { gameUri, RELATED_PATH, OPEN_SUFFIX, SCRIPT_PATH };
 export const RELATED_SCOPE = Object.freeze({ sphere: 'personal' });
 export const OPEN_GAME_PATH = '/open/game/:id';
+export const FAMILY_ITEMS = Object.freeze({ 'catalog-game': '/show', studio: '/company', list: '/list' });
+const FRESH_MS = 20_000;
+const STALE_MS = 600_000;
+const MAX_CACHED = 128;
 const PREFIX = 'hoard://gamerhoard/game/';
 
 const empty = (reason) => ({ ok: true, items: [], apps: [], terms: [], took_ms: 0, reason });
 const one = (v) => (Array.isArray(v) ? v[0] : v);
-
-/** The URI of a library game in the family: hoard://gamerhoard/game/<library id>. */
-export const gameUri = (id) => PREFIX + encodeURIComponent(String(id)).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
 
 /** The id of a hoard://gamerhoard/game/<id> URI (a library id or the page's number), else null. */
 export function gameIdOf(uri) {
   const text = String(uri ?? '').trim();
   if (!text.startsWith(PREFIX)) return null;
   const rest = text.slice(PREFIX.length);
-  if (!rest || /[/#?]/.test(rest)) return null;
-  try { return decodeURIComponent(rest); } catch { return null; }
+  try {
+    const id = decodeURIComponent(rest);
+    return id && !/[\x00-\x1f\x7f/\\#?]/.test(id) && id !== '.' && id !== '..' ? id : null;
+  } catch { return null; }
 }
 
 /** The whole question about `game` sent to the family memory: its URI and the title. No text at all. */
@@ -37,22 +42,55 @@ export function relatedQuery(game) {
 }
 
 /** The address of the page that shows `game`. */
-export const gamePage = (game) => `/show/${tvdbIdOf(game)}`;
+export const gamePage = (game) => '/show/' + tvdbIdOf(game) + '?family=game';
+
+/** Cache good answers independently of the shared client's short cache. The full title is part of the key. */
+export function relatedReader(ask, now = Date.now) {
+  const cache = new Map();
+  const active = new Map();
+  return (key, question) => {
+    const saved = cache.get(key);
+    const age = saved ? now() - saved.at : Infinity;
+    if (age < FRESH_MS) return saved.answer;
+    if (!active.has(key)) {
+      const job = Promise.resolve().then(() => ask(question)).then((answer) => {
+        if (answer.ok) {
+          cache.delete(key);
+          cache.set(key, { answer, at: now() });
+          if (cache.size > MAX_CACHED) cache.delete(cache.keys().next().value);
+        } else if (age >= STALE_MS) cache.delete(key);
+        return answer;
+      }, () => ({ ...empty('memory_error'), ok: false })).finally(() => active.delete(key));
+      active.set(key, job);
+    }
+    return age < STALE_MS ? saved.answer : active.get(key);
+  };
+}
 
 /**
  * GET /open/game/:id, /api/family/related, /api/family/related/open and /api/family/related.js. Call it before installSpa.
  * `ask` / `open` default to the shared package's related() / openTarget() (tests pass fakes only when they must).
  */
-export function installGameFamily(app, { library, ask = related, open = openTarget, timeoutS = 1.5 } = {}) {
+export function installGameFamily(app, { library, ask = related, open = openTarget, timeoutS = 3.5 } = {}) {
+  const read = relatedReader(ask);
+  const panelScript = relatedScript();
+  installOpen(app, { timeoutS: 3 });
   const gameOf = async (id) => (id ? findGame(await library.games(), id) : null);
   app.get(OPEN_GAME_PATH, async (req, res, next) => {
     try {
       res.set('Cache-Control', 'no-store');
       const game = await gameOf(req.params.id);
-      // A game that is no longer in the library opens the library itself.
-      return res.redirect(302, game ? gamePage(game) : '/');
+      return res.redirect(302, game ? gamePage(game) : '/?family=missing');
     } catch (error) { return next(error); }
   });
+  for (const [kind, page] of Object.entries(FAMILY_ITEMS)) {
+    app.get('/open/' + kind + '/:id', (req, res) => {
+      const id = Number(req.params.id);
+      const valid = /^[1-9]\d*$/.test(req.params.id) && Number.isSafeInteger(id) &&
+        (kind !== 'catalog-game' || id < 1_000_000_000);
+      res.set('Cache-Control', 'no-store').redirect(302, valid ? page + '/' + id + '?family=' + kind : '/?family=missing');
+    });
+  }
   app.get(RELATED_PATH, async (req, res, next) => {
     try {
       res.set('Cache-Control', 'no-store');
@@ -63,16 +101,19 @@ export function installGameFamily(app, { library, ask = related, open = openTarg
       const question = relatedQuery(game);
       if (!question.title) return res.json(empty('no_query'));
       const wanted = Number(one(req.query.limit));
-      const limit = Number.isFinite(wanted) && wanted > 0 ? Math.min(MAX_LIMIT, Math.trunc(wanted)) : DEFAULT_LIMIT;
-      return res.json(await ask({ ...question, excludeApp: 'gamerhoard', limit, timeoutS }));
+      const limit = Number.isFinite(wanted) && wanted > 0 ? Math.max(1, Math.min(MAX_LIMIT, Math.trunc(wanted))) : DEFAULT_LIMIT;
+      const key = JSON.stringify([question.uri, question.title, limit]);
+      const answer = await read(key, { ...question, excludeApp: 'gamerhoard', limit, timeoutS });
+      return res.json(answer);
     } catch (error) { return next(error); }
   });
   app.get(RELATED_PATH + OPEN_SUFFIX, async (req, res) => {
     res.set('Cache-Control', 'no-store');
-    res.json(await open(one(req.query.uri), one(req.query.locator) || null, { timeoutS }));
+    const result = await open(one(req.query.uri), one(req.query.locator) || null, { timeoutS });
+    res.json(result);
   });
   app.get(SCRIPT_PATH, (req, res) => {
-    res.set('Cache-Control', 'no-cache').type('application/javascript').send(relatedScript());
+    res.set('Cache-Control', 'no-cache').type('application/javascript').send(panelScript);
   });
   return { installed: true, path: RELATED_PATH, script: SCRIPT_PATH, open: OPEN_GAME_PATH };
 }

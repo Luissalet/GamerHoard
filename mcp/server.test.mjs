@@ -69,6 +69,7 @@ test('stdio MCP handshake and tool calls persist across server runs', async () =
   assert.equal(filtered.achievements[0].unlocked, false);
   assert.equal(filtered.achievements[0].unlockedAt, null);
   assert.equal(JSON.parse(first[8].result.content[0].text).steamAchievements.items, undefined);
+  assert.equal(JSON.parse(first[8].result.content[0].text).familyUri, 'hoard://gamerhoard/game/steam%3A620');
   const saved = await readFile(data, 'utf8');
   assert.ok(!saved.includes('synthetic-test-key'));
   assert.equal(JSON.parse(saved).games[0].steamAchievements.unlocked, 2);

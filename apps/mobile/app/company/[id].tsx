@@ -1,3 +1,4 @@
+import { FamilyArrival } from '../../src/FamilyRelated';
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
@@ -29,7 +30,7 @@ function TitlesRow({ title, items, onOpen, busyKey }: { title: string; items: Di
 }
 
 export default function CompanyDetail() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, family } = useLocalSearchParams<{ id: string; family?: string }>();
   const router = useRouter();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -77,7 +78,9 @@ export default function CompanyDetail() {
               ) : (
                 <View style={[s.banner, { alignItems: 'center', justifyContent: 'center' }]}><Ionicons name="business" size={40} color={colors.textMuted} /></View>
               )}
-              <Text style={[font.display, { marginTop: space(3), textAlign: 'center' }]}>{info?.name ?? ''}</Text>
+              <FamilyArrival active={family === 'studio'} title={info?.name}>
+                <Text accessibilityRole="header" style={[font.display, { marginTop: space(3), textAlign: 'center' }]}>{info?.name ?? ''}</Text>
+              </FamilyArrival>
               {meta ? <Text style={[font.muted, { marginTop: 4, textAlign: 'center' }]}>{meta}</Text> : null}
             </View>
             <TitlesRow title={t('company.games')} items={titles?.shows ?? []} onOpen={open} busyKey={busyKey} />

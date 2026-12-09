@@ -2,6 +2,8 @@
 // 2_000_000_000 + Steam app id), while the shared library keys games by string id. The numbers
 // are derived, never stored, so the library file stays what the MCP tools write.
 
+import { gameUri } from '../mcp/library.mjs';
+
 export const STEAM_OFFSET = 2_000_000_000;
 const MANUAL_BASE = 1_000_000_000;
 const MANUAL_SPAN = 900_000_000;
@@ -54,6 +56,7 @@ export function view(game, { withSessions = true } = {}) {
     ...rest,
     steamAchievements: summary(game),
     tvdbId: tvdbIdOf(game),
+    familyUri: gameUri(game.id),
     lastPlayedAt: lastPlayed(game),
     sessionCount: sessions.length,
     ...(withSessions ? { sessions } : {}),

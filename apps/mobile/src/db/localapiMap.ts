@@ -6,6 +6,7 @@ export const STEAM_OFFSET = 2_000_000_000;
 
 /** A game as GET /api/games returns it (library fields + tvdbId, lastPlayedAt, sessionCount). */
 export interface ApiGame {
+  familyUri?: string;
   id: string; tvdbId: number; title: string; state: string; favorite: boolean; rating: number | null; notes: string;
   ownedPlatforms: string[]; platforms: string[]; genres: string[]; tags: string[];
   dlcs: { title: string; completed: boolean; notes?: string; number?: number }[];
@@ -38,6 +39,7 @@ export function apiGameToRow(g: ApiGame): ShowRow {
   const done = g.dlcs.filter((d) => d.completed).length;
   const total = Math.max(g.dlcTotal ?? 0, g.dlcs.length) || null;
   return {
+    family_uri: g.familyUri,
     tvdb_id: g.tvdbId, title: g.title, state: UI_STATE[g.state] ?? 'backlog', is_favorite: g.favorite ? 1 : 0,
     watched_episodes: done, last_season: null, last_episode: null, last_watched_at: g.lastPlayedAt ?? g.updatedAt ?? g.addedAt,
     poster: g.coverUrl, tmdb_status: null, total_episodes: total, network: g.studio ?? null,

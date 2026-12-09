@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Library } from './library.mjs';
+import { Library, gameUri } from './library.mjs';
 import { searchCatalog, addFromCatalog, steamImport, steamAchievements } from './integrations.mjs';
 
 const db = new Library();
@@ -46,9 +46,11 @@ function skillCall(name, a) {
 }
 
 function compactGame(game) {
-  if (!game?.steamAchievements?.items) return game;
+  if (!game) return game;
+  const familyUri = gameUri(game.id);
+  if (!game.steamAchievements?.items) return { ...game, familyUri };
   const { items: _items, ...summary } = game.steamAchievements;
-  return { ...game, steamAchievements: summary };
+  return { ...game, familyUri, steamAchievements: summary };
 }
 export async function call(name, a = {}) {
   switch (name) {

@@ -77,6 +77,18 @@
       {
         "uri": "hoard://gamerhoard/game/{id}",
         "path": "/open/game/{id}"
+      },
+      {
+        "uri": "hoard://gamerhoard/catalog-game/{id}",
+        "path": "/open/catalog-game/{id}"
+      },
+      {
+        "uri": "hoard://gamerhoard/studio/{id}",
+        "path": "/open/studio/{id}"
+      },
+      {
+        "uri": "hoard://gamerhoard/list/{id}",
+        "path": "/open/list/{id}"
       }
     ],
     "isolated_instance": {

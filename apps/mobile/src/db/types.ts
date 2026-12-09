@@ -6,6 +6,7 @@ export interface ShowRow {
   // NOTE: GamerHoard tracks GAMES. The shows/tvdb_id/watched_episodes names are inherited
   // from Watch Hoard and kept to minimise churn: a "show" is a game, an "episode" is a
   // DLC/expansion, and network holds the studio/publisher.
+  family_uri?: string;
   tvdb_id: number; title: string; state: string; is_favorite: number;
   watched_episodes: number; last_season: number | null; last_episode: number | null; last_watched_at: string | null;
   poster: string | null; tmdb_status: string | null; total_episodes: number | null; network: string | null; last_aired_season: number | null; last_aired_episode: number | null; next_air_date: string | null; next_season: number | null; next_episode: number | null; na_checked: number;

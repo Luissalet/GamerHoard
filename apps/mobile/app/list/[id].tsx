@@ -1,3 +1,4 @@
+import { FamilyArrival, FamilyNotice } from '../../src/FamilyRelated';
 import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet, ActivityIndicator, useWindowDimensions, Platform, Alert, TextInput } from 'react-native';
 import { Image } from 'expo-image';
@@ -13,7 +14,7 @@ import { posterFor } from '../../src/img';
 import { useCopilotView } from '../../src/copilotRegistry';
 
 export default function ListDetail() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, family } = useLocalSearchParams<{ id: string; family?: string }>();
   const router = useRouter();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -28,7 +29,7 @@ export default function ListDetail() {
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState('');
   useCopilotView('list', { view: { list_id: Number.isFinite(listId) ? listId : null }, editor: renaming ? { kind: 'list', fields: { name } } : undefined }, [id, renaming, name]);
-  const { loading, data: d } = useQuery(async (src) => ({
+  const { loading, data: d, error } = useQuery(async (src) => ({
     list: await src.getListById(listId),
     items: await src.getListItems(listId),
   }), [id, nonce]);
@@ -56,6 +57,10 @@ export default function ListDetail() {
 
   const list = d?.list;
   const items = d?.items ?? [];
+  if (family === 'list' && !loading && (error || !list)) {
+    return <View style={s.center}><FamilyNotice message={t(error ? 'family.itemError' : 'family.missing')}
+      onBack={() => router.replace('/profile')} onRetry={error ? () => setNonce((n) => n + 1) : undefined} /></View>;
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}>
@@ -68,7 +73,9 @@ export default function ListDetail() {
               <Pressable onPress={saveRename} hitSlop={8}><Ionicons name="checkmark" size={22} color={colors.success} /></Pressable>
             </View>
           ) : (
-          <Text style={font.h1} numberOfLines={1}>{list?.name?.trim() || t('listDetail.fallbackTitle')}</Text>
+          <FamilyArrival active={family === 'list'} title={list?.name}>
+            <Text accessibilityRole="header" style={font.h1} numberOfLines={1}>{list?.name?.trim() || t('listDetail.fallbackTitle')}</Text>
+          </FamilyArrival>
           )}
           {list ? (
             <Text style={font.muted}>

@@ -22,7 +22,7 @@ export function useQuery<T>(fn: (d: typeof data) => Promise<T>, deps: unknown[] 
     useCallback(() => {
       let alive = true;
       (async () => {
-        try { await data.ready(); const r = await fn(data); if (alive) setState((s) => ({ ...s, loading: false, data: r })); }
+        try { await data.ready(); const r = await fn(data); if (alive) setState({ loading: false, data: r }); }
         catch (e) { if (alive) setState((s) => ({ ...s, loading: false, error: e })); }
       })();
       return () => { alive = false; };

@@ -1,3 +1,4 @@
+import { FamilyNotice } from '../../src/FamilyRelated';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { View, Text, Pressable, StyleSheet, useWindowDimensions, TextInput, Platform, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -107,7 +108,7 @@ export default function GamesScreen() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const searchRef = useRef<TextInput>(null);
   const { loading: lAll, data: all } = useQuery((d) => d.getShows(), [nonce]);
-  const { fav, ts } = useLocalSearchParams<{ fav?: string; ts?: string }>();
+  const { fav, ts, family } = useLocalSearchParams<{ fav?: string; ts?: string; family?: string }>();
   const refresh = () => setNonce((n) => n + 1);
 
   React.useEffect(() => { if (fav === '1') { setFavOnly(true); setTab('all'); } }, [fav, ts]);
@@ -198,6 +199,7 @@ export default function GamesScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top']}>
       <View style={s.tabs}>
+      {family === 'missing' && <FamilyNotice message={t('family.missing')} onBack={() => router.replace('/')} />}
         <Pressable onPress={() => setTab('home')}><Text style={[s.tab, tab === 'home' && s.tabActive]}>{t('games.homeTab')}</Text></Pressable>
         <Pressable onPress={() => setTab('all')}><Text style={[s.tab, tab === 'all' && s.tabActive]}>{t('games.allGames')}</Text></Pressable>
         <Pressable onPress={() => setTab('playing')}><Text style={[s.tab, tab === 'playing' && s.tabActive]}>{t('games.playing')}</Text></Pressable>

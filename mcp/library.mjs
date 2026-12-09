@@ -450,3 +450,6 @@ export class Library {
   }
 }
 function parseArray(value) { try { const v = JSON.parse(value); return Array.isArray(v) ? v : []; } catch { return []; } }
+
+/** The URI of a library game in the family: hoard://gamerhoard/game/<library id>. */
+export const gameUri = (id) => 'hoard://gamerhoard/game/' + encodeURIComponent(String(id)).replace(/[!'()*]/g, (c) => `%{c.charCodeAt(0).toString(16).toUpperCase()}`);

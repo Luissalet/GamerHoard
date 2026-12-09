@@ -36,6 +36,9 @@ if (!i18n.isInitialized) {
 // store every time this module re-evaluates, so new keys resolve without a cold restart.
 i18n.addResourceBundle('en', 'translation', en, true, true);
 i18n.addResourceBundle('es', 'translation', es, true, true);
+i18n.on('languageChanged', () => {
+  if (typeof document !== 'undefined') document.documentElement.lang = currentLanguage();
+});
 
 // Restore the saved language before the UI renders (called from the LanguageGate).
 export async function loadStoredLanguage(): Promise<void> {
