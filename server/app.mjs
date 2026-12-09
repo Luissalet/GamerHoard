@@ -19,7 +19,7 @@ import { attachGameResource, detachGameResource, listGameResources, searchFamily
 import { readGameMemory, publishGameMemory } from './game-memory.mjs';
 import { watchWish, wishNews } from './wish-watch.mjs';
 import { publishCollection } from './collection-memory.mjs';
-import { gameDeliveries, pendingGameDeliveries, playProjects, readPurchaseProgress, resumeGameHandoff, sendGameHandoff } from './game-handoffs.mjs';
+import { changePlanWithAgenda, gameDeliveries, pendingGameDeliveries, playProjects, readPurchaseProgress, resumeGameHandoff, sendGameHandoff } from './game-handoffs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.join(HERE, '..');
@@ -174,7 +174,7 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
   api.put('/games/:id/play-plan', route(async (req, res) => {
     const game = await gameById(req.params.id);
     const { plan, key, create } = req.body ?? {};
-    res.json({ plan: await library.changePlayPlan(game.id, plan ?? null, { key, create }) });
+    res.json(await changePlanWithAgenda(library, game.id, plan ?? null, { key, create }));
   }));
 
   api.get('/games/:id/wish', route(async (req, res) => {

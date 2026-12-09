@@ -272,16 +272,17 @@ export class Library {
   }
 
   async beginFamilySend(id, dispatch) {
-    return this.#write((draft) => {
-      const game = findGame(draft.db.games, id);
-      const sends = game.familySends ?? (game.familySends = []);
-      const existing = sends.find((row) => row.args.request_id === dispatch.args.request_id);
-      if (existing) return { entry: existing, created: false };
-      const entry = { ...dispatch, response: null, updatedAt: now() };
-      sends.push(entry);
-      draft.changed = true;
-      return { entry, created: true };
-    });
+    return this.#write((draft) => this.#beginFamilySend(draft, findGame(draft.db.games, id), dispatch));
+  }
+
+  #beginFamilySend(draft, game, dispatch) {
+    const sends = game.familySends ?? (game.familySends = []);
+    const existing = sends.find((row) => row.args.request_id === dispatch.args.request_id);
+    if (existing) return { entry: existing, created: false };
+    const entry = { ...dispatch, response: null, updatedAt: now() };
+    sends.push(entry);
+    draft.changed = true;
+    return { entry, created: true };
   }
 
   async finishFamilySend(id, requestId, response) {
@@ -378,6 +379,17 @@ export class Library {
 
   async changePlayPlan(id, input, options) {
     return this.#write((draft) => this.#changePlayPlan(draft, id, input, options));
+  }
+
+  async changePlayPlanWithFamily(id, input, options, prepare) {
+    return this.#write((draft) => {
+      const game = findGame(draft.db.games, id);
+      const before = options.create ? null : reservationOf(game, options.key);
+      const plan = this.#changePlayPlan(draft, id, input, options);
+      const after = before ? reservationOf(game, before.key) : null;
+      const dispatch = after && before.revision !== after.revision ? prepare(game, after) : null;
+      return { plan, queued: dispatch ? this.#beginFamilySend(draft, game, dispatch) : null };
+    });
   }
 
   #storeArchivedReservation(draft, game, row) {

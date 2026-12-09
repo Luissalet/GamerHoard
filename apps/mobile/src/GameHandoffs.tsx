@@ -8,8 +8,8 @@ import { PurchaseProgress } from './PurchaseProgress';
 import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';
 
-export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, focusPurchase }: {
-  gameId: number; reservation?: Reservation | null; selectedKey?: string; deliveryId?: string; focusPurchase?: boolean;
+export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, focusPurchase, refreshVersion }: {
+  gameId: number; reservation?: Reservation | null; selectedKey?: string; deliveryId?: string; focusPurchase?: boolean; refreshVersion?: number;
 }) {
   const { t, i18n } = useTranslation();
   const [visible, setVisible] = useState(Boolean(deliveryId || focusPurchase));
@@ -19,7 +19,7 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, foc
   const [compose, setCompose] = useState(false);
   const showForm = visible && (!deliveryId || compose);
   const projectsQuery = useQuery(() => showForm ? loadPlayProjects() : Promise.resolve(null), [showForm, attempt]);
-  const outputsQuery = useQuery(() => visible ? loadGameOutputs(gameId) : Promise.resolve(null), [visible, gameId, outputVersion]);
+  const outputsQuery = useQuery(() => visible ? loadGameOutputs(gameId) : Promise.resolve(null), [visible, gameId, outputVersion, refreshVersion]);
   const [projectUri, setProjectUri] = useState('');
   const [format, setFormat] = useState('');
   const [orderRef, setOrderRef] = useState('');

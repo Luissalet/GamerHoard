@@ -35,6 +35,7 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<'saved' | 'cancelled' | 'saveError'>();
   const pending = useRef(false);
+  const [agendaQueued, setAgendaQueued] = useState(false);
   const [copied, setCopied] = useState<boolean>();
 
   useEffect(() => { setSaved(undefined); }, [data]);
@@ -48,12 +49,14 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
     pending.current = true;
     setBusy(true);
     setStatus(undefined);
+    setAgendaQueued(false);
     try {
       const result = await changePlayPlan(gameId, value, { key: adding ? undefined : selectedKey, create: adding });
       if (!adding) setSaved(result.plan);
       else cancelNew();
       setAttempt((n) => n + 1);
       setStatus(value ? 'saved' : 'cancelled');
+      setAgendaQueued(Boolean(result.agendaQueued));
     } catch { setStatus('saveError'); }
     finally {
       pending.current = false;
@@ -188,7 +191,8 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
           ))}
         </View>
       ) : null}
-      {!archived || reservation || deliveryId ? <GameHandoffs key={focusPurchase ? 'purchase' : 'default'} focusPurchase={focusPurchase} gameId={gameId} reservation={reservation} selectedKey={archived ? selectedKey : undefined} deliveryId={deliveryId} /> : null}
+      {!archived || reservation || deliveryId ? <GameHandoffs key={focusPurchase ? 'purchase' : 'default'} focusPurchase={focusPurchase} refreshVersion={attempt} gameId={gameId} reservation={reservation} selectedKey={archived ? selectedKey : undefined} deliveryId={deliveryId} /> : null}
+      {agendaQueued ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('playPlan.agendaQueued')}</Text> : null}
       {status ? <Text accessibilityLiveRegion="polite" style={status === 'saveError' ? s.error : font.muted}>{t('playPlan.' + status)}</Text> : null}
     </View>
   );

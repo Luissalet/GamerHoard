@@ -856,3 +856,50 @@ test('additional reservations can be moved and cancelled independently', async (
   assert.equal(items.length, 1);
   assert.match(items[0].url, new RegExp(primary.key + '$'));
 });
+
+test('linked agenda updates queue alongside plan edits and reuse the confirmed appointment', async () => {
+  const { id, tvdbId } = game;
+  const endpoint = '/api/games/' + tvdbId;
+  await call('PUT', endpoint + '/play-plan', { plan: { start: '2038-10-01T18:00:00Z', minutes: 45 } });
+  const primary = (await call('GET', endpoint + '/reservation')).json.reservation;
+  const ref = { uri: 'hoard://people/reminder/fictional-linked-slot', locator: 'start', revision: '1' };
+  const writes = [];
+  hub.tools.agenda_put_milestone = (args) => {
+    writes.push(args);
+    return args.payload.state === 'cancelled'
+      ? { __error: { status: 503, error: 'invented outage' } }
+      : { status: 'done', request_id: args.request_id, result: ref, outputs: [], details: {} };
+  };
+  const project = { uri: 'hoard://atlas/project/fictional', revision: '2' };
+  const scope = { sphere: 'personal', project: 'fictional' };
+  await call('POST', endpoint + '/family-actions', { action: 'agenda', project, scope });
+  const rescheduled = (await call('PUT', endpoint + '/play-plan', {
+    key: primary.key, plan: { start: '2038-10-03T19:00:00Z', minutes: 65 },
+  })).json;
+  assert.equal(rescheduled.agendaQueued, true);
+  const cancelled = (await call('PUT', endpoint + '/play-plan', { key: primary.key, plan: null })).json;
+  assert.deepEqual(cancelled, { plan: null, agendaQueued: true });
+  const deliveries = (await call('GET', endpoint + '/family-actions')).json.deliveries.filter((row) => row.reservationKey === primary.key);
+  assert.equal(deliveries.length, 3);
+  assert.equal((await call('GET', endpoint + '/reservation')).json.reservation.state, 'cancelled');
+  for (let attempt = 0; attempt < 30 && writes.length < 3; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+  assert.deepEqual(writes.map((row) => row.payload.state), ['planned', 'planned', 'cancelled']);
+  assert.ok(writes.every((row) => row.origin.uri === writes[0].origin.uri && row.payload.key === primary.key));
+  assert.deepEqual(writes[1].project, project);
+  assert.deepEqual(writes[1].scope, scope);
+  assert.equal(writes[1].payload.start, '2038-10-03T19:00:00.000Z');
+  assert.equal(new Set(writes.map((row) => row.request_id)).size, 3);
+  const stale = writes.at(-1);
+  const change = await callMcp('agenda_apply_change', {
+    v: 1, request_id: 'invented-agenda-reopen', flow_id: stale.flow_id, scope, project, origin: ref,
+    payload: { original: stale.origin, key: primary.key, state: 'planned', start: '2038-10-04T20:00:00Z' },
+  });
+  assert.equal(change.status, 'done');
+  hub.tools.family_delivery_get = ({ request_id }) => ({ status: 'missing', request_id });
+  const result = await callMcp('gamer_resume_family_action', { id, requestId: stale.request_id });
+  assert.equal(result.code, 'superseded');
+  assert.equal(result.retryable, false);
+  assert.equal(writes.length, 3);
+});

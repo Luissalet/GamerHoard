@@ -563,6 +563,7 @@ const en = {
     open_agenda: 'Open appointment', open_prepare: 'Open playable session', open_purchase: 'Open tracked order',
   },
   playPlan: {
+    agendaQueued: 'The appointment update is in Family actions.',
     addAnother: 'Add another reservation', newReservation: 'New reservation',
     openReservation: 'Open reservation',
     copyLink: 'Copy reservation link', linkCopied: 'Reservation link copied.',

@@ -60,53 +60,86 @@ export async function playProjects() {
   };
 }
 
+function makeDispatch(key, action, origin, scope, project, payload, start) {
+  const body = { v: 1, flow_id: 'gamer-' + familyFingerprint([origin.uri, key]), origin, scope, project, payload };
+  const args = { ...body, request_id: 'gamer-' + familyFingerprint(body) };
+  return { key, action, args, orderRef: payload.order_ref, start };
+}
+
+function agendaDispatch(game, reservation, scope, project) {
+  const origin = { uri: planUri(game.id), locator: reservation.key, revision: reservation.revision };
+  const payload = {
+    key: reservation.key, caption: game.title, start: reservation.start, state: reservation.state,
+    end: new Date(Date.parse(reservation.start) + reservation.minutes * 60_000).toISOString(),
+  };
+  return makeDispatch('agenda:' + reservation.key, 'agenda', origin, scope, project, payload, reservation.start);
+}
+
+function linkedAgendaDispatch(game, reservation) {
+  const last = (game.familySends ?? []).findLast((row) =>
+    row.key === 'agenda:' + reservation.key && row.response?.status === 'done');
+  return last ? agendaDispatch(game, reservation, last.args.scope, last.args.project) : null;
+}
+
+const agendaQueue = new Map();
+const liveSends = new Map();
+
+export async function changePlanWithAgenda(library, id, input, options) {
+  const { plan, queued } = await library.changePlayPlanWithFamily(id, input, options, linkedAgendaDispatch);
+  if (!queued) return { plan };
+  void runHandoff(library, id, queued).catch(() => undefined);
+  return { plan, agendaQueued: true };
+}
+
+function runHandoff(library, id, { entry, created = false }) {
+  const key = JSON.stringify([library.path, id, entry.args.request_id]);
+  const live = liveSends.get(key);
+  if (live) return live;
+  const slot = entry.action === 'agenda' ? JSON.stringify([library.path, id, entry.key]) : null;
+  const previous = slot ? agendaQueue.get(slot) : undefined;
+  const submit = () => created ? submitHandoff(library, id, entry) : recoverHandoff(library, id, entry);
+  const task = Promise.resolve(previous).then(submit, submit).finally(() => {
+    liveSends.delete(key);
+    if (slot && agendaQueue.get(slot) === task) agendaQueue.delete(slot);
+  });
+  liveSends.set(key, task);
+  if (slot) agendaQueue.set(slot, task);
+  return task;
+}
+
 export async function sendGameHandoff(library, game, input = {}) {
   const { action, project, scope } = input;
   const fail = (code) => ({ status: 'failed', code, retryable: false });
   if (!Object.hasOwn(tools, action) || !project?.uri || !project.revision || !scope?.sphere) return fail('invalid_arguments');
   const reservation = reservationOf(game, input.reservationKey);
-  const title = game.title;
   const gameRef = { uri: gameUri(game.id), revision: game.updatedAt };
-  let origin = gameRef;
-  let key;
-  let payload;
-
+  let dispatch;
   if (action === 'purchase') {
     const order_ref = String(input.orderRef ?? '').trim();
     const currency = String(input.currency ?? '').trim().toUpperCase();
     if (!order_ref || !currency) return fail('missing_order');
     const quantity = Number(input.quantity ?? 1);
     if (!Number.isFinite(quantity) || quantity <= 0) return fail('invalid_quantity');
-    key = 'purchase:' + currency + ':' + order_ref;
-    payload = { order_ref, currency, lines: [{ line_id: game.id, item: gameRef, quantity, unit: 'unit' }] };
+    const payload = { order_ref, currency, lines: [{ line_id: game.id, item: gameRef, quantity, unit: 'unit' }] };
+    dispatch = makeDispatch('purchase:' + currency + ':' + order_ref, action, gameRef, scope, project, payload);
   } else {
     if (!reservation || (action === 'prepare' && reservation.state !== 'planned')) return fail('reservation_missing');
-    origin = { uri: planUri(game.id), locator: reservation.key, revision: reservation.revision };
-    key = action + ':' + reservation.key;
-    if (action === 'agenda') {
-      payload = {
-        key: reservation.key, caption: title, start: reservation.start, state: reservation.state,
-        end: new Date(Date.parse(reservation.start) + reservation.minutes * 60_000).toISOString(),
-      };
-    } else {
+    if (action === 'agenda') dispatch = agendaDispatch(game, reservation, scope, project);
+    else {
       const format = String(input.format ?? '').trim();
       if (!format) return fail('missing_format');
-      payload = { game: gameRef, session_key: reservation.key, format };
+      const origin = { uri: planUri(game.id), locator: reservation.key, revision: reservation.revision };
+      dispatch = makeDispatch('prepare:' + reservation.key, action, origin, scope, project,
+        { game: gameRef, session_key: reservation.key, format }, reservation.start);
     }
   }
-
-  const body = { v: 1, flow_id: 'gamer-' + familyFingerprint([origin.uri, key]), origin, scope, project, payload };
-  const args = { ...body, request_id: 'gamer-' + familyFingerprint(body) };
-  const { entry, created } = await library.beginFamilySend(game.id, {
-    key, action, args, orderRef: payload.order_ref, start: action === 'purchase' ? undefined : reservation.start,
-  });
-  return created ? submitHandoff(library, game.id, entry) : recoverHandoff(library, game.id, entry);
+  return runHandoff(library, game.id, await library.beginFamilySend(game.id, dispatch));
 }
 
 export async function resumeGameHandoff(library, game, requestId) {
   const entry = (game.familySends ?? []).find((row) => row.args.request_id === requestId);
   if (!entry) return { status: 'failed', request_id: requestId, code: 'delivery_missing', retryable: false };
-  return recoverHandoff(library, game.id, entry);
+  return runHandoff(library, game.id, { entry });
 }
 
 async function recoverHandoff(library, id, entry) {
@@ -115,6 +148,14 @@ async function recoverHandoff(library, id, entry) {
   const [app] = tools[entry.action];
   const found = await callTool(app, 'family_delivery_get', { request_id: requestId }, { timeoutS: 6 });
   if (found.ok && found.data?.request_id === requestId && found.data.status === 'missing') {
+    if (entry.action === 'agenda') {
+      const current = reservationOf(await library.find(id), entry.args.origin.locator);
+      if (current?.revision !== entry.args.origin.revision) {
+        return library.finishFamilySend(id, requestId, {
+          status: 'failed', request_id: requestId, code: 'superseded', retryable: false,
+        });
+      }
+    }
     return submitHandoff(library, id, entry);
   }
   const response = asResponse(found, requestId);

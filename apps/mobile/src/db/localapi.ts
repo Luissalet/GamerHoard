@@ -47,7 +47,7 @@ export type ReservationView = {
 export const loadReservation = (gameId: number, key?: string) =>
   request<ReservationView>('GET', '/api/games/' + gameId + '/reservation' + (key ? '?' + new URLSearchParams({ key }) : ''));
 export const changePlayPlan = (gameId: number, plan: PlayPlan | null, options?: { key?: string; create?: boolean }) =>
-  request<{ plan: PlayPlan | null }>('PUT', planPath(gameId), { plan, ...options });
+  request<{ plan: PlayPlan | null; agendaQueued?: boolean }>('PUT', planPath(gameId), { plan, ...options });
 
 type CollectionRow = { id: number; title: string; gameIds: string[] };
 export const isSharedCollection = (id: number) => id >= 1_000_000_000;
