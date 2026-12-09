@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { ShowRow } from './db';
-import { loadPlayActivity, type ActivityPeriod } from './db/localapi';
+import { loadPlayActivity, publishPlayActivity, type ActivityPeriod } from './db/localapi';
 import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';
 
@@ -17,10 +17,10 @@ function recentPeriod(days: Preset): ActivityPeriod {
   return { from: start.toISOString().slice(0, 10), to: end.toISOString().slice(0, 10) };
 }
 
-function dateLabel(date: string, language: string) {
+function dateLabel(date: string, language: string, year?: 'numeric') {
   const instant = new Date(date + 'T00:00:00Z');
   return Number.isNaN(instant.getTime()) ? date
-    : new Intl.DateTimeFormat(language, { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(instant);
+    : new Intl.DateTimeFormat(language, { month: 'short', day: 'numeric', year, timeZone: 'UTC' }).format(instant);
 }
 
 export function PlayActivity({ games, initialPeriod }: { games: ShowRow[]; initialPeriod?: ActivityPeriod }) {
@@ -55,7 +55,7 @@ function ActivityDetails({ games, period }: { games: ShowRow[]; period: Activity
   const maxDay = report?.days.reduce((max, day) => Math.max(max, day.minutes), 1) ?? 1;
   const number = new Intl.NumberFormat(language);
   const minutes = (value: number) => t('activity.minutes', { value: number.format(value) });
-  const selectedDates = dateLabel(period.from, language) + ' – ' + dateLabel(period.to, language);
+  const selectedDates = dateLabel(period.from, language, 'numeric') + ' – ' + dateLabel(period.to, language, 'numeric');
   const open = (id: string) => {
     const uri = 'hoard://gamerhoard/game/' + encodeURIComponent(id).replace(/[!'()*]/g, (c) =>
       '%' + c.charCodeAt(0).toString(16).toUpperCase());
@@ -83,6 +83,7 @@ function ActivityDetails({ games, period }: { games: ShowRow[]; period: Activity
             <Text style={font.body}>{t('activity.sessions', { count: report.totals.sessions })}</Text>
             <Text style={font.body}>{t('activity.games', { count: report.totals.games })}</Text>
           </View>
+          <ActivityPublication period={period} />
           {!report.totals.sessions ? <Text style={font.muted}>{t('activity.empty')}</Text> : (
             <>
               <Text accessibilityRole="header" style={font.h2}>{t('activity.byDay')}</Text>
@@ -115,7 +116,57 @@ function ActivityDetails({ games, period }: { games: ShowRow[]; period: Activity
   );
 }
 
+function ActivityPublication({ period }: { period: ActivityPeriod }) {
+  const { t, i18n } = useTranslation();
+  const [publishing, setPublishing] = useState(false);
+  const [uri, setUri] = useState<string>();
+  const [status, setStatus] = useState<'published' | 'pending' | 'publishError' | 'copied' | 'copyError'>();
+  const pending = useRef(false);
+  const key = useRef<string>(undefined);
+  const publish = async () => {
+    if (pending.current) return;
+    pending.current = true;
+    setPublishing(true);
+    setStatus(undefined);
+    key.current ??= 'activity-' + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2));
+    try {
+      const result = await publishPlayActivity(period, i18n.language, key.current);
+      if (result.ok) {
+        setUri(result.uri);
+        setStatus('published');
+      } else setStatus(result.queued ? 'pending' : 'publishError');
+      if (result.ok || !result.queued) key.current = undefined;
+    } catch { setStatus('publishError'); }
+    finally {
+      pending.current = false;
+      setPublishing(false);
+    }
+  };
+
+  const copy = async () => {
+    if (!uri) return;
+    try {
+      await navigator.clipboard.writeText(uri);
+      setStatus('copied');
+    } catch { setStatus('copyError'); }
+  };
+
+  return (
+    <View style={s.publication} testID="activity-publication">
+      <View style={s.controls}>
+        <Pressable accessibilityRole="button" disabled={publishing} onPress={publish} style={s.action}>
+          <Text style={s.link}>{t(publishing ? 'activity.publishing' : uri ? 'activity.republish' : 'activity.publish')}</Text>
+        </Pressable>
+        {uri && <Pressable accessibilityRole="button" onPress={copy} style={s.action}><Text style={s.link}>{t('activity.copy')}</Text></Pressable>}
+      </View>
+      {status ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('activity.' + status)}</Text> : null}
+      {status === 'copyError' && uri ? <Text selectable style={font.body}>{uri}</Text> : null}
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  publication: { borderBottomWidth: 1, borderColor: colors.border, paddingBottom: space(2), gap: space(1) },
   card: { backgroundColor: colors.surface, borderRadius: radius.md, padding: space(3), borderWidth: 1, borderColor: colors.border, gap: space(2) },
   controls: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2), alignItems: 'center' },
   preset: { minHeight: 44, paddingHorizontal: space(3), justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border },

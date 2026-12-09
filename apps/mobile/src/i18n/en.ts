@@ -223,6 +223,10 @@ const en = {
     title: 'Recent play activity', range: 'Last {{days}} days', loading: 'Loading activity…', error: 'Could not load play activity.',
     minutes: '{{value}} min', sessions_one: '{{count}} session', sessions_other: '{{count}} sessions', games_one: '{{count}} game', games_other: '{{count}} games',
     empty: 'No sessions logged in this period.', byDay: 'Time by day', byGame: 'Most played games',
+    publish: 'Publish activity', republish: 'Update publication', publishing: 'Publishing activity…',
+    published: 'Published in central memory.', pending: 'Activity is pending. Publish again to retry.',
+    publishError: 'The activity could not be published. Try again.', copy: 'Copy family address',
+    copied: 'Address copied.', copyError: 'Copy the address below.',
     allDays: 'Show all days', fewerDays: 'Show recent days',
   },
   stats: {

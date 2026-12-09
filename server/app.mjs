@@ -10,6 +10,7 @@ import { searchCatalog, addFromCatalog, steamImport, steamAchievements, resolveS
 import * as family from './hoard-link.js';
 import { createGuard, installSpa, installErrorHandlers } from './hoard-commons/express.js';
 import { findGame, view, tvdbIdOf } from './mapping.mjs';
+import { publishPlayActivity } from './activity-memory.mjs';
 import { installGameFamily } from './family.mjs';
 import { attachGameGuide, listGameGuides, saveGameGuide, searchSavedGuides } from './game-guides.mjs';
 import { attachGameResource, detachGameResource, listGameResources, searchFamilyResources } from './game-resources.mjs';
@@ -200,6 +201,10 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     res.json({ ...found, sessions: found.sessions.map((s) => ({ ...s, tvdbId: games.has(s.gameId) ? tvdbIdOf(games.get(s.gameId)) : null, coverUrl: games.get(s.gameId)?.coverUrl ?? null })) });
   }));
   api.get('/stats', route(async (req, res) => res.json(await library.stats())));
+  api.post('/activity/memory', async (req, res, next) => {
+    try { res.json(await publishPlayActivity(library, req.body)); }
+    catch (error) { next(toHttp(error)); }
+  });
   api.get('/activity', route(async (req, res) => {
     const { from, to, limit } = req.query;
     res.json(await library.activity({ from, to, ...(limit === undefined ? {} : { limit: Number(limit) }) }));

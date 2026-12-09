@@ -30,6 +30,8 @@ Añade juegos con **Añadir a próximas partidas** en sus fichas. En **Inicio** 
 
 En **Estadísticas**, elige los últimos 7, 30 o 90 días para ver las sesiones registradas, el tiempo por día y los juegos con más tiempo en ese periodo. Las fechas se agrupan en UTC. Pulsa un juego para ir directamente a sus sesiones.
 
+**Publicar actividad** guarda en memoria central un resumen del periodo. Incluye las cifras agregadas y los juegos con más tiempo. Su dirección abre **Estadísticas** con las mismas fechas. Puedes actualizar la publicación desde el resumen.
+
 ## REST y MCP
 
 | Operación | REST | MCP |
@@ -41,6 +43,7 @@ En **Estadísticas**, elige los últimos 7, 30 o 90 días para ver las sesiones 
 | Consultar objetivos | `GET /api/games/{id}/goals` | `gamer_goals` |
 | Cambiar un objetivo | `PUT /api/games/{id}/goals/{goalId}` | `gamer_save_goal` |
 | Quitar un objetivo | `DELETE /api/games/{id}/goals/{goalId}` | `gamer_remove_goal` |
+| Publicar el resumen de actividad | `POST /api/activity/memory` | `gamer_publish_activity` |
 | Consultar actividad por periodo | `GET /api/activity?from={inicio}&to={fin}` | `gamer_activity` |
 | Consultar la cola | `GET /api/play-queue` | `gamer_play_queue` |
 | Cambiar la cola | `POST /api/play-queue/{id}` con `action` | `gamer_change_queue` |

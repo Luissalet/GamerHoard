@@ -125,14 +125,15 @@ function hubResolve(t, cases) {
 }
 
 test('the declared pattern is valid for the Hub and a game URI resolves to the open route', (t) => {
-  const kinds = ['game', 'catalog-game', 'studio', 'list'];
+  const kinds = ['game', 'catalog-game', 'studio', 'list', 'activity'];
   assert.deepEqual(manifest['x-family'].open, kinds.map((kind) => ({
     uri: 'hoard://gamerhoard/' + kind + '/{id}', path: '/open/' + kind + '/{id}',
   })));
   const cases = [
     ['hoard://gamerhoard/game/g_1a2b', '/open/game/g_1a2b'],
     ['hoard://gamerhoard/game/steam%3A620', '/open/game/steam%3A620'],
-    ...kinds.slice(1).map((kind) => ['hoard://gamerhoard/' + kind + '/1', '/open/' + kind + '/1']),
+    ['hoard://gamerhoard/activity/2026-04-04--2026-04-10', '/open/activity/2026-04-04--2026-04-10'],
+    ...kinds.slice(1, -1).map((kind) => ['hoard://gamerhoard/' + kind + '/1', '/open/' + kind + '/1']),
   ];
   const answer = hubResolve(t, [...cases.map(([uri]) => [uri, null]), ['hoard://gamerhoard/session/s1', null]]);
   if (!answer) return;
@@ -387,4 +388,24 @@ test('family search returns a reusable reference and preserves its site in the d
   assert.deepEqual(refs.references, [{ uri, title: 'Invented exploration notes', app: 'kafka', locator: 'page:2' }]);
   assert.deepEqual(await callMcp('gamer_detach_resource', { id: game.id, uri }), { ok: true });
   assert.deepEqual((await call('GET', endpoint)).json, { ok: true, references: [] });
+});
+
+test('a published play report opens the same dates and sends aggregate data through REST and MCP', async () => {
+  const { from, to } = { from: '2026-04-04', to: '2026-04-10' };
+  await call('POST', '/api/games/' + game.tvdbId + '/sessions', {
+    sessionId: 'report-fiction', minutes: 25, playedAt: '2026-04-05T10:00:00Z', notes: 'Invented private line',
+  });
+  hub.tools.mopple_remember = ({ item }) => ({ uri: item.uri });
+  const first = (await call('POST', '/api/activity/memory', { from, to, language: 'es', requestId: 'fixture-report' })).json;
+  assert.equal(first.uri, 'hoard://gamerhoard/activity/' + from + '--' + to);
+  const reopened = await call('GET', '/open/activity/' + from + '--' + to);
+  assert.deepEqual([reopened.status, reopened.location], [302, '/stats?from=' + from + '&to=' + to]);
+  const second = await callMcp('gamer_publish_activity', { from, to, language: 'es' });
+  assert.equal(second.uri, first.uri);
+  assert.equal(hub.calls[0].arguments.idempotency_key, 'fixture-report');
+  for (const { arguments: { item } } of hub.calls) {
+    assert.equal(item.meta.minutes, 25);
+    assert.equal(item.kind, 'activity');
+    assert.doesNotMatch(item.text, /Invented private line/);
+  }
 });

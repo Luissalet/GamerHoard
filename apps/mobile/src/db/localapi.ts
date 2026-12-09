@@ -40,6 +40,11 @@ export type PlayActivityReport = {
 export const loadPlayActivity = ({ from, to }: ActivityPeriod) =>
   request<PlayActivityReport>('GET', '/api/activity?' + new URLSearchParams({ from, to, limit: '5' }));
 
+export const publishPlayActivity = (period: ActivityPeriod, language: string, requestId: string) =>
+  request<{ ok: true; uri: string; title: string } | { ok: false; queued?: boolean }>(
+    'POST', '/api/activity/memory', { ...period, language, requestId },
+  );
+
 export type GameGoal = { id: string; title: string; completed: boolean };
 const goalPath = (gameId: number) => '/api/games/' + gameId + '/goals';
 export const loadGameGoals = (gameId: number) => request<{ goals: GameGoal[] }>('GET', goalPath(gameId));

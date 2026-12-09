@@ -225,6 +225,10 @@ const es: Dict = {
     title: 'Actividad reciente', range: 'Últimos {{days}} días', loading: 'Cargando actividad…', error: 'No se ha podido cargar la actividad.',
     minutes: '{{value}} min', sessions_one: '{{count}} sesión', sessions_other: '{{count}} sesiones', games_one: '{{count}} juego', games_other: '{{count}} juegos',
     empty: 'No hay sesiones registradas en este periodo.', byDay: 'Tiempo por día', byGame: 'Juegos con más tiempo',
+    publish: 'Publicar actividad', republish: 'Actualizar publicación', publishing: 'Publicando actividad…',
+    published: 'Publicada en la memoria central.', pending: 'La publicación está pendiente. Vuelve a publicar para reintentar.',
+    publishError: 'No se ha podido publicar la actividad. Inténtalo de nuevo.', copy: 'Copiar dirección de familia',
+    copied: 'Dirección copiada.', copyError: 'Copia la dirección que aparece debajo.',
     allDays: 'Mostrar todos los días', fewerDays: 'Mostrar los días recientes',
   },
   stats: {

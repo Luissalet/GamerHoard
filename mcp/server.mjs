@@ -7,6 +7,7 @@ import { searchCatalog, addFromCatalog, steamImport, steamAchievements } from '.
 import { attachGameGuide, listGameGuides, saveGameGuide, searchSavedGuides } from '../server/game-guides.mjs';
 import { attachGameResource, detachGameResource, listGameResources, searchFamilyResources } from '../server/game-resources.mjs';
 import { readGameMemory, publishGameMemory } from '../server/game-memory.mjs';
+import { publishPlayActivity } from '../server/activity-memory.mjs';
 import { configure } from '../server/hoard-link.js';
 
 const db = new Library();
@@ -34,6 +35,7 @@ const tools = [
   ['gamer_detach_resource', 'Quitar el vínculo de un recurso del juego.', object({ id: S, uri: S }, ['id', 'uri'])],
   ['gamer_memory', 'Consultar la ficha de este juego en la memoria central.', object({ id: S }, ['id'])],
   ['gamer_publish_game', 'Publicar el t?tulo y los metadatos de cat?logo de un juego en la memoria central.', object({ id: S }, ['id'])],
+  ['gamer_publish_activity', 'Publicar en la memoria central un resumen de actividad entre dos fechas UTC, con dirección para abrir ese periodo.', object({ from: S, to: S, language: S, requestId: S }, ['from', 'to'])],
   ['gamer_play_queue', 'Consultar la cola ordenada de próximas partidas.', object({})],
   ['gamer_change_queue', 'Añadir, quitar, mover o iniciar un juego de la cola de próximas partidas.',
     object({ id: S, action: { type: 'string', enum: ['add', 'remove', 'up', 'down', 'start'] } }, ['id', 'action'])],
@@ -105,6 +107,7 @@ export async function call(name, a = {}) {
     case 'gamer_save_goal': return db.saveGoal(a.id, a);
     case 'gamer_remove_goal': return db.removeGoal(a.id, a.goalId);
     case 'gamer_stats': return db.stats();
+    case 'gamer_publish_activity': return publishPlayActivity(db, a);
     case 'gamer_activity': return db.activity(a);
     case 'gamer_backlog': return (await db.recommend(a)).map(compactGame);
     case 'gamer_import_steam': return steamImport(db, a);
