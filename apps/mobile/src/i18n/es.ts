@@ -542,6 +542,7 @@ const es: Dict = {
     retry: 'Reintentar cargar las próximas partidas', loadError: 'No se han podido cargar las próximas partidas.', saveError: 'No se ha podido cambiar la cola. Inténtalo de nuevo.',
   },
   sessions: {
+    playedAt: 'Fecha y hora de la partida (opcional)',
     title: 'Sesiones de juego',
     minutes: 'Minutos jugados',
     notes: 'Notas (opcional)',

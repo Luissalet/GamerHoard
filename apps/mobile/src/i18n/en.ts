@@ -540,6 +540,7 @@ const en = {
     retry: 'Retry loading play queue', loadError: 'The play queue could not be loaded.', saveError: 'Could not change the queue. Try again.',
   },
   sessions: {
+    playedAt: 'Played on (optional)',
     title: 'Play sessions',
     minutes: 'Minutes played',
     notes: 'Notes (optional)',

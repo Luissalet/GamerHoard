@@ -49,15 +49,18 @@ export function SessionsCard({ gameId, onLogged }: { gameId: number; onLogged?: 
   const [loadError, setLoadError] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [minutes, setMinutes] = useState('');
+  const [playedWhen, setPlayedWhen] = useState('');
   const [notes, setNotes] = useState('');
   const [edit, setEdit] = useState<{ row: GameSession; minutes: string; notes: string }>();
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
+  const manual = useRef<{ sessionId: string; playedAt: string } | undefined>(undefined);
   const request = useRef(0);
   const supported = !!data.logSession && !!data.getSessions;
   useCopilotView('session', { editor: { kind: 'game', fields: {
     session_id: edit?.row.sessionId, session_minutes: edit?.minutes ?? minutes, session_notes: edit?.notes ?? notes,
-  } } }, [edit, minutes, notes]);
+    session_played_at: edit?.row.playedAt ?? (playedWhen || undefined),
+  } } }, [edit, minutes, notes, playedWhen]);
 
   const load = useCallback(async () => {
     if (!data.getSessions) return;
@@ -71,6 +74,8 @@ export function SessionsCard({ gameId, onLogged }: { gameId: number; onLogged?: 
   useEffect(() => {
     setSessions(undefined);
     setEdit(undefined);
+    setPlayedWhen('');
+    manual.current = undefined;
     setSaveError(false);
     void load();
     return () => { request.current++; };
@@ -103,7 +108,14 @@ export function SessionsCard({ gameId, onLogged }: { gameId: number; onLogged?: 
         await save({ sessionId, playedAt, minutes: editMinutes, notes: edit.notes.trim() });
         setEdit(undefined);
       } else if (kind === 'new' && valid) {
-        await saveNew({ minutes: n, notes: notes.trim() || undefined });
+        manual.current ??= {
+          sessionId: 'manual-' + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2)),
+          playedAt: new Date().toISOString(),
+        };
+        const playedAt = playedWhen ? new Date(playedWhen).toISOString() : manual.current.playedAt;
+        await saveNew({ ...manual.current, playedAt, minutes: n, notes: notes.trim() || undefined });
+        manual.current = undefined;
+        setPlayedWhen('');
       }
     } catch { setSaveError(true); }
     finally {
@@ -122,6 +134,17 @@ export function SessionsCard({ gameId, onLogged }: { gameId: number; onLogged?: 
         </Pressable> : null}
       </View>
       <SessionFields minutes={minutes} notes={notes} onMinutes={setMinutes} onNotes={setNotes} />
+      {familyWeb ? (
+        <View style={s.date}>
+          <Text style={font.muted}>{t('sessions.playedAt')}</Text>
+          {React.createElement('input', {
+            type: 'datetime-local', value: playedWhen, 'aria-label': t('sessions.playedAt'), disabled: busy,
+            onChange: (event: React.ChangeEvent<HTMLInputElement>) => setPlayedWhen(event.target.value),
+            style: { colorScheme: 'dark', minHeight: 44, minWidth: 0, padding: '0 8px', color: colors.text,
+              backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, border: '1px solid ' + colors.border },
+          })}
+        </View>
+      ) : null}
       <Pressable accessibilityRole="button" style={[s.btn, !valid && s.disabled]} onPress={() => submit('new')} disabled={!valid || busy}>
         <Text style={s.btnText}>{t('sessions.log')}</Text>
       </Pressable>
@@ -169,6 +192,7 @@ export function SessionsCard({ gameId, onLogged }: { gameId: number; onLogged?: 
 
 const s = StyleSheet.create({
   card: { marginHorizontal: space(4), marginTop: space(4), padding: space(3), borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, gap: space(2) },
+  date: { gap: space(1), alignSelf: 'stretch' },
   formRow: { flexDirection: 'row', gap: space(2) },
   input: { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: space(3), minHeight: 44, color: colors.text, fontSize: 14 },
   minutes: { width: 104 },
