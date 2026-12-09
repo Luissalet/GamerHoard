@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, space, font, radius } from '../src/theme';
@@ -10,6 +10,8 @@ import { useQuery } from '../src/useData';
 import { posterFor } from '../src/img';
 import { genreNameMap, parseGenres } from '../src/genres';
 import { categoryOf } from '../src/categories';
+import { PlayActivity } from '../src/PlayActivity';
+import { familyWeb } from '../src/FamilyRelated';
 
 const PLAT: Record<string, string> = {
   pc: 'PC', playstation5: 'PlayStation 5', playstation4: 'PlayStation 4', playstation3: 'PlayStation 3',
@@ -44,10 +46,22 @@ function Bars({ rows, max }: { rows: [string, number][]; max: number }) {
 export default function StatsScreen() {
   const router = useRouter();
   const { t, i18n } = useTranslation();
-  const { loading, data: shows } = useQuery((d) => d.getShows());
+  const { from, to } = useLocalSearchParams<{ from?: string; to?: string }>();
+  const [attempt, setAttempt] = React.useState(0);
+  const { loading, data: shows, error } = useQuery((d) => d.getShows(), [attempt]);
+  const back = () => router.canGoBack() ? router.back() : router.replace('/');
   const [genreNames, setGenreNames] = React.useState<Record<number, string>>({});
   React.useEffect(() => { genreNameMap(i18n.language).then(setGenreNames); }, [i18n.language]);
 
+  if (error && !shows) return (
+    <SafeAreaView style={s.center}>
+      <Text accessibilityRole="alert" style={font.body}>{t('games.libraryError')}</Text>
+      <Pressable accessibilityRole="button" style={s.retry} onPress={() => setAttempt((n) => n + 1)}>
+        <Text style={s.link}>{t('common.retry')}</Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" style={s.retry} onPress={back}><Text style={s.link}>{t('family.back')}</Text></Pressable>
+    </SafeAreaView>
+  );
   if (loading || !shows) return <SafeAreaView style={s.center}><ActivityIndicator color={colors.accent} /></SafeAreaView>;
 
   const games = shows;
@@ -83,11 +97,13 @@ export default function StatsScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top']}>
       <View style={s.head}>
-        <Pressable onPress={() => router.back()} hitSlop={10}><Ionicons name="chevron-back" size={26} color={colors.text} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('family.back')} onPress={back} hitSlop={10}><Ionicons name="chevron-back" size={26} color={colors.text} /></Pressable>
         <Text style={font.h1}>{t('stats.title')}</Text>
         <View style={{ width: 26 }} />
       </View>
       <ScrollView contentContainerStyle={{ padding: space(4), paddingBottom: space(10), gap: space(3) }}>
+        {familyWeb ? <PlayActivity key={String(from) + ':' + String(to)} games={games}
+          initialPeriod={from && to ? { from, to } : undefined} /> : null}
         <Card style={{ flexDirection: 'row' }}>
           <Big label={t('stats.games')} value={total} />
           <Big label={t('stats.completionRate')} value={`${completionRate}%`} />
@@ -158,6 +174,8 @@ export default function StatsScreen() {
 }
 const s = StyleSheet.create({
   center: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
+  retry: { minHeight: 44, justifyContent: 'center' },
+  link: { ...font.body, color: colors.accent, fontWeight: '700' },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space(4), paddingVertical: space(3), borderBottomWidth: 1, borderBottomColor: colors.border },
   card: { backgroundColor: colors.surface, borderRadius: radius.md, padding: space(4), borderWidth: 1, borderColor: colors.border },
   mini: { flex: 1, alignItems: 'center' },

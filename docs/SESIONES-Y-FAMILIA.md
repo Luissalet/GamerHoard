@@ -26,6 +26,10 @@ Busca por título desde **Inicio**. Los resultados aparecen en la misma pantalla
 
 Añade juegos con **Añadir a próximas partidas** en sus fichas. En **Inicio** puedes reordenarlos, abrirlos, quitarlos e iniciar el primero. Al iniciarlo, el juego pasa a «Jugando», sale de la cola y la ficha abre las sesiones. Las exportaciones incluyen la cola de la biblioteca.
 
+## Actividad reciente
+
+En **Estadísticas**, elige los últimos 7, 30 o 90 días para ver las sesiones registradas, el tiempo por día y los juegos con más tiempo en ese periodo. Las fechas se agrupan en UTC. Pulsa un juego para ir directamente a sus sesiones.
+
 ## REST y MCP
 
 | Operación | REST | MCP |
@@ -37,6 +41,7 @@ Añade juegos con **Añadir a próximas partidas** en sus fichas. En **Inicio** 
 | Consultar objetivos | `GET /api/games/{id}/goals` | `gamer_goals` |
 | Cambiar un objetivo | `PUT /api/games/{id}/goals/{goalId}` | `gamer_save_goal` |
 | Quitar un objetivo | `DELETE /api/games/{id}/goals/{goalId}` | `gamer_remove_goal` |
+| Consultar actividad por periodo | `GET /api/activity?from={inicio}&to={fin}` | `gamer_activity` |
 | Consultar la cola | `GET /api/play-queue` | `gamer_play_queue` |
 | Cambiar la cola | `POST /api/play-queue/{id}` con `action` | `gamer_change_queue` |
 | Consultar sesiones | `GET /api/games/{id}/sessions` | `gamer_sessions` |

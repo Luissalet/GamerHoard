@@ -221,6 +221,12 @@ const es: Dict = {
     private: 'Lista privada',
     empty: 'Esta lista está vacía.',
   },
+  activity: {
+    title: 'Actividad reciente', range: 'Últimos {{days}} días', loading: 'Cargando actividad…', error: 'No se ha podido cargar la actividad.',
+    minutes: '{{value}} min', sessions_one: '{{count}} sesión', sessions_other: '{{count}} sesiones', games_one: '{{count}} juego', games_other: '{{count}} juegos',
+    empty: 'No hay sesiones registradas en este periodo.', byDay: 'Tiempo por día', byGame: 'Juegos con más tiempo',
+    allDays: 'Mostrar todos los días', fewerDays: 'Mostrar los días recientes',
+  },
   stats: {
     shareCard: 'Compartir resumen',
     title: 'Estadísticas',

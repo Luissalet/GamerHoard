@@ -31,6 +31,15 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return json as T;
 }
 
+export type ActivityPeriod = { from: string; to: string };
+export type PlayActivityReport = {
+  totals: { minutes: number; sessions: number; games: number; days: number };
+  games: { gameId: string; title: string; minutes: number; sessions: number }[];
+  days: { date: string; minutes: number; sessions: number }[];
+};
+export const loadPlayActivity = ({ from, to }: ActivityPeriod) =>
+  request<PlayActivityReport>('GET', '/api/activity?' + new URLSearchParams({ from, to, limit: '5' }));
+
 export type GameGoal = { id: string; title: string; completed: boolean };
 const goalPath = (gameId: number) => '/api/games/' + gameId + '/goals';
 export const loadGameGoals = (gameId: number) => request<{ goals: GameGoal[] }>('GET', goalPath(gameId));

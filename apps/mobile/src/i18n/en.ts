@@ -219,6 +219,12 @@ const en = {
     private: 'Private list',
     empty: 'This list is empty.',
   },
+  activity: {
+    title: 'Recent play activity', range: 'Last {{days}} days', loading: 'Loading activity…', error: 'Could not load play activity.',
+    minutes: '{{value}} min', sessions_one: '{{count}} session', sessions_other: '{{count}} sessions', games_one: '{{count}} game', games_other: '{{count}} games',
+    empty: 'No sessions logged in this period.', byDay: 'Time by day', byGame: 'Most played games',
+    allDays: 'Show all days', fewerDays: 'Show recent days',
+  },
   stats: {
     shareCard: 'Share summary',
     title: 'Statistics',
