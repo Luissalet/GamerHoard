@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Library, gameUri } from './library.mjs';
+import { Library, DATA_PATH, gameUri } from './library.mjs';
 import { searchCatalog, addFromCatalog, steamImport, steamAchievements } from './integrations.mjs';
 
+import { listGameGuides, saveGameGuide } from '../server/game-guides.mjs';
+import { configure } from '../server/hoard-link.js';
+
 const db = new Library();
+configure({ app: 'gamerhoard', dataDir: dirname(DATA_PATH) });
 const object = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
 const S = { type: 'string' }, N = { type: 'number' }, B = { type: 'boolean' }, A = { type: 'array', items: S };
 const tools = [
@@ -18,6 +22,8 @@ const tools = [
   ['gamer_dlc', 'Crear o marcar un DLC o expansión.', object({ id: S, title: S, completed: B, notes: S }, ['id','title','completed'])],
   ['gamer_log_session', 'Crear o corregir una sesión. Repetir sessionId no suma tiempo dos veces.', object({ id: S, sessionId: { type: 'string', description: 'Identificador estable y único de esta sesión dentro del juego.' }, minutes: { type: 'number', description: 'Duración absoluta de la sesión en minutos; al corregir, indica el nuevo total.' }, playedAt: { type: 'string', description: 'Fecha y hora ISO 8601 con zona horaria, por ejemplo 2026-09-28T12:00:00Z.' }, notes: S }, ['id','sessionId','minutes','playedAt'])],
   ['gamer_sessions', 'Ver sesiones y total de minutos filtrado de un juego o de toda la biblioteca si se omite id.', object({ id: S, from: { type: 'string', description: 'Inicio inclusivo: día UTC YYYY-MM-DD o fecha/hora ISO 8601 con zona horaria.' }, to: { type: 'string', description: 'Fin inclusivo: día UTC YYYY-MM-DD completo o fecha/hora ISO 8601 con zona horaria.' }, limit: N })],
+  ['gamer_guides', 'Ver las gu?as vinculadas al juego en la familia.', object({ id: S }, ['id'])],
+  ['gamer_save_guide', 'Guardar la URL de una gu?a en el gestor de enlaces y vincularla al juego.', object({ id: S, url: S }, ['id', 'url'])],
   ['gamer_stats', 'Estadísticas de la biblioteca local.', object({})],
   ['gamer_activity', 'Resumen de actividad o replay por período: minutos y sesiones por juego y día UTC. Solo sesiones fechadas; excluye horas históricas importadas. limit recorta juegos, nunca totales ni días.', object({ from: { type: 'string', description: 'Inicio inclusivo: día UTC YYYY-MM-DD o ISO 8601 con zona horaria.' }, to: { type: 'string', description: 'Fin inclusivo: día UTC completo o ISO 8601 con zona horaria.' }, limit: { type: 'integer', minimum: 1, maximum: 100, description: 'Máximo de juegos en el ranking; por defecto 10.' } })],
   ['gamer_backlog', 'Sugerir juegos pendientes o pausados de la propia biblioteca.', object({ genre: S, platform: S, includePaused: B, limit: N })],
@@ -27,7 +33,7 @@ const tools = [
   ['gamer_import_json', 'Importar una exportación GamerHoard o una exportación web antigua (hasta 25 MiB). Conserva los juegos existentes y aplica el fichero entero si es válido.', object({ path: S }, ['path'])],
   ['gamer_export_json', 'Crear una copia JSON completa en una ruta nueva. Nunca sobrescribe.', object({ path: S }, ['path'])],
 ].map(([name, description, inputSchema]) => ({ name, description, inputSchema,
-  annotations: { readOnlyHint: ['gamer_list', 'gamer_get', 'gamer_achievements', 'gamer_search_catalog', 'gamer_sessions', 'gamer_stats', 'gamer_activity', 'gamer_backlog'].includes(name) } }));
+  annotations: { readOnlyHint: ['gamer_list', 'gamer_get', 'gamer_achievements', 'gamer_search_catalog', 'gamer_sessions', 'gamer_stats', 'gamer_activity', 'gamer_guides', 'gamer_backlog'].includes(name) } }));
 
 // Skills: procedures from the family's library copied beside the data (the hub keeps the copy). HOARD_SKILLS=0 turns them off.
 let shelf = { shelfSkills: () => [], readSkill: () => { throw new Error('No hay skills.'); }, skillsInstructions: (dir, text) => text };
@@ -64,6 +70,8 @@ export async function call(name, a = {}) {
     case 'gamer_dlc': { const { id, ...patch } = a; return db.dlc(id, patch); }
     case 'gamer_log_session': { const { id, ...session } = a; return db.logSession(id, session); }
     case 'gamer_sessions': { const { id, ...filters } = a; return db.sessions(id, filters); }
+    case 'gamer_guides': return listGameGuides(await db.find(a.id));
+    case 'gamer_save_guide': return saveGameGuide(await db.find(a.id), a.url);
     case 'gamer_stats': return db.stats();
     case 'gamer_activity': return db.activity(a);
     case 'gamer_backlog': return (await db.recommend(a)).map(compactGame);

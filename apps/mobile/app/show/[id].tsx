@@ -14,13 +14,14 @@ import { showDetails, movieDetails, seasonEpisodes, gameImg, type Details, type 
 import { isSteamId, steamStoreUrl } from '../../src/steam';
 import { Genres, Meta, WherePlay, PlatformOwnership, StudioRow, SagaRow, Trailer, AlsoPlayed, Screenshots, Scores, PosterPickerModal, RatingStars, NotesCard } from '../../src/detail';
 import { SessionsCard } from '../../src/SessionsCard';
+import { GameGuides } from '../../src/GameGuides';
 import { SteamAchievementsCard } from '../../src/SteamAchievementsCard';
 import { useCopilotView } from '../../src/copilotRegistry';
 import { ShareButton } from '../../src/ShareButton';
 import { ListPickerModal } from '../../src/ListPickerModal';
 import { Fireworks } from '../../src/Fireworks';
 import { progress, categoryOf, type GameState } from '../../src/categories';
-import { FamilyArrival, FamilyNotice, FamilyRelated, FamilyText, RelatedJump, gameUri } from '../../src/FamilyRelated';
+import { familyWeb, FamilyArrival, FamilyNotice, FamilyRelated, FamilyText, RelatedJump, gameUri } from '../../src/FamilyRelated';
 
 const addPayload = (g: ShowRow) => ({ tvdb_id: g.tvdb_id, title: g.title, poster: g.poster, tmdb_status: g.tmdb_status, total_episodes: g.total_episodes, network: g.network, last_aired_season: g.last_aired_season, last_aired_episode: g.last_aired_episode });
 const virtualGame = (id: number, d: Details): ShowRow => ({
@@ -288,6 +289,7 @@ function GameScreen({ id, family }: { id: string; family?: string }) {
               <Pressable onPress={() => setListPickerOpen(true)} style={{ padding: space(3), marginVertical: space(2) }}><Text style={[font.body, { color: colors.accent }]}>{t('lists.addTo')}</Text></Pressable>
               <ListPickerModal visible={listPickerOpen} target={{ kind: 'series', tvdb: gameId }} onEnsure={ensureInLibrary} onClose={() => setListPickerOpen(false)} />
               {inLibrary ? <SessionsCard gameId={game.tvdb_id} onLogged={refreshGame} /> : null}
+              {inLibrary && familyWeb ? <GameGuides gameId={game.tvdb_id} /> : null}
               <StudioRow developers={det?.developers} publishers={det?.publishers} />
               <SagaRow gameId={det?.tmdbId} currentId={det?.tmdbId} />
               <Trailer url={det?.trailerUrl} />

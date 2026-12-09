@@ -31,6 +31,14 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return json as T;
 }
 
+export type GameGuide = { uri: string; title: string };
+export function gameGuides(gameId: number) {
+  return request<{ ok: true; guides: GameGuide[] } | { ok: false }>('GET', '/api/games/' + gameId + '/guides');
+}
+export function saveGuide(gameId: number, url: string) {
+  return request<{ ok: true; guide: GameGuide } | { ok: false; stage: 'save' | 'link' }>('POST', '/api/games/' + gameId + '/guides', { url });
+}
+
 export class LocalApiSource extends MemorySource implements DataSource {
   private rows = new Map<number, ShowRow>();
   private okPromise: Promise<void> | null = null;

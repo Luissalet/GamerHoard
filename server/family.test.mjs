@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -15,13 +15,21 @@ const HUB = process.env.HOARD_HUB_DIR || path.resolve(ROOT, '..', 'Hoard Hub');
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'faustus-plugin.json'), 'utf8'));
 
 // A stand-in hub: only the proxied tool calls; everything else is 404 (no app list, no /api/open).
-const hub = { calls: [], tools: {}, target: null };
+const hub = { calls: [], tools: {}, target: null, edges: [] };
 const hubServer = http.createServer((req, res) => {
   let raw = '';
   req.on('data', (c) => { raw += c; });
   req.on('end', () => {
     const send = (status, payload) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(payload)); };
     if (req.url.startsWith('/api/open?') && hub.target) return send(200, hub.target);
+    if (new URL(req.url, 'http://hub').pathname === '/api/refs') {
+      if (req.method === 'POST') {
+        const edge = JSON.parse(raw);
+        if (!hub.edges.some(({ from, to, rel }) => from === edge.from && to === edge.to && rel === edge.rel)) hub.edges.push(edge);
+        return send(200, { ok: true, edge });
+      }
+      return send(200, { ok: true, edges: hub.edges, nodes: hub.edges.map((edge) => ({ uri: edge.to, label: edge.to_label })) });
+    }
     const proxy = new URL(req.url, 'http://hub').pathname.match(/^\/api\/apps\/([^/]+)\/call$/);
     if (req.method !== 'POST' || !proxy) return send(404, { error: 'not found' });
     let body = {}; try { body = JSON.parse(raw || '{}'); } catch { body = {}; }
@@ -82,7 +90,7 @@ before(async () => {
   assert.equal(logged.status, 201, logged.text);
 });
 after(() => { server.closeAllConnections?.(); server.close(); hubServer.closeAllConnections?.(); hubServer.close(); fs.rmSync(root, { recursive: true, force: true }); });
-beforeEach(() => { forget(); hub.calls.length = 0; hub.tools = {}; hub.target = null; });
+beforeEach(() => { forget(); hub.calls.length = 0; hub.tools = {}; hub.target = null; hub.edges = []; });
 
 const RESOLVER = `
 import json, sys
@@ -263,4 +271,33 @@ test('related comparisons collapse concurrent reads and keep a good reply during
   await Promise.resolve();
   settle(failed);
   assert.equal(await expired, failed);
+});
+
+async function callMcp(name, args) {
+  const script = fileURLToPath(new URL('../mcp/server.mjs', import.meta.url));
+  const child = spawn(process.execPath, [script], { env: { ...process.env, GAMERHOARD_DATA_FILE: made.libraryPath } });
+  let output = '';
+  child.stdout.setEncoding('utf8');
+  child.stdout.on('data', (chunk) => { output += chunk; });
+  child.stdin.end(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) + '\n');
+  await new Promise((resolve, reject) => {
+    child.on('close', (code) => code === 0 ? resolve() : reject(new Error('MCP exited with ' + code)));
+    child.on('error', reject);
+  });
+  const reply = JSON.parse(output.trim()).result;
+  assert.equal(reply.isError, undefined, output);
+  return JSON.parse(reply.content[0].text);
+}
+
+test('saving a guide through REST or MCP preserves one shared reference', async () => {
+  const guide = { uri: 'hoard://links/link/fiction', title: 'Invented guide' };
+  const url = 'https://guide.example.test/first';
+  hub.tools.save_link = () => ({ id: 'fiction', title: guide.title, url });
+  const endpoint = '/api/games/' + game.tvdbId + '/guides';
+  assert.deepEqual((await call('POST', endpoint, { url })).json, { ok: true, guide });
+  assert.deepEqual(await callMcp('gamer_save_guide', { id: game.id, url }), { ok: true, guide });
+  assert.equal(hub.edges.length, 1);
+  assert.equal(hub.edges[0].from, gameUri(game.id));
+  assert.deepEqual(await callMcp('gamer_guides', { id: game.id }), { ok: true, guides: [guide] });
+  assert.deepEqual((await call('GET', endpoint)).json, { ok: true, guides: [guide] });
 });
