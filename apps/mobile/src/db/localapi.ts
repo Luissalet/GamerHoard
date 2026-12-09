@@ -33,6 +33,12 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 
 export const addGameByTitle = (title: string) => request<{ game: ApiGame }>('POST', '/api/games', { title });
 
+export type PlayPlan = { start: string; minutes: number };
+const planPath = (gameId: number) => '/api/games/' + gameId + '/play-plan';
+export const loadPlayPlan = (gameId: number) => request<{ plan: PlayPlan | null }>('GET', planPath(gameId));
+export const changePlayPlan = (gameId: number, plan: PlayPlan | null) =>
+  request<{ plan: PlayPlan | null }>('PUT', planPath(gameId), { plan });
+
 export type GameWish = { targetPrice: number | null; currency: string; url: string; watchId?: string };
 export type WishItem = { gameId: string; tvdbId: number; title: string; coverUrl: string | null; wish: GameWish };
 export const loadWishlist = () => request<{ items: WishItem[] }>('GET', '/api/wishlist');

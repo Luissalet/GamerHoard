@@ -531,6 +531,12 @@ const es: Dict = {
   activeTimers: {
     title: 'Cronómetros activos', running: 'En marcha', paused: 'En pausa', open: 'Abrir cronómetro de {{title}}',
   },
+  playPlan: {
+    title: 'Programar partida', when: 'Fecha y hora', minutes: 'Minutos', save: 'Guardar reserva',
+    loading: 'Cargando reserva…', saving: 'Guardando reserva…', remove: 'Cancelar reserva', saved: 'Partida programada.',
+    cancelled: 'Reserva cancelada.', loadError: 'No se ha podido cargar la reserva.',
+    saveError: 'No se ha podido cambiar la reserva. Inténtalo de nuevo.',
+  },
   wish: {
     title: 'Lista de deseos', target: 'Precio objetivo', currency: 'Moneda', store: 'URL de la tienda', add: 'Añadir a la lista de deseos',
     save: 'Guardar deseo', open: 'Abrir tienda', remove: 'Quitar de la lista de deseos', loading: 'Cargando lista de deseos…',

@@ -486,3 +486,23 @@ test('a store wish starts a family watch and receives saved changes through MCP'
   ]);
   assert.equal((await call('PUT', endpoint, { wish: { url: 'https://store.example.test/other' } })).json.wish.watchId, undefined);
 });
+
+test('a play plan can be scheduled, moved, backed up and removed without logging playtime', async () => {
+  const { id, tvdbId } = game;
+  const endpoint = '/api/games/' + tvdbId + '/play-plan';
+  const before = (await call('GET', '/api/games/' + tvdbId)).json;
+  const start = '2030-04-04T20:30:00.000Z';
+  const plan = { start, minutes: 45 };
+  assert.deepEqual((await call('PUT', endpoint, { plan })).json, { plan });
+  assert.deepEqual(await callMcp('gamer_play_plan', { id }), { plan });
+  const moved = { start: '2030-04-05T20:30:00.000Z', minutes: 90 };
+  assert.deepEqual(await callMcp('gamer_change_play_plan', { id, ...moved }), { plan: moved });
+  const { Library } = await import('../mcp/library.mjs');
+  const backup = new Library(path.join(root, 'play-plan-backup', 'library.json'));
+  await backup.importData((await call('GET', '/api/export')).json);
+  assert.deepEqual((await backup.find(id)).playPlan, moved);
+  assert.deepEqual((await call('PUT', endpoint, { plan: null })).json, { plan: null });
+  const after = (await call('GET', '/api/games/' + tvdbId)).json;
+  assert.equal(after.state, before.state);
+  assert.equal(after.playtimeMinutes, before.playtimeMinutes);
+});

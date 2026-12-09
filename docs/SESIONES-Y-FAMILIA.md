@@ -28,6 +28,10 @@ Busca por título desde **Inicio**. Los resultados aparecen en la misma pantalla
 
 Añade juegos con **Añadir a próximas partidas** en sus fichas. En **Inicio** puedes reordenarlos, abrirlos, quitarlos e iniciar el primero. Al iniciarlo, el juego pasa a «Jugando», sale de la cola y la ficha abre las sesiones. Las exportaciones incluyen la cola de la biblioteca.
 
+## Programar una partida
+
+En la ficha, **Programar partida** reserva la próxima sesión del juego. Indica la fecha, la hora local y la duración prevista. Puedes cambiar la reserva o cancelarla en la misma ficha. La reserva se incluye en la copia de la biblioteca. Las horas jugadas se registran desde **Sesiones de juego**.
+
 ## Lista de deseos
 
 Desde la ficha, añade un juego a **Lista de deseos**. Puedes guardar un precio objetivo, su moneda y la URL de la tienda. **Inicio** da acceso a la lista y cada entrada lleva a su ficha. La lista se guarda con la biblioteca y se incluye en su exportación.
@@ -59,6 +63,8 @@ En **Estadísticas**, elige los últimos 7, 30 o 90 días para ver las sesiones 
 | Quitar un objetivo | `DELETE /api/games/{id}/goals/{goalId}` | `gamer_remove_goal` |
 | Publicar el resumen de actividad | `POST /api/activity/memory` | `gamer_publish_activity` |
 | Consultar actividad por periodo | `GET /api/activity?from={inicio}&to={fin}` | `gamer_activity` |
+| Consultar una reserva | `GET /api/games/{id}/play-plan` | `gamer_play_plan` |
+| Cambiar una reserva | `PUT /api/games/{id}/play-plan` | `gamer_change_play_plan` |
 | Consultar la lista de deseos | `GET /api/wishlist` | `gamer_wishlist` |
 | Cambiar un deseo | `PUT /api/games/{id}/wish` | `gamer_change_wish` |
 | Vigilar una página de tienda | `POST /api/games/{id}/wish/watch` | `gamer_watch_wish` |

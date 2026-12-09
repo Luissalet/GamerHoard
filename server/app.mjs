@@ -103,6 +103,14 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
       gameId: id, title, coverUrl, wish, tvdbId: tvdbIdOf({ ...game, id }),
     })) });
   }));
+  api.get('/games/:id/play-plan', route(async (req, res) => {
+    res.json({ plan: (await gameById(req.params.id)).playPlan ?? null });
+  }));
+  api.put('/games/:id/play-plan', route(async (req, res) => {
+    const game = await gameById(req.params.id);
+    res.json({ plan: await library.changePlayPlan(game.id, req.body?.plan ?? null) });
+  }));
+
   api.get('/games/:id/wish', route(async (req, res) => {
     res.json({ wish: (await gameById(req.params.id)).wish ?? null });
   }));

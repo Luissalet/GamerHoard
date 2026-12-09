@@ -177,6 +177,29 @@ export class Library {
   async load() { return this.#read(true); }
   async games() { return (await this.load()).games; }
   async find(id) { return findGame(await this.games(), id); }
+  async changePlayPlan(id, input) {
+    return this.#write((draft) => this.#changePlayPlan(draft, id, input));
+  }
+
+  #changePlayPlan(draft, id, input) {
+    const game = findGame(draft.db.games, id);
+    if (input === null) {
+      if (game.playPlan) {
+        delete game.playPlan;
+        draft.changed = true;
+      }
+    } else {
+      const start = sessionDate(input.start, 'start');
+      const minutes = finite(input.minutes, 'minutes', 1) ?? 60;
+      if (!Number.isFinite(new Date(Date.parse(start) + minutes * 60_000).getTime())) throw new Error('La duración no corresponde a una fecha válida');
+      if (game.playPlan?.start !== start || game.playPlan?.minutes !== minutes) {
+        game.playPlan = { start, minutes };
+        draft.changed = true;
+      }
+    }
+    return game.playPlan ?? null;
+  }
+
   async wishlist() {
     return (await this.games()).filter((game) => game.wish).sort((a, b) => a.title.localeCompare(b.title));
   }
@@ -555,6 +578,7 @@ export class Library {
         added++;
       }
       if (!outcome.game.wish && row.wish && typeof row.wish === 'object') this.#changeWish(draft, outcome.game.id, row.wish);
+      if (!outcome.game.playPlan && row.playPlan?.start) this.#changePlayPlan(draft, outcome.game.id, row.playPlan);
       const existingGoalIds = new Set((outcome.game.goals ?? []).map((goal) => goal.id));
       for (const goal of Array.isArray(row.goals) ? row.goals : []) {
         const goalId = str(goal?.id);

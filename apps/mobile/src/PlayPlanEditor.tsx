@@ -1,0 +1,104 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { changePlayPlan, loadPlayPlan, type PlayPlan } from './db/localapi';
+import { localDay, localHm } from './dates';
+import { colors, font, radius, space } from './theme';
+import { useQuery } from './useData';
+
+export function PlayPlanEditor({ gameId }: { gameId: number }) {
+  const { t } = useTranslation();
+  const [attempt, setAttempt] = useState(0);
+  const { data, loading, error } = useQuery(() => loadPlayPlan(gameId), [gameId, attempt]);
+  const [saved, setSaved] = useState<PlayPlan | null>();
+  const plan = saved === undefined ? data?.plan : saved;
+  const [when, setWhen] = useState('');
+  const [duration, setDuration] = useState('60');
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<'saved' | 'cancelled' | 'saveError'>();
+  const pending = useRef(false);
+
+  useEffect(() => { setSaved(undefined); }, [data]);
+  useEffect(() => {
+    setWhen(plan ? localDay(plan.start) + 'T' + localHm(plan.start) : '');
+    setDuration(String(plan?.minutes ?? 60));
+  }, [plan?.start, plan?.minutes]);
+
+  const save = async (value: PlayPlan | null) => {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    setStatus(undefined);
+    try {
+      const result = await changePlayPlan(gameId, value);
+      setSaved(result.plan);
+      setStatus(value ? 'saved' : 'cancelled');
+    } catch { setStatus('saveError'); }
+    finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  };
+
+  const start = new Date(when);
+  const minutes = Number(duration);
+  const canSave = Number.isFinite(start.getTime()) && Number.isFinite(minutes) && minutes >= 1;
+  return (
+    <View style={s.card} testID="play-plan">
+      <Text accessibilityRole="header" style={font.h2}>{t('playPlan.title')}</Text>
+      {loading ? <Text style={font.muted}>{t('playPlan.loading')}</Text> : null}
+      {error ? (
+        <View style={s.buttons}>
+          <Text accessibilityRole="alert" style={s.error}>{t('playPlan.loadError')}</Text>
+          <Pressable accessibilityRole="button" style={s.action} onPress={() => setAttempt((n) => n + 1)}>
+            <Text style={s.link}>{t('common.retry')}</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      {data && !error ? (
+        <>
+          <View style={s.fields}>
+            <View style={s.date}>
+              <Text style={font.muted}>{t('playPlan.when')}</Text>
+              <input type="datetime-local" value={when} aria-label={t('playPlan.when')} style={inputStyle}
+                disabled={busy} onChange={(event) => setWhen(event.target.value)} />
+            </View>
+            <View style={s.duration}>
+              <Text style={font.muted}>{t('playPlan.minutes')}</Text>
+              <input type="number" value={duration} aria-label={t('playPlan.minutes')} style={inputStyle}
+                disabled={busy} onChange={(event) => setDuration(event.target.value)} />
+            </View>
+          </View>
+          <View style={s.buttons}>
+            <Pressable accessibilityRole="button" style={s.action} disabled={!canSave || busy}
+              onPress={() => save({ start: start.toISOString(), minutes })}>
+              <Text style={s.link}>{t(busy ? 'playPlan.saving' : 'playPlan.save')}</Text>
+            </Pressable>
+            {plan ? (
+              <Pressable accessibilityRole="button" style={s.action} disabled={busy} onPress={() => save(null)}>
+                <Text style={font.muted}>{t('playPlan.remove')}</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        </>
+      ) : null}
+      {status ? <Text accessibilityLiveRegion="polite" style={status === 'saveError' ? s.error : font.muted}>{t('playPlan.' + status)}</Text> : null}
+    </View>
+  );
+}
+
+const inputStyle: React.CSSProperties = {
+  color: colors.text, background: colors.surfaceAlt, border: '1px solid ' + colors.border, colorScheme: 'dark',
+  borderRadius: radius.sm, minHeight: 44, minWidth: 0, width: '100%', boxSizing: 'border-box', padding: '0 8px', font: 'inherit',
+};
+
+const s = StyleSheet.create({
+  card: { marginHorizontal: space(4), marginTop: space(4), padding: space(3), borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface, gap: space(2) },
+  fields: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2) },
+  date: { flexGrow: 1, flexBasis: 185, maxWidth: 300, gap: space(1) },
+  duration: { flexBasis: 100, gap: space(1) },
+  buttons: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space(3) },
+  action: { minHeight: 44, justifyContent: 'center' },
+  link: { ...font.body, color: colors.accent, fontWeight: '700' },
+  error: { ...font.body, color: colors.danger },
+});

@@ -15,6 +15,7 @@ import { isSteamId, steamStoreUrl } from '../../src/steam';
 import { Genres, Meta, WherePlay, PlatformOwnership, StudioRow, SagaRow, Trailer, AlsoPlayed, Screenshots, Scores, PosterPickerModal, RatingStars, NotesCard } from '../../src/detail';
 import { SessionsCard } from '../../src/SessionsCard';
 import { WishEditor } from '../../src/WishEditor';
+import { PlayPlanEditor } from '../../src/PlayPlanEditor';
 import { GameGoals } from '../../src/GameGoals';
 import { GameResources } from '../../src/GameResources';
 import { PlayQueueToggle } from '../../src/PlayQueue';
@@ -316,6 +317,7 @@ function GameScreen({ id, family, section }: { id: string; family?: string; sect
                   <SessionsCard gameId={game.tvdb_id} onLogged={refreshGame} />)
                   : <SessionsCard gameId={game.tvdb_id} onLogged={refreshGame} />
               ) : null}
+              {inLibrary && familyWeb ? <PlayPlanEditor key={game.tvdb_id} gameId={game.tvdb_id} /> : null}
               {inLibrary && familyWeb ? <GameGoals gameId={game.tvdb_id} /> : null}
               {inLibrary && familyWeb ? <GameGuides gameId={game.tvdb_id} /> : null}
               {inLibrary && familyWeb ? <GameMemory gameId={game.tvdb_id} uri={game.family_uri} /> : null}

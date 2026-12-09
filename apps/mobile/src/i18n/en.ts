@@ -529,6 +529,12 @@ const en = {
   activeTimers: {
     title: 'Active timers', running: 'Running', paused: 'Paused', open: 'Open timer for {{title}}',
   },
+  playPlan: {
+    title: 'Schedule a play session', when: 'Date and time', minutes: 'Minutes', save: 'Save plan',
+    loading: 'Loading play plan…', saving: 'Saving plan…', remove: 'Cancel plan', saved: 'Play session scheduled.',
+    cancelled: 'Play plan cancelled.', loadError: 'The play plan could not be loaded.',
+    saveError: 'The play plan could not be changed. Try again.',
+  },
   wish: {
     title: 'Wishlist', target: 'Target price', currency: 'Currency', store: 'Store page URL', add: 'Add to wishlist',
     save: 'Save wish', open: 'Open store page', remove: 'Remove from wishlist', loading: 'Loading wishlist…',
