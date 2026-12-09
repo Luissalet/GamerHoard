@@ -20,7 +20,7 @@ export function GameHandoffs({ gameId, reservation, selectedKey }: { gameId: num
   const [currency, setCurrency] = useState('');
   const [busy, setBusy] = useState<GameHandoff>();
   const pending = useRef(false);
-  const [status, setStatus] = useState<'done' | 'pending' | 'failed' | 'unavailable' | 'openError'>();
+  const [status, setStatus] = useState<'done' | 'pending' | 'failed' | 'unavailable' | 'openError' | 'lookup_unavailable'>();
   const projects = projectsQuery.data?.ok ? projectsQuery.data.projects : undefined;
   const project = projects?.find((row) => row.ref.uri === projectUri) ?? (projects?.length === 1 ? projects[0] : undefined);
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
@@ -33,7 +33,8 @@ export function GameHandoffs({ gameId, reservation, selectedKey }: { gameId: num
     setStatus(undefined);
     try {
       const result = await sendGameAction(gameId, action, project, { format, orderRef, currency, reservationKey: selectedKey });
-      setStatus(result.code === 'tool_missing' || result.code === 'app_missing' ? 'unavailable' : result.status);
+      setStatus(result.code === 'lookup_unavailable' ? 'lookup_unavailable'
+        : result.code === 'tool_missing' || result.code === 'app_missing' ? 'unavailable' : result.status);
 
     } catch { setStatus('failed'); }
     finally {
@@ -98,7 +99,8 @@ export function GameHandoffs({ gameId, reservation, selectedKey }: { gameId: num
             </Pressable>
           ))}
           {status ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('handoffs.' + status)}</Text> : null}
-          <GameDeliveryLog deliveries={(outputsQuery.data?.deliveries ?? []).filter((row) => !selectedKey || row.reservationKey === selectedKey)} />
+          <GameDeliveryLog gameId={gameId} onResume={() => setOutputVersion((value) => value + 1)}
+            deliveries={(outputsQuery.data?.deliveries ?? []).filter((row) => !selectedKey || row.reservationKey === selectedKey)} />
         </>
       ) : null}
     </View>

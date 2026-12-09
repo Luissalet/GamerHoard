@@ -19,7 +19,7 @@ import { attachGameResource, detachGameResource, listGameResources, searchFamily
 import { readGameMemory, publishGameMemory } from './game-memory.mjs';
 import { watchWish, wishNews } from './wish-watch.mjs';
 import { publishCollection } from './collection-memory.mjs';
-import { gameDeliveries, playProjects, sendGameHandoff } from './game-handoffs.mjs';
+import { gameDeliveries, playProjects, resumeGameHandoff, sendGameHandoff } from './game-handoffs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.join(HERE, '..');
@@ -151,6 +151,10 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
   }));
   api.post('/games/:id/family-actions', async (req, res, next) => {
     try { res.json(await sendGameHandoff(library, await gameById(req.params.id), req.body)); }
+    catch (error) { next(toHttp(error)); }
+  });
+  api.post('/games/:id/family-actions/:requestId/resume', async (req, res, next) => {
+    try { res.json(await resumeGameHandoff(library, await gameById(req.params.id), req.params.requestId)); }
     catch (error) { next(toHttp(error)); }
   });
   api.get('/games/:id/reservation', route(async (req, res) => res.json(reservationView(await gameById(req.params.id), typeof req.query.key === 'string' ? req.query.key : undefined))));

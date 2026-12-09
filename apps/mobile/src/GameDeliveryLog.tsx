@@ -1,30 +1,52 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { GameDelivery } from './db/localapi';
+import { resumeGameAction, type GameDelivery } from './db/localapi';
 import { openFamilyItem } from './familyOpen';
 import { colors, font, space } from './theme';
 
-export function GameDeliveryLog({ deliveries }: { deliveries: GameDelivery[] }) {
+export function GameDeliveryLog({ gameId, deliveries, onResume }: {
+  gameId: number; deliveries: GameDelivery[]; onResume: () => void;
+}) {
   const { t } = useTranslation();
   if (!deliveries.length) return null;
   return (
     <View testID="game-delivery-log" style={s.log}>
       <Text accessibilityRole="header" style={font.h2}>{t('handoffs.log')}</Text>
-      {deliveries.map((entry) => <DeliveryRow key={entry.requestId} entry={entry} />)}
+      {deliveries.map((entry) => <DeliveryRow key={entry.requestId} gameId={gameId} entry={entry} onResume={onResume} />)}
     </View>
   );
 }
 
-function DeliveryRow({ entry }: { entry: GameDelivery }) {
+function DeliveryRow({ gameId, entry, onResume }: { gameId: number; entry: GameDelivery; onResume: () => void }) {
   const { t, i18n } = useTranslation();
   const [openError, setOpenError] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [lookupError, setLookupError] = useState(false);
+  const resume = async () => {
+    setChecking(true);
+    setLookupError(false);
+    try {
+      const result = await resumeGameAction(gameId, entry.requestId);
+      setLookupError(result.code === 'lookup_unavailable');
+    } catch { setLookupError(true); }
+    finally {
+      onResume();
+      setChecking(false);
+    }
+  };
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
   const result = entry.result;
   return (
     <View style={s.row} testID="family-delivery">
       <Text style={font.body}>{t('handoffs.' + entry.action)} · {entry.orderRef ?? entry.format ?? date.format(new Date(entry.start ?? entry.updatedAt))}</Text>
-      <Text style={font.muted}>{t('handoffs.state_' + entry.status)}</Text>
+      <Text accessibilityLiveRegion="polite" style={font.muted}>{t('handoffs.state_' + entry.status)}</Text>
+      {entry.status === 'pending' || (entry.status === 'failed' && entry.retryable) ? (
+        <Pressable accessibilityRole="button" disabled={checking} style={s.action} onPress={() => void resume()}>
+          <Text style={s.link}>{t(checking ? 'handoffs.checking' : 'handoffs.checkDelivery')}</Text>
+        </Pressable>
+      ) : null}
+      {lookupError ? <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.lookup_unavailable')}</Text> : null}
       {result ? (
         <Pressable accessibilityRole="link" style={s.action} onPress={async () => {
           setOpenError(!await openFamilyItem(result.uri, result.locator));

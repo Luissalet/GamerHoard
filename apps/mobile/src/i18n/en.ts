@@ -543,7 +543,9 @@ const en = {
     loadError: 'The collections could not be loaded.', saveError: 'The collection could not be changed. Try again.',
   },
   handoffs: {
-    log: 'Delivery history', state_pending: 'Pending', state_failed: 'Failed', state_done: 'Confirmed', openResult: 'Open result',
+    checkDelivery: 'Check delivery', checking: 'Checking delivery…',
+    lookup_unavailable: 'The destination could not confirm this delivery. Try again.',
+    log: 'Delivery history', state_pending: 'Pending', state_failed: 'Unconfirmed', state_done: 'Confirmed', openResult: 'Open result',
     title: 'Family actions', project: 'Atlas project', projectError: 'The projects could not be loaded.',
     loadingProjects: 'Loading projects…', noProjects: 'No active projects available in Atlas.',
     agenda: 'Send to agenda', prepare: 'Prepare playable session', purchase: 'Track order', format: 'Game format',

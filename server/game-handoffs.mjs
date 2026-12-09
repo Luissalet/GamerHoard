@@ -70,10 +70,31 @@ export async function sendGameHandoff(library, game, input = {}) {
 
   const body = { v: 1, flow_id: 'gamer-' + familyFingerprint([origin.uri, key]), origin, scope, project, payload };
   const args = { ...body, request_id: 'gamer-' + familyFingerprint(body) };
-  const { entry } = await library.beginFamilySend(game.id, {
+  const { entry, created } = await library.beginFamilySend(game.id, {
     key, action, args, orderRef: payload.order_ref, start: action === 'purchase' ? undefined : reservation.start,
   });
-  return entry.response?.status === 'done' ? entry.response : submitHandoff(library, game.id, entry);
+  return created ? submitHandoff(library, game.id, entry) : recoverHandoff(library, game.id, entry);
+}
+
+export async function resumeGameHandoff(library, game, requestId) {
+  const entry = (game.familySends ?? []).find((row) => row.args.request_id === requestId);
+  if (!entry) return { status: 'failed', request_id: requestId, code: 'delivery_missing', retryable: false };
+  return recoverHandoff(library, game.id, entry);
+}
+
+async function recoverHandoff(library, id, entry) {
+  if (entry.response?.status === 'done') return entry.response;
+  const requestId = entry.args.request_id;
+  const [app] = tools[entry.action];
+  const found = await callTool(app, 'family_delivery_get', { request_id: requestId }, { timeoutS: 6 });
+  if (found.ok && found.data?.request_id === requestId && found.data.status === 'missing') {
+    return submitHandoff(library, id, entry);
+  }
+  const response = asResponse(found, requestId);
+  if (!found.ok || response.code === 'invalid_response') {
+    return { status: 'failed', request_id: requestId, code: 'lookup_unavailable', retryable: true };
+  }
+  return library.finishFamilySend(id, requestId, response);
 }
 
 function asResponse(sent, requestId) {

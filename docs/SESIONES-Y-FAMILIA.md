@@ -52,7 +52,7 @@ Los cambios de agenda del gestor de personas se aplican por clave a su reserva, 
 
 En **Acciones de familia**, elige el proyecto de Atlas. **Enviar a la agenda** envía la reserva al gestor de personas y actualiza la misma cita si repites el envío tras un cambio. **Preparar partida jugable** envía la reserva y el formato al juego de la familia. **Seguir pedido** envía la referencia y la moneda de un pedido existente al gestor de envíos. La ficha conserva los enlaces que devuelve cada aplicación.
 
-El **Historial de envíos** de la ficha conserva las peticiones y sus estados aunque cierres la página. Los resultados confirmados se abren desde su fila. La copia de biblioteca conserva el historial.
+El **Historial de envíos** de la ficha conserva las peticiones y sus estados aunque cierres la página. Pulsa **Consultar envío** para recuperar el estado desde el destino. Si el destino indica que todavía no lo recibió, Gamer Hoard reanuda el envío con los datos guardados. Los resultados confirmados se abren desde su fila. La copia de biblioteca conserva el historial.
 
 ## Lista de deseos
 
@@ -91,6 +91,7 @@ En **Estadísticas**, elige los últimos 7, 30 o 90 días para ver las sesiones 
 | Cambiar una colección | `POST /api/collections`, `PATCH /api/collections/{id}` y `DELETE /api/collections/{id}` | `gamer_save_collection` |
 | Consultar el proyecto de envío | `GET /api/play-projects` | `gamer_play_projects` |
 | Enviar a la familia y recuperar enlaces | `POST /api/games/{id}/family-actions` y `GET /api/games/{id}/family-actions` | `gamer_send_family_action` y `gamer_get` |
+| Consultar o reanudar un envío | `POST /api/games/{id}/family-actions/{requestId}/resume` | `gamer_resume_family_action` |
 | Recibir cambios de agenda y repeticiones | `POST /api/agent/call` | `agenda_apply_change`, `attach_game_replay`, `family_delivery_get` |
 | Consultar una reserva | `GET /api/games/{id}/play-plan` | `gamer_play_plan` |
 | Consultar la agenda de la familia | `GET /api/family/agenda` | — |

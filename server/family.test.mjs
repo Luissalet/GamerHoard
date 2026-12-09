@@ -755,3 +755,39 @@ test('a pending family send keeps its request and state in the game and library 
   assert.deepEqual(restored.args, hub.calls[0].arguments);
   assert.deepEqual(restored.response, sent);
 });
+
+test('delivery recovery reads the destination before resending an unchanged request', async () => {
+  const { id, tvdbId } = game;
+  const endpoint = '/api/games/' + tvdbId + '/family-actions';
+  const baseArgs = { action: 'purchase', currency: 'EUR',
+    project: { uri: 'hoard://atlas/project/fictional', revision: '1' }, scope: { sphere: 'personal' } };
+  const received = new Map();
+  const writes = new Map();
+  hub.tools.track_purchase_lines = (args) => {
+    const { request_id, payload } = args;
+    const attempts = (writes.get(request_id) ?? 0) + 1;
+    writes.set(request_id, attempts);
+    const failure = { __error: { status: 502, error: 'invented lost reply' } };
+    if (payload.order_ref === 'fictional-missing-order' && attempts === 1) return failure;
+    const saved = { status: 'done', request_id, result: { uri: 'hoard://hermes/shipment/' + payload.order_ref, locator: 'lines', revision: '4' },
+      outputs: [], details: {} };
+    received.set(request_id, saved);
+    return attempts === 1 ? failure : saved;
+  };
+  hub.tools.family_delivery_get = ({ request_id }) => received.get(request_id) ?? { status: 'missing', request_id };
+  const lost = (await call('POST', endpoint, { ...baseArgs, orderRef: 'fictional-lost-order' })).json;
+  assert.equal(lost.status, 'failed');
+  const recovered = await callMcp('gamer_resume_family_action', { id, requestId: lost.request_id });
+  assert.deepEqual(recovered, received.get(lost.request_id));
+  assert.equal(writes.get(lost.request_id), 1);
+  assert.deepEqual((await call('POST', endpoint + '/' + lost.request_id + '/resume', {})).json, recovered);
+  const missing = (await call('POST', endpoint, { ...baseArgs, orderRef: 'fictional-missing-order' })).json;
+  const retried = (await call('POST', endpoint + '/' + missing.request_id + '/resume', {})).json;
+  assert.equal(retried.request_id, missing.request_id);
+  assert.equal(retried.result.locator, 'lines');
+  const calls = hub.calls.filter((row) => row.arguments.request_id === missing.request_id);
+  assert.deepEqual(calls.map((row) => row.tool), ['track_purchase_lines', 'family_delivery_get', 'track_purchase_lines']);
+  assert.deepEqual(calls[0].arguments, calls[2].arguments);
+  const deliveries = (await call('GET', endpoint)).json.deliveries;
+  assert.deepEqual(deliveries.find((row) => row.requestId === lost.request_id).result, recovered.result);
+});
