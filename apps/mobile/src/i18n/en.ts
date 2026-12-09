@@ -614,6 +614,7 @@ const en = {
     minutes: 'Minutes played',
     notes: 'Notes (optional)',
     log: 'Log session',
+    openInDiary: 'Open in diary',
     none: 'No sessions logged yet.',
     min: '{{n}} min',
   },

@@ -616,6 +616,7 @@ const es: Dict = {
     minutes: 'Minutos jugados',
     notes: 'Notas (opcional)',
     log: 'Registrar sesión',
+    openInDiary: 'Abrir en el diario',
     none: 'Aún no hay sesiones.',
     min: '{{n}} min',
   },

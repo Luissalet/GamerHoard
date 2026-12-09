@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useRouter } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { familyWeb } from './FamilyRelated';
 import { colors, space, font, radius } from './theme';
 import { data, type GameSession } from './db';
@@ -170,16 +170,25 @@ export function SessionsCard({ gameId, planKey, timerRefresh, onLogged }: {
       ) : !sessions ? <Text accessibilityLiveRegion="polite" style={font.muted}>{labels.loading}</Text> : null}
       {sessions?.length === 0 && !loadError ? <Text style={font.muted}>{t('sessions.none')}</Text> : null}
       {sessions?.slice(0, 8).map((row) => (
-        <View key={row.sessionId} style={s.entry}>
-          <View style={s.row}>
-            <View style={s.notes}>
+        <View key={row.sessionId} style={s.entry} testID="recent-session">
+          <View style={s.entryHeader}>
+            <View style={s.entryStamp}>
               <Text style={font.muted}>{localDay(row.playedAt)} · {localHm(row.playedAt)}</Text>
               <Text style={s.actionText}>{t('sessions.min', { n: row.minutes })}</Text>
             </View>
-            <Pressable accessibilityRole="button" style={s.action} disabled={busy} onPress={() => {
-              setSaveError(false);
-              setEdit({ row, minutes: String(row.minutes), notes: row.notes ?? '' });
-            }}><Text style={s.actionText}>{labels.edit}</Text></Pressable>
+            <View style={s.actions}>
+              {familyWeb ? (
+                <Link asChild href={{ pathname: '/journal', params: { game: String(gameId), session: row.sessionId } }}>
+                  <Pressable accessibilityRole="link" style={s.action}>
+                    <Text style={s.actionText}>{t('sessions.openInDiary')}</Text>
+                  </Pressable>
+                </Link>
+              ) : null}
+              <Pressable accessibilityRole="button" style={s.action} disabled={busy} onPress={() => {
+                setSaveError(false);
+                setEdit({ row, minutes: String(row.minutes), notes: row.notes ?? '' });
+              }}><Text style={s.actionText}>{labels.edit}</Text></Pressable>
+            </View>
           </View>
           {row.notes ? <Text style={font.body}>{row.notes}</Text> : null}
           {edit?.row.sessionId === row.sessionId ? (
@@ -213,6 +222,8 @@ const s = StyleSheet.create({
   btnText: { color: colors.accentInk, fontWeight: '800' },
   disabled: { opacity: 0.5 },
   entry: { borderTopWidth: 1, borderColor: colors.border, paddingVertical: space(2), gap: space(1) },
+  entryHeader: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space(2) },
+  entryStamp: { flexGrow: 1, flexBasis: 105 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2) },
   action: { minHeight: 44, paddingHorizontal: space(2), justifyContent: 'center' },

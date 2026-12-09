@@ -64,7 +64,7 @@ Una vez guardada la URL de la tienda, pulsa **Vigilar página de tienda** para a
 
 ## Diario de partidas
 
-Abre **Diario** desde el historial o **Diario del juego** desde la ficha. Busca por título o nota, elige fechas y pasa de página para encontrar sesiones antiguas. Los filtros de fecha del diario siguen la hora local del navegador.
+Abre **Diario** desde el historial o **Diario del juego** desde la ficha. En **Sesiones de juego**, pulsa **Abrir en el diario** junto a una sesión reciente para ir directamente a su entrada. Busca por título o nota, elige fechas y pasa de página para encontrar sesiones antiguas. Los filtros de fecha del diario siguen la hora local del navegador.
 
 **Publicar partida** envía el título del juego, la fecha y la duración a la memoria central. Su dirección de familia abre esa partida exacta. Las notas siguen en el diario.
 
