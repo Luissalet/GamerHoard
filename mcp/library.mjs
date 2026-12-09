@@ -677,10 +677,10 @@ export class Library {
     const updated = { ...previous, sessionId, minutes, playedAt, notes: notes === undefined ? (previous?.notes || '') : str(notes) };
     if (planKey && previous?.planned?.key !== planKey) {
       const plan = reservationOf(game, planKey);
-      if (plan?.state !== 'planned' || plan.sessionId) throw new Error('Reserva no encontrada');
+      if (!plan || plan.state === 'done' || plan.sessionId) throw new Error('Reserva no encontrada');
       updated.planned = { key: planKey, start: plan.start, minutes: plan.minutes };
       if (currentReservation(game)?.key === planKey) {
-        this.#setReservation(draft, game, game.playPlan, 'done', planKey, sessionId);
+        this.#setReservation(draft, game, { start: plan.start, minutes: plan.minutes }, 'done', planKey, sessionId);
       } else {
         this.#storeArchivedReservation(draft, game, { ...plan, state: 'done', revision: randomUUID(), sessionId });
       }

@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { colors, font, radius, space } from './theme';
-import { elapsedMs, formatElapsed, pauseTimer, timerSession, timerStorageKey, type SessionTimer } from './sessionTimer';
+import { createSessionTimer, elapsedMs, formatElapsed, pauseTimer, timerSession, timerStorageKey, type SessionTimer } from './sessionTimer';
 
 const copy = {
   en: {
@@ -21,9 +21,10 @@ const copy = {
   },
 };
 
-export function SessionTimerControls({ gameId, notes, onSave }: {
+export function SessionTimerControls({ gameId, notes, planKey, onSave }: {
   gameId: number;
   notes: string;
+  planKey?: string;
   onSave: (session: ReturnType<typeof timerSession>) => Promise<void>;
 }) {
   const { i18n } = useTranslation();
@@ -78,7 +79,7 @@ export function SessionTimerControls({ gameId, notes, onSave }: {
     const time = Date.now();
     const next = timer
       ? (running ? pauseTimer(timer, time) : { ...timer, runningSince: time })
-      : { sessionId: 'timer-' + time.toString(36) + '-' + Math.random().toString(36).slice(2), startedAt: time, elapsedMs: 0, runningSince: time };
+      : createSessionTimer(time, planKey);
     await store(next);
   });
 

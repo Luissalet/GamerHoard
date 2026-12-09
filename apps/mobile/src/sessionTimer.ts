@@ -6,7 +6,15 @@ export type SessionTimer = {
   startedAt: number;
   elapsedMs: number;
   runningSince: number | null;
+  planKey?: string;
 };
+
+export function createSessionTimer(start: number, planKey?: string): SessionTimer {
+  return {
+    sessionId: 'timer-' + start.toString(36) + '-' + Math.random().toString(36).slice(2),
+    startedAt: start, elapsedMs: 0, runningSince: start, ...(planKey ? { planKey } : {}),
+  };
+}
 
 export function elapsedMs(timer: SessionTimer, now: number): number {
   return timer.elapsedMs + (timer.runningSince === null ? 0 : Math.max(0, now - timer.runningSince));
@@ -22,6 +30,7 @@ export function timerSession(timer: SessionTimer, notes: string) {
     minutes: Math.max(1, Math.round(timer.elapsedMs / 60_000)),
     playedAt: new Date(timer.startedAt).toISOString(),
     notes: notes.trim(),
+    ...(timer.planKey ? { planKey: timer.planKey } : {}),
   };
 }
 

@@ -94,9 +94,9 @@ export function SessionsCard({ gameId, planKey, onLogged }: { gameId: number; pl
     onLogged?.();
   };
   const saveNew = async (session: SessionInput) => {
-    await save({ ...session, planKey });
-    if (planKey) {
-      router.setParams({ plan: '' });
+    await save(session);
+    if (session.planKey) {
+      if (session.planKey === planKey) router.setParams({ plan: '' });
       refreshAllQueries();
     }
     setMinutes('');
@@ -118,7 +118,7 @@ export function SessionsCard({ gameId, planKey, onLogged }: { gameId: number; pl
           playedAt: new Date().toISOString(),
         };
         const playedAt = playedWhen ? new Date(playedWhen).toISOString() : manual.current.playedAt;
-        await saveNew({ ...manual.current, playedAt, minutes: n, notes: notes.trim() || undefined });
+        await saveNew({ ...manual.current, playedAt, minutes: n, planKey, notes: notes.trim() || undefined });
         manual.current = undefined;
         setPlayedWhen('');
       }
@@ -154,7 +154,7 @@ export function SessionsCard({ gameId, planKey, onLogged }: { gameId: number; pl
         <Text style={s.btnText}>{t('sessions.log')}</Text>
       </Pressable>
       {planKey ? <Text style={font.muted}>{t('playPlan.logging')}</Text> : null}
-      <SessionTimerControls key={gameId} gameId={gameId} notes={notes} onSave={saveNew} />
+      <SessionTimerControls key={gameId} gameId={gameId} notes={notes} planKey={planKey} onSave={saveNew} />
       {saveError ? <Text accessibilityRole="alert" style={s.error}>{labels.saveError}</Text> : null}
       {loadError ? (
         <View style={s.row}>

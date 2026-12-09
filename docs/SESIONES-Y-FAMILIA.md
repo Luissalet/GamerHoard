@@ -46,7 +46,7 @@ La agenda de la familia recoge las reservas de Gamer Hoard mientras la aplicaci�
 
 **Historial de reservas** conserva las reservas jugadas y canceladas cuando programas otra partida. Pulsa una fecha para abrir esa reserva y, si se jugó, ver su sesión y repetición. **Repetir reserva** propone la misma duración y el próximo día de la semana a la misma hora. Puedes editar la propuesta antes de guardar una reserva independiente. Las reservas se incluyen en la copia de la biblioteca.
 
-**Registrar esta partida reservada** abre las sesiones de juego. Guarda los minutos manualmente o con el cronómetro. La ficha muestra la hora prevista, la real y el enlace a la partida del diario.
+**Registrar esta partida reservada** abre las sesiones de juego. Guarda los minutos manualmente o con el cronómetro. El cronómetro conserva la reserva con la que se inició al recargar o abrir otra reserva. Si la reserva se cancela durante el cronometraje, puedes guardar la partida que llegaste a jugar. La ficha muestra la hora prevista, la real y el enlace a la partida del diario.
 
 Los cambios de agenda del gestor de personas se aplican por clave a su reserva, aunque ya haya otra programada. **Copiar enlace de la reserva** incluye el localizador que abre precisamente esa entrada. Si llega una repetición desde la aplicación de partidas, se abre desde la reserva jugada o desde el diario. Los turnos destacados abren su posición en la repetición.
 
