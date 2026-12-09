@@ -22,6 +22,7 @@ export function PlayPlanEditor({ gameId, selectedKey }: { gameId: number; select
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<'saved' | 'cancelled' | 'saveError'>();
   const pending = useRef(false);
+  const [copied, setCopied] = useState<boolean>();
 
   useEffect(() => { setSaved(undefined); }, [data]);
   useEffect(() => {
@@ -47,6 +48,7 @@ export function PlayPlanEditor({ gameId, selectedKey }: { gameId: number; select
   };
 
   const reservation = data?.reservation;
+  const familyUri = data?.familyUri;
   const played = data?.played;
   const planned = played?.planned?.key === reservation?.key ? reservation : played?.planned;
   const archived = Boolean(selectedKey && selectedKey !== data?.currentKey);
@@ -62,6 +64,20 @@ export function PlayPlanEditor({ gameId, selectedKey }: { gameId: number; select
         <Pressable accessibilityRole="link" style={s.action} onPress={() => router.setParams({ section: 'plan', reservation: '' })}>
           <Text style={s.link}>{t('playPlan.backToPlans')}</Text>
         </Pressable>
+      ) : null}
+      {familyUri ? (
+        <View>
+          <Pressable accessibilityRole="button" style={s.action} onPress={async () => {
+            try {
+              await navigator.clipboard.writeText(familyUri);
+              setCopied(true);
+            } catch { setCopied(false); }
+          }}>
+            <Text style={s.link}>{t('playPlan.copyLink')}</Text>
+          </Pressable>
+          {copied === true ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('playPlan.linkCopied')}</Text> : null}
+          {copied === false ? <Text selectable style={font.body}>{familyUri}</Text> : null}
+        </View>
       ) : null}
       {selectedKey && data && !reservation ? <Text style={font.muted}>{t('playPlan.missing')}</Text> : null}
       {reservation && (selectedKey || reservation.state === 'cancelled') ? (
@@ -112,6 +128,11 @@ export function PlayPlanEditor({ gameId, selectedKey }: { gameId: number; select
           </View>
         </>
       ) : null}
+      {archived && reservation?.state === 'planned' && played?.planned?.key !== reservation.key ? (
+        <Pressable accessibilityRole="link" style={s.action} onPress={() => router.setParams({ section: 'sessions', plan: reservation.key })}>
+          <Text style={s.link}>{t('playPlan.logReserved')}</Text>
+        </Pressable>
+      ) : null}
       {played && planned ? (
         <View testID="play-reservation-session">
           <Text style={font.body}>{t('playPlan.expected', { date: format.format(new Date(planned.start)), minutes: planned.minutes })}</Text>
@@ -135,7 +156,7 @@ export function PlayPlanEditor({ gameId, selectedKey }: { gameId: number; select
           ))}
         </View>
       ) : null}
-      {!archived ? <GameHandoffs gameId={gameId} reservation={reservation} /> : null}
+      {!archived || reservation ? <GameHandoffs gameId={gameId} reservation={reservation} selectedKey={archived ? selectedKey : undefined} /> : null}
       {status ? <Text accessibilityLiveRegion="polite" style={status === 'saveError' ? s.error : font.muted}>{t('playPlan.' + status)}</Text> : null}
     </View>
   );

@@ -26,7 +26,7 @@ export async function sendGameHandoff(library, game, input = {}) {
   const { action, project, scope } = input;
   const fail = (code) => ({ status: 'failed', code, retryable: false });
   if (!Object.hasOwn(tools, action) || !project?.uri || !project.revision || !scope?.sphere) return fail('invalid_arguments');
-  const reservation = reservationOf(game);
+  const reservation = reservationOf(game, input.reservationKey);
   const title = game.title;
   const gameRef = { uri: gameUri(game.id), revision: game.updatedAt };
   let origin = gameRef;

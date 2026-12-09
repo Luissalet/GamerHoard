@@ -40,6 +40,7 @@ export type ReservationView = {
   reservation: Reservation | null;
   history: Reservation[];
   currentKey: string | null;
+  familyUri: string | null;
   played: { gameId: string; sessionId: string; playedAt: string; minutes: number; uri: string; planned?: PlayPlan & { key: string }; replay?: SessionReplay } | null;
 };
 export const loadReservation = (gameId: number, key?: string) =>
@@ -82,7 +83,7 @@ type GameOutput = { key: string; action: GameHandoff; result: FamilyRef; orderRe
 export const loadPlayProjects = () => request<{ ok: true; projects: PlayProject[] } | { ok: false }>('GET', '/api/play-projects');
 export const loadGameOutputs = (gameId: number) =>
   request<{ outputs: GameOutput[]; currency: string }>('GET', '/api/games/' + gameId + '/family-actions');
-export const sendGameAction = (gameId: number, action: GameHandoff, project: PlayProject, fields: { format: string; orderRef: string; currency: string }) =>
+export const sendGameAction = (gameId: number, action: GameHandoff, project: PlayProject, fields: { format: string; orderRef: string; currency: string; reservationKey?: string }) =>
   request<{ status: 'done' | 'pending' | 'failed'; code?: string }>('POST', '/api/games/' + gameId + '/family-actions',
     { action, project: project.ref, scope: project.scope, ...fields });
 

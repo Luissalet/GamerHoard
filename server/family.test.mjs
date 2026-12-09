@@ -126,7 +126,8 @@ function hubResolve(t, cases) {
 
 test('the declared pattern is valid for the Hub and a game URI resolves to the open route', (t) => {
   const kinds = ['game', 'catalog-game', 'studio', 'list', 'activity', 'session', 'plan'];
-  assert.deepEqual(manifest['x-family'].open, kinds.map((kind) => ({
+  const open = manifest['x-family'].open;
+  assert.deepEqual(open.filter((item) => !item.path.includes('{locator}')), kinds.map((kind) => ({
     uri: 'hoard://gamerhoard/' + kind + '/{id}', path: '/open/' + kind + '/{id}',
   })));
   const cases = [
@@ -134,12 +135,14 @@ test('the declared pattern is valid for the Hub and a game URI resolves to the o
     ['hoard://gamerhoard/game/steam%3A620', '/open/game/steam%3A620'],
     ['hoard://gamerhoard/activity/2026-04-04--2026-04-10', '/open/activity/2026-04-04--2026-04-10'],
     ['hoard://gamerhoard/session/fiction', '/open/session/fiction'],
+    ['hoard://gamerhoard/plan/g_1a2b', '/open/plan/g_1a2b'],
+    ['hoard://gamerhoard/plan/g_1a2b#closed-slot', '/open/plan/g_1a2b?locator=closed-slot'],
     ...kinds.slice(1, 4).map((kind) => ['hoard://gamerhoard/' + kind + '/1', '/open/' + kind + '/1']),
   ];
   const answer = hubResolve(t, [...cases.map(([uri]) => [uri, null]), ['hoard://gamerhoard/dlc/s1', null]]);
   if (!answer) return;
   assert.deepEqual(answer.errors, []);
-  assert.equal(answer.patterns, kinds.length);
+  assert.equal(answer.patterns, kinds.length + 1);
   cases.forEach(([uri, expected], i) => {
     assert.ok(answer.results[i].ok && answer.results[i].exact, uri);
     assert.equal(answer.results[i].url, `http://app.test${expected}`, uri);
@@ -516,12 +519,13 @@ test('family agenda shows time ranges and opens the corresponding game plan', as
   const end = new Date(start.getTime() + 45 * 60_000);
   await call('PUT', endpoint, { plan: { start: start.toISOString(), minutes: 45 } });
   const result = await call('GET', query + '&sphere=personal');
+  const { key } = (await call('GET', '/api/games/' + tvdbId + '/reservation')).json.reservation;
   assert.equal(result.json.ok, true);
   assert.deepEqual(result.json.items.map((item) => ({
     title: item.title, start: Date.parse(item.start), end: Date.parse(item.end), url: item.url,
   })), [{
     title: game.title.replace(/\s+/g, ' '), start: start.getTime(), end: end.getTime(),
-    url: base + '/open/plan/' + encodeURIComponent(id),
+    url: base + '/open/plan/' + encodeURIComponent(id) + '?locator=' + key,
   }]);
   assert.equal((await call('GET', '/open/plan/' + encodeURIComponent(id))).location, '/show/' + tvdbId + '?family=game&section=plan');
   await call('PUT', endpoint, { plan: { start: new Date('2030-04-05T18:00:00').toISOString(), minutes: 45 } });
@@ -690,4 +694,40 @@ test('closing a reservation preserves it with its own session after planning ano
   assert.equal(reservationView(restored, cancelled.key).reservation.state, 'cancelled');
   delete restored.reservationHistory;
   assert.equal(reservationView(restored, first.key).played.sessionId, 'historical-play-test');
+});
+
+test('a late family edit and an exact link target the archived reservation', async () => {
+  const { id, tvdbId } = game;
+  const endpoint = '/api/games/' + tvdbId;
+  const change = (plan) => call('PUT', endpoint + '/play-plan', { plan });
+  await change(null);
+  await change({ start: '2034-05-01T18:00:00Z', minutes: 45 });
+  const first = (await call('GET', endpoint + '/reservation')).json.reservation;
+  await change(null);
+  await change({ start: '2034-05-03T19:00:00Z', minutes: 55 });
+  const next = (await call('GET', endpoint + '/reservation')).json.reservation;
+  const original = { uri: 'hoard://gamerhoard/plan/' + encodeURIComponent(id), locator: first.key, revision: first.revision };
+  const origin = { uri: 'hoard://people/reminder/archived-test', revision: '2' };
+  const args = { v: 1, request_id: 'incoming-archived-plan', flow_id: 'archived-game', origin, scope: { sphere: 'personal' },
+    project: { uri: 'hoard://atlas/project/fictional', revision: '1' },
+    payload: { start: '2034-05-02T18:00:00Z', key: first.key, original, state: 'planned' } };
+  const result = await callMcp('agenda_apply_change', args);
+  assert.equal(result.status, 'done');
+  assert.equal(result.result.uri, original.uri);
+  assert.equal(result.result.locator, original.locator);
+  assert.notEqual(result.result.revision, original.revision);
+  assert.deepEqual((await call('GET', endpoint + '/reservation')).json.reservation, next);
+  const old = (await call('GET', endpoint + '/reservation?key=' + first.key)).json;
+  assert.equal(old.familyUri, original.uri + '#' + first.key);
+  assert.equal(old.reservation.start, '2034-05-02T18:00:00.000Z');
+  const agenda = (await call('GET', '/api/family/agenda?from=2034-05-02&to=2034-05-03')).json.items;
+  assert.equal(agenda.length, 2);
+  assert.equal((await call('GET', new URL(agenda[0].url).pathname + new URL(agenda[0].url).search)).location,
+    '/show/' + tvdbId + '?family=game&section=plan&reservation=' + first.key);
+  const logged = await call('POST', endpoint + '/sessions', {
+    sessionId: 'historical-reopened-test', planKey: first.key, minutes: 22, playedAt: '2034-05-02T18:05:00Z',
+  });
+  assert.equal(logged.status, 201);
+  assert.equal((await call('GET', endpoint + '/reservation?key=' + first.key)).json.played.sessionId, 'historical-reopened-test');
+  assert.deepEqual((await call('GET', endpoint + '/reservation')).json.reservation, next);
 });

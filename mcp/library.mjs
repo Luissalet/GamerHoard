@@ -70,6 +70,7 @@ export function reservationView(game, key) {
   return {
     plan: !key || current?.key === key ? game.playPlan ?? null : null,
     reservation, history, currentKey: current?.key ?? null,
+    familyUri: reservation ? planUri(game.id) + '#' + encodeURIComponent(reservation.key) : null,
     played: played ? { gameId: game.id, sessionId: played.sessionId, playedAt: played.playedAt,
       minutes: played.minutes, planned: played.planned, uri: sessionUri(game.id, played.sessionId), replay: played.replay } : null,
   };
@@ -311,8 +312,8 @@ export class Library {
     const gameId = planGame(original?.uri);
     if (!gameId || !refValid(original) || !['planned', 'done', 'cancelled'].includes(state)) return 'invalid_arguments';
     const game = draft.db.games.find((row) => row.id === gameId);
-    const previous = game ? reservationOf(game) : null;
-    if (!previous || previous.key !== key) return 'reservation_missing';
+    const previous = game && key ? reservationOf(game, key) : null;
+    if (!previous) return 'reservation_missing';
     let schedule;
     try {
       const from = sessionDate(start, 'start');
@@ -320,8 +321,14 @@ export class Library {
       if (minutes <= 0) return 'invalid_arguments';
       schedule = { start: from, minutes };
     } catch { return 'invalid_arguments'; }
-    const saved = this.#setReservation(draft, game, schedule, state, key, previous.sessionId);
-    return { uri: planUri(game.id), ...(original.locator ? { locator: original.locator } : {}), revision: saved.revision };
+    let saved;
+    if (currentReservation(game)?.key === key) {
+      saved = this.#setReservation(draft, game, schedule, state, key, previous.sessionId);
+    } else {
+      saved = { ...previous, ...schedule, state, revision: randomUUID() };
+      this.#storeArchivedReservation(draft, game, saved);
+    }
+    return { uri: planUri(game.id), locator: key, revision: saved.revision };
   }
 
   #attachReplay(draft, payload, origin) {
@@ -336,9 +343,12 @@ export class Library {
     return { uri: sessionUri(game.id, played.sessionId), ...(session.locator ? { locator: session.locator } : {}), revision: familyFingerprint(played) };
   }
 
-  async scheduledGames() {
-    return (await this.games()).filter((game) => game.playPlan)
-      .sort((a, b) => a.playPlan.start.localeCompare(b.playPlan.start));
+  async scheduledReservations() {
+    return (await this.games()).flatMap((game) => {
+      const current = currentReservation(game);
+      return [current, ...reservationHistory(game, current)].filter((plan) => plan?.state === 'planned')
+        .map((plan) => ({ game, plan }));
+    }).sort((a, b) => a.plan.start.localeCompare(b.plan.start));
   }
 
   async changePlayPlan(id, input) {
@@ -624,10 +634,14 @@ export class Library {
     const base = Number.isFinite(game.playtimeBaseMinutes) ? game.playtimeBaseMinutes : Math.max(0, (Number(game.playtimeMinutes) || 0) - sessionTotal(game));
     const updated = { ...previous, sessionId, minutes, playedAt, notes: notes === undefined ? (previous?.notes || '') : str(notes) };
     if (planKey && previous?.planned?.key !== planKey) {
-      const plan = reservationOf(game);
-      if (plan?.key !== planKey || plan.state !== 'planned' || plan.sessionId) throw new Error('Reserva no encontrada');
+      const plan = reservationOf(game, planKey);
+      if (plan?.state !== 'planned' || plan.sessionId) throw new Error('Reserva no encontrada');
       updated.planned = { key: planKey, start: plan.start, minutes: plan.minutes };
-      this.#setReservation(draft, game, game.playPlan, 'done', planKey, sessionId);
+      if (currentReservation(game)?.key === planKey) {
+        this.#setReservation(draft, game, game.playPlan, 'done', planKey, sessionId);
+      } else {
+        this.#storeArchivedReservation(draft, game, { ...plan, state: 'done', revision: randomUUID(), sessionId });
+      }
     }
     const nextSessions = previous ? sessions.map(s => s.sessionId === sessionId ? updated : s) : [...sessions, updated];
     // Apply the difference to the preserved imported/manual baseline, so upserts never double-count.

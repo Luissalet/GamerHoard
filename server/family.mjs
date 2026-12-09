@@ -50,19 +50,21 @@ async function upcomingAgenda(library, from, to, sphere, origin) {
   const last = new Date(to + 'T00:00:00');
   last.setDate(last.getDate() + 1);
   const items = [];
-  for (const game of await library.scheduledGames()) {
-    const { start, minutes } = game.playPlan;
+  for (const { game, plan } of await library.scheduledReservations()) {
+    const { start, minutes, key } = plan;
     const beginsAt = new Date(start);
     const endsAt = new Date(beginsAt.getTime() + minutes * 60_000);
     if (beginsAt >= last || endsAt <= first) continue;
+    const url = new URL('/open/plan/' + encodeURIComponent(game.id), origin);
+    url.searchParams.set('locator', key);
     items.push({
-      id: 'gamerhoard:plan:' + game.id,
+      id: 'gamerhoard:plan:' + game.id + ':' + key,
       title: game.title,
       start: beginsAt,
       end: endsAt,
       kind: 'other',
       sphere: RELATED_SCOPE.sphere,
-      url: new URL('/open/plan/' + encodeURIComponent(game.id), origin).href,
+      url: url.href,
     });
   }
   return items;
@@ -121,7 +123,9 @@ export function installGameFamily(app, { library, ask = related, open = openTarg
   app.get('/open/plan/:id', async (req, res, next) => {
     try {
       const game = await gameOf(req.params.id);
-      res.set('Cache-Control', 'no-store').redirect(302, game ? gamePage(game) + '&section=plan' : '/?family=missing');
+      const key = one(req.query.locator);
+      const selection = typeof key === 'string' && key ? '&' + new URLSearchParams({ reservation: key }) : '';
+      res.set('Cache-Control', 'no-store').redirect(302, game ? gamePage(game) + '&section=plan' + selection : '/?family=missing');
     } catch (error) { next(error); }
   });
   app.get(AGENDA_PATH, async (req, res) => {

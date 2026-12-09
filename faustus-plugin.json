@@ -105,6 +105,10 @@
       },
       {
         "uri": "hoard://gamerhoard/plan/{id}",
+        "path": "/open/plan/{id}?locator={locator}"
+      },
+      {
+        "uri": "hoard://gamerhoard/plan/{id}",
         "path": "/open/plan/{id}"
       }
     ],
