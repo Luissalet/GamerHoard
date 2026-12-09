@@ -135,7 +135,8 @@ function JournalEntry({ session }: { session: JournalSession }) {
         </Pressable>
       ) : null}
       <ReplayLinks session={session} />
-      <MemoryPublication kind="journal" publish={(language, requestId) => publishJournalEntry(session.gameId, session.sessionId, language, requestId)} />
+      <MemoryPublication kind="journal" address={session.familyUri}
+        publish={(language, requestId) => publishJournalEntry(session.gameId, session.sessionId, language, requestId)} />
     </View>
   );
 }

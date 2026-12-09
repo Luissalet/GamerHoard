@@ -23,6 +23,25 @@ function needsSession(reservation: Reservation) {
   return reservation.state === 'done' && !reservation.sessionId;
 }
 
+function CopyPlayLink({ address, label, copiedLabel }: { address: string; label: string; copiedLabel: string }) {
+  const [copied, setCopied] = useState<boolean>();
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(address);
+      setCopied(true);
+    } catch { setCopied(false); }
+  };
+  return (
+    <View>
+      <Pressable accessibilityRole="button" style={s.action} onPress={() => void copy()}>
+        <Text style={s.link}>{label}</Text>
+      </Pressable>
+      {copied === true ? <Text accessibilityLiveRegion="polite" style={font.muted}>{copiedLabel}</Text> : null}
+      {copied === false ? <Text selectable style={font.body}>{address}</Text> : null}
+    </View>
+  );
+}
+
 export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase }: {
   gameId: number; selectedKey?: string; deliveryId?: string; focusPurchase?: boolean;
 }) {
@@ -65,8 +84,6 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
     } catch { setTimerError(true); }
     finally { setStarting(false); }
   };
-  const [copied, setCopied] = useState<boolean>();
-
   useEffect(() => { setSaved(undefined); }, [data]);
   useEffect(() => {
     setWhen(plan ? localDay(plan.start) + 'T' + localHm(plan.start) : '');
@@ -115,18 +132,7 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
         </Pressable>
       ) : null}
       {familyUri ? (
-        <View>
-          <Pressable accessibilityRole="button" style={s.action} onPress={async () => {
-            try {
-              await navigator.clipboard.writeText(familyUri);
-              setCopied(true);
-            } catch { setCopied(false); }
-          }}>
-            <Text style={s.link}>{t('playPlan.copyLink')}</Text>
-          </Pressable>
-          {copied === true ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('playPlan.linkCopied')}</Text> : null}
-          {copied === false ? <Text selectable style={font.body}>{familyUri}</Text> : null}
-        </View>
+        <CopyPlayLink key={familyUri} address={familyUri} label={t('playPlan.copyLink')} copiedLabel={t('playPlan.linkCopied')} />
       ) : null}
       {selectedKey && data && !reservation ? <Text style={font.muted}>{t('playPlan.missing')}</Text> : null}
       {reservation && (selectedKey || reservation.state === 'cancelled' || needsSession(reservation)) ? (
@@ -207,6 +213,7 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
             onPress={() => router.push({ pathname: '/journal', params: { game: played.gameId, session: played.sessionId } })}>
             <Text style={s.link}>{t('playPlan.openPlayed')}</Text>
           </Pressable>
+          <CopyPlayLink key={played.uri} address={played.uri} label={t('journal.copy')} copiedLabel={t('journal.copied')} />
           <ReplayLinks session={played} />
           {!adding ? (
             <Pressable accessibilityRole="button" style={s.action} onPress={() => startNew(planned)}>
