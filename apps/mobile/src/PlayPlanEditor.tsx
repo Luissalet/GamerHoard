@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { changePlayPlan, loadPlayPlan, type PlayPlan } from './db/localapi';
+import { changePlayPlan, loadPlayPlan } from './db/localapi';
+import type { PlayPlan } from './db/types';
 import { localDay, localHm } from './dates';
 import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';

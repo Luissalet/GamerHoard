@@ -1,5 +1,6 @@
 import { familyWeb, FamilyNotice } from '../../src/FamilyRelated';
 import { PlayQueue } from '../../src/PlayQueue';
+import { PlayAgenda } from '../../src/PlayAgenda';
 import { ActiveTimers } from '../../src/ActiveTimers';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { View, Text, Pressable, StyleSheet, useWindowDimensions, TextInput, Platform, ScrollView } from 'react-native';
@@ -351,6 +352,7 @@ export default function GamesScreen() {
         : (all ?? []).length === 0 ? EmptyLibrary : (
           <ScrollView contentContainerStyle={{ paddingBottom: space(10) }}>
             {familyWeb && all ? <ActiveTimers games={all} /> : null}
+            {familyWeb && all ? <PlayAgenda games={all} /> : null}
             {/* Stats strip */}
             <Pressable style={s.statsStrip} onPress={() => router.push('/stats')}>
               <View style={s.statCell}><Text style={s.statNum}>{homeStats.total}</Text><Text style={s.statLbl}>{t('profile.games')}</Text></View>

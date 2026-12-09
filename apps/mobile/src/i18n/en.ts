@@ -530,6 +530,9 @@ const en = {
     title: 'Active timers', running: 'Running', paused: 'Paused', open: 'Open timer for {{title}}',
   },
   playPlan: {
+    agenda: 'Planned sessions', empty: 'Schedule a session from a game’s details to see it here.',
+    openPlan: 'Open plan for {{title}}', openTimer: 'Open timer for {{title}}', timer: 'Open timer',
+    summary: '{{date}} · {{minutes}} min',
     title: 'Schedule a play session', when: 'Date and time', minutes: 'Minutes', save: 'Save plan',
     loading: 'Loading play plan…', saving: 'Saving plan…', remove: 'Cancel plan', saved: 'Play session scheduled.',
     cancelled: 'Play plan cancelled.', loadError: 'The play plan could not be loaded.',

@@ -2,7 +2,7 @@
 // same library file as the Faustus MCP tools (~/.gamerhoard/library.json). There is no
 // shared game library. Historical collections reuse the original browser storage adapter.
 import type {
-  DataSource, Profile, ShowRow, RecentRow, ListRow, ListItemRow, MovieRow, ReviewRow, BadgeRow, AddShow, AddMovie, SteamGame, GameSession, SteamAchievements,
+  DataSource, PlayPlan, Profile, ShowRow, RecentRow, ListRow, ListItemRow, MovieRow, ReviewRow, BadgeRow, AddShow, AddMovie, SteamGame, GameSession, SteamAchievements,
 } from './types';
 import { STEAM_OFFSET, apiGameToRow, genreIdsToNames, type ApiGame } from './localapiMap';
 import { MemorySource } from './memory';
@@ -33,7 +33,6 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 
 export const addGameByTitle = (title: string) => request<{ game: ApiGame }>('POST', '/api/games', { title });
 
-export type PlayPlan = { start: string; minutes: number };
 const planPath = (gameId: number) => '/api/games/' + gameId + '/play-plan';
 export const loadPlayPlan = (gameId: number) => request<{ plan: PlayPlan | null }>('GET', planPath(gameId));
 export const changePlayPlan = (gameId: number, plan: PlayPlan | null) =>

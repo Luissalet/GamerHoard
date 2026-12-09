@@ -532,6 +532,9 @@ const es: Dict = {
     title: 'Cronómetros activos', running: 'En marcha', paused: 'En pausa', open: 'Abrir cronómetro de {{title}}',
   },
   playPlan: {
+    agenda: 'Partidas programadas', empty: 'Programa una partida desde la ficha de un juego para verla aquí.',
+    openPlan: 'Abrir reserva de {{title}}', openTimer: 'Abrir cronómetro de {{title}}', timer: 'Abrir cronómetro',
+    summary: '{{date}} · {{minutes}} min',
     title: 'Programar partida', when: 'Fecha y hora', minutes: 'Minutos', save: 'Guardar reserva',
     loading: 'Cargando reserva…', saving: 'Guardando reserva…', remove: 'Cancelar reserva', saved: 'Partida programada.',
     cancelled: 'Reserva cancelada.', loadError: 'No se ha podido cargar la reserva.',
