@@ -153,7 +153,7 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     try { res.json(await sendGameHandoff(library, await gameById(req.params.id), req.body)); }
     catch (error) { next(toHttp(error)); }
   });
-  api.get('/games/:id/reservation', route(async (req, res) => res.json(reservationView(await gameById(req.params.id)))));
+  api.get('/games/:id/reservation', route(async (req, res) => res.json(reservationView(await gameById(req.params.id), typeof req.query.key === 'string' ? req.query.key : undefined))));
   api.get('/games/:id/play-plan', route(async (req, res) => {
     res.json({ plan: (await gameById(req.params.id)).playPlan ?? null });
   }));

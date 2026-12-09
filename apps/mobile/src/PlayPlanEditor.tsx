@@ -10,11 +10,11 @@ import { useQuery } from './useData';
 import { ReplayLinks } from './ReplayLinks';
 import { GameHandoffs } from './GameHandoffs';
 
-export function PlayPlanEditor({ gameId }: { gameId: number }) {
+export function PlayPlanEditor({ gameId, selectedKey }: { gameId: number; selectedKey?: string }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const [attempt, setAttempt] = useState(0);
-  const { data, loading, error } = useQuery(() => loadReservation(gameId), [gameId, attempt]);
+  const { data, loading, error } = useQuery(() => loadReservation(gameId, selectedKey), [gameId, selectedKey, attempt]);
   const [saved, setSaved] = useState<PlayPlan | null>();
   const plan = saved === undefined ? data?.plan : saved;
   const [when, setWhen] = useState('');
@@ -48,13 +48,28 @@ export function PlayPlanEditor({ gameId }: { gameId: number }) {
 
   const reservation = data?.reservation;
   const played = data?.played;
+  const planned = played?.planned?.key === reservation?.key ? reservation : played?.planned;
+  const archived = Boolean(selectedKey && selectedKey !== data?.currentKey);
+  const showEditor = !selectedKey || (!archived && reservation?.state === 'planned');
   const format = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
   const start = new Date(when);
   const minutes = Number(duration);
   const canSave = Number.isFinite(start.getTime()) && Number.isFinite(minutes) && minutes > 0;
   return (
     <View style={s.card} testID="play-plan">
-      <Text accessibilityRole="header" style={font.h2}>{t('playPlan.title')}</Text>
+      <Text accessibilityRole="header" style={font.h2}>{t(selectedKey ? 'playPlan.reservationTitle' : 'playPlan.title')}</Text>
+      {selectedKey ? (
+        <Pressable accessibilityRole="link" style={s.action} onPress={() => router.setParams({ section: 'plan', reservation: '' })}>
+          <Text style={s.link}>{t('playPlan.backToPlans')}</Text>
+        </Pressable>
+      ) : null}
+      {selectedKey && data && !reservation ? <Text style={font.muted}>{t('playPlan.missing')}</Text> : null}
+      {reservation && (selectedKey || reservation.state === 'cancelled') ? (
+        <Text style={font.body} testID="reservation-detail">
+          {t('playPlan.summary', { date: format.format(new Date(reservation.start)), minutes: reservation.minutes })}
+          {' · '}{t('playPlan.state_' + reservation.state)}
+        </Text>
+      ) : null}
       {loading ? <Text style={font.muted}>{t('playPlan.loading')}</Text> : null}
       {error ? (
         <View style={s.buttons}>
@@ -64,7 +79,7 @@ export function PlayPlanEditor({ gameId }: { gameId: number }) {
           </Pressable>
         </View>
       ) : null}
-      {data && !error ? (
+      {data && !error && showEditor ? (
         <>
           <View style={s.fields}>
             <View style={s.date}>
@@ -97,9 +112,9 @@ export function PlayPlanEditor({ gameId }: { gameId: number }) {
           </View>
         </>
       ) : null}
-      {played?.planned ? (
+      {played && planned ? (
         <View testID="play-reservation-session">
-          <Text style={font.body}>{t('playPlan.expected', { date: format.format(new Date(played.planned.start)), minutes: played.planned.minutes })}</Text>
+          <Text style={font.body}>{t('playPlan.expected', { date: format.format(new Date(planned.start)), minutes: planned.minutes })}</Text>
           <Text style={font.body}>{t('playPlan.actual', { date: format.format(new Date(played.playedAt)), minutes: played.minutes })}</Text>
           <Pressable accessibilityRole="link" style={s.action}
             onPress={() => router.push({ pathname: '/journal', params: { game: played.gameId, session: played.sessionId } })}>
@@ -108,7 +123,19 @@ export function PlayPlanEditor({ gameId }: { gameId: number }) {
           {played.replay ? <ReplayLinks replay={played.replay} /> : null}
         </View>
       ) : null}
-      <GameHandoffs gameId={gameId} reservation={reservation} />
+      {data?.history.length ? (
+        <View style={s.history} testID="reservation-history">
+          <Text accessibilityRole="header" style={font.h2}>{t('playPlan.history')}</Text>
+          {data.history.map((entry) => (
+            <Pressable key={entry.key} accessibilityRole="link" aria-current={selectedKey === entry.key ? 'true' : undefined}
+              onPress={() => router.setParams({ section: 'plan', reservation: entry.key })} style={s.historyLink}>
+              <Text style={s.link}>{t('playPlan.summary', { date: format.format(new Date(entry.start)), minutes: entry.minutes })}</Text>
+              <Text style={font.muted}>{t('playPlan.state_' + entry.state)}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+      {!archived ? <GameHandoffs gameId={gameId} reservation={reservation} /> : null}
       {status ? <Text accessibilityLiveRegion="polite" style={status === 'saveError' ? s.error : font.muted}>{t('playPlan.' + status)}</Text> : null}
     </View>
   );
@@ -121,6 +148,8 @@ const inputStyle: React.CSSProperties = {
 
 const s = StyleSheet.create({
   card: { marginHorizontal: space(4), marginTop: space(4), padding: space(3), borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface, gap: space(2) },
+  history: { gap: space(2), paddingTop: space(3), borderTopWidth: 1, borderTopColor: colors.border },
+  historyLink: { minHeight: 44, paddingVertical: space(2), borderRadius: radius.sm },
   fields: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2) },
   date: { flexGrow: 1, flexBasis: 185, maxWidth: 300, gap: space(1) },
   duration: { flexBasis: 100, gap: space(1) },

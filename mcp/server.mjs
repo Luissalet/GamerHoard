@@ -56,7 +56,7 @@ const tools = [
     scope: object({ sphere: S, project: S, world: S }, ['sphere']),
     format: S, orderRef: S, currency: S,
   }, ['id', 'action', 'project', 'scope'])],
-  ['gamer_reservation', 'Consultar la reserva, su horario y la sesión jugada vinculada.', object({ id: S }, ['id'])],
+  ['gamer_reservation', 'Consultar la reserva actual o una anterior por su clave, con su horario y la sesión jugada vinculada.', object({ id: S, key: S }, ['id'])],
   ['gamer_play_plan', 'Consultar la próxima partida reservada para un juego.', object({ id: S }, ['id'])],
   ['gamer_change_play_plan', 'Reservar, cambiar o cancelar una partida. start es una fecha ISO 8601 con zona horaria. La duración prevista se indica en minutos.', object({
     id: S, start: S, minutes: N, remove: B,
@@ -146,7 +146,7 @@ export async function call(name, a = {}) {
     case 'gamer_remove_goal': return db.removeGoal(a.id, a.goalId);
     case 'gamer_play_projects': return playProjects();
     case 'gamer_send_family_action': return sendGameHandoff(db, await db.find(a.id), a);
-    case 'gamer_reservation': return reservationView(await db.find(a.id));
+    case 'gamer_reservation': return reservationView(await db.find(a.id), a.key);
     case 'gamer_play_plan': return { plan: (await db.find(a.id)).playPlan ?? null };
     case 'gamer_change_play_plan': return { plan: await db.changePlayPlan(a.id, a.remove ? null : a) };
     case 'gamer_collections': return { collections: await db.collections() };

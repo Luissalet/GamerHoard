@@ -553,6 +553,8 @@ const en = {
     open_agenda: 'Open appointment', open_prepare: 'Open playable session', open_purchase: 'Open tracked order',
   },
   playPlan: {
+    history: 'Reservation history', reservationTitle: 'Play reservation', backToPlans: 'Back to plans',
+    missing: 'This reservation could not be found.', state_planned: 'Planned', state_done: 'Played', state_cancelled: 'Cancelled',
     agenda: 'Planned sessions', empty: 'Schedule a session from a game’s details to see it here.',
     openPlan: 'Open plan for {{title}}', openTimer: 'Open timer for {{title}}', timer: 'Open timer',
     summary: '{{date}} · {{minutes}} min',

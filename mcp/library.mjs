@@ -37,20 +37,41 @@ function filterDate(value, name, endOfDay = false) {
   }
   return sessionDate(value, name);
 }
-export function reservationOf(game) {
+function currentReservation(game) {
   if (game.reservation) return { ...game.playPlan, ...game.reservation };
   if (!game.playPlan) return null;
   return { ...game.playPlan, key: 'legacy', state: 'planned', revision: game.playPlan.start + '/' + game.playPlan.minutes };
 }
 
-export function reservationView(game) {
-  const reservation = reservationOf(game);
+function reservationHistory(game, current) {
+  const history = new Map((game.reservationHistory ?? []).map((row) => [row.key, row]));
+  for (const { planned, sessionId } of game.sessions ?? []) {
+    if (planned?.key && !history.has(planned.key)) {
+      history.set(planned.key, { ...planned, sessionId, state: 'done', revision: familyFingerprint([planned, sessionId]) });
+    }
+  }
+  history.delete(current?.key);
+  return [...history.values()].sort((a, b) => b.start.localeCompare(a.start));
+}
+
+export function reservationOf(game, key) {
+  const current = currentReservation(game);
+  if (!key || current?.key === key) return current;
+  return reservationHistory(game, current).find((row) => row.key === key) ?? null;
+}
+
+export function reservationView(game, key) {
+  const current = currentReservation(game);
+  const history = reservationHistory(game, current);
+  const reservation = !key || current?.key === key ? current : history.find((row) => row.key === key) ?? null;
   const sessions = game.sessions ?? [];
   const played = sessions.find((row) => row.sessionId === reservation?.sessionId)
-    ?? sessions.reduce((latest, row) => row.planned && (!latest || row.playedAt > latest.playedAt) ? row : latest, null);
+    ?? (key ? null : sessions.reduce((latest, row) => row.planned && (!latest || row.playedAt > latest.playedAt) ? row : latest, null));
   return {
-    plan: game.playPlan ?? null, reservation,
-    played: played ? { gameId: game.id, sessionId: played.sessionId, playedAt: played.playedAt, minutes: played.minutes, planned: played.planned, uri: sessionUri(game.id, played.sessionId), replay: played.replay } : null,
+    plan: !key || current?.key === key ? game.playPlan ?? null : null,
+    reservation, history, currentKey: current?.key ?? null,
+    played: played ? { gameId: game.id, sessionId: played.sessionId, playedAt: played.playedAt,
+      minutes: played.minutes, planned: played.planned, uri: sessionUri(game.id, played.sessionId), replay: played.replay } : null,
   };
 }
 
@@ -324,7 +345,14 @@ export class Library {
     return this.#write((draft) => this.#changePlayPlan(draft, id, input));
   }
 
+  #storeArchivedReservation(draft, game, row) {
+    game.reservationHistory = (game.reservationHistory ?? []).filter((item) => item.key !== row.key).concat(row);
+    draft.changed = true;
+  }
+
   #setReservation(draft, game, schedule, state, key, sessionId) {
+    const previous = currentReservation(game);
+    if (previous && previous.key !== key) this.#storeArchivedReservation(draft, game, previous);
     game.reservation = { key, revision: randomUUID(), state, ...(sessionId ? { sessionId } : {}) };
     if (state === 'planned') game.playPlan = schedule;
     else {
@@ -741,6 +769,15 @@ export class Library {
       if (!outcome.game.playPlan && row.playPlan?.start) this.#changePlayPlan(draft, outcome.game.id, row.playPlan);
       if (outcome.added && row.reservation?.key && row.reservation?.revision) {
         (findGame(draft.db.games, outcome.game.id)).reservation = row.reservation;
+      }
+      if (Array.isArray(row.reservationHistory)) {
+        const game = findGame(draft.db.games, outcome.game.id);
+        const existing = new Set([game.reservation?.key, ...(game.reservationHistory ?? []).map((item) => item.key)]);
+        for (const reservation of row.reservationHistory) {
+          if (!reservation?.key || !reservation.start || existing.has(reservation.key)) continue;
+          this.#storeArchivedReservation(draft, game, reservation);
+          existing.add(reservation.key);
+        }
       }
       if (outcome.added && Array.isArray(row.familyOutputs)) {
         findGame(draft.db.games, outcome.game.id).familyOutputs = row.familyOutputs;

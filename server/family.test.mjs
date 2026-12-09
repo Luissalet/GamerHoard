@@ -660,3 +660,34 @@ test('family sends use the shared envelope and preserve each confirmed destinati
   assert.deepEqual(line, { line_id: id, item: { uri: game.familyUri, revision: line.item.revision }, quantity: 1, unit: 'unit' });
   assert.deepEqual((await call('GET', endpoint + '/family-actions')).json.outputs.map((entry) => entry.result), [agendaRef, playable, shipment]);
 });
+
+test('closing a reservation preserves it with its own session after planning another', async () => {
+  const { id, tvdbId } = game;
+  const endpoint = '/api/games/' + tvdbId;
+  const change = async (plan) => (await call('PUT', endpoint + '/play-plan', { plan })).json;
+  const read = async () => (await call('GET', endpoint + '/reservation')).json;
+  await change(null);
+  await change({ start: '2033-06-02T18:00:00Z', minutes: 45 });
+  const first = (await read()).reservation;
+  await call('POST', endpoint + '/sessions', {
+    sessionId: 'historical-play-test', planKey: first.key, minutes: 39, playedAt: '2033-06-02T18:05:00Z',
+  });
+  await change({ start: '2033-06-03T19:00:00Z', minutes: 30 });
+  const cancelled = (await read()).reservation;
+  await change(null);
+  await change({ start: '2033-06-04T20:00:00Z', minutes: 60 });
+  const current = await read();
+  const prior = await callMcp('gamer_reservation', { id, key: first.key });
+  assert.equal(prior.reservation.start, first.start);
+  assert.equal(prior.reservation.state, 'done');
+  assert.equal(prior.played.sessionId, 'historical-play-test');
+  assert.deepEqual(current.history.filter((row) => [cancelled.key, first.key].includes(row.key)).map((row) => row.state), ['cancelled', 'done']);
+  assert.equal((await call('GET', endpoint + '/reservation?key=unknown')).json.reservation, null);
+  const { Library, reservationView } = await import('../mcp/library.mjs');
+  const backup = new Library(path.join(root, 'reservation-history-backup', 'library.json'));
+  await backup.importData((await call('GET', '/api/export')).json);
+  const restored = await backup.find(id);
+  assert.equal(reservationView(restored, cancelled.key).reservation.state, 'cancelled');
+  delete restored.reservationHistory;
+  assert.equal(reservationView(restored, first.key).played.sessionId, 'historical-play-test');
+});

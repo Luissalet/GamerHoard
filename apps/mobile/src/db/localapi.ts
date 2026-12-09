@@ -38,10 +38,12 @@ export type Reservation = PlayPlan & { key: string; revision: string; state: 'pl
 export type ReservationView = {
   plan: PlayPlan | null;
   reservation: Reservation | null;
+  history: Reservation[];
+  currentKey: string | null;
   played: { gameId: string; sessionId: string; playedAt: string; minutes: number; uri: string; planned?: PlayPlan & { key: string }; replay?: SessionReplay } | null;
 };
-export const loadReservation = (gameId: number) =>
-  request<ReservationView>('GET', '/api/games/' + gameId + '/reservation');
+export const loadReservation = (gameId: number, key?: string) =>
+  request<ReservationView>('GET', '/api/games/' + gameId + '/reservation' + (key ? '?' + new URLSearchParams({ key }) : ''));
 export const changePlayPlan = (gameId: number, plan: PlayPlan | null) =>
   request<{ plan: PlayPlan | null }>('PUT', planPath(gameId), { plan });
 

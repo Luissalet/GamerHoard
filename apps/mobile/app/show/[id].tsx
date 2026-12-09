@@ -44,11 +44,13 @@ const parseOwned = (json?: string | null): Set<string> => {
 };
 
 export default function GameDetail() {
-  const { id, family, section, plan } = useLocalSearchParams<{ id: string; family?: string; section?: string; plan?: string }>();
-  return <GameScreen key={id} id={id} family={family} section={section} planKey={plan} />;
+  const { id, family, section, plan, reservation } = useLocalSearchParams<{ id: string; family?: string; section?: string; plan?: string; reservation?: string }>();
+  return <GameScreen key={id} id={id} family={family} section={section} planKey={plan} reservationKey={reservation} />;
 }
 
-function GameScreen({ id, family, section, planKey }: { id: string; family?: string; section?: string; planKey?: string }) {
+function GameScreen({ id, family, section, planKey, reservationKey }: {
+  id: string; family?: string; section?: string; planKey?: string; reservationKey?: string;
+}) {
   const router = useRouter();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -70,7 +72,7 @@ function GameScreen({ id, family, section, planKey }: { id: string; family?: str
     if (section === 'sessions') jumpToSessions();
     if (section === 'wishlist' && wishPanel.current) focusSection(wishPanel.current);
     if (section === 'plan' && planPanel.current) focusSection(planPanel.current);
-  }, [inLibrary, section, jumpToSessions]);
+  }, [inLibrary, section, reservationKey, jumpToSessions]);
   const [favorite, setFavorite] = useState(false);
   const [det, setDet] = useState<Details | null>(null);
   const [detLoading, setDetLoading] = useState(true);
@@ -320,7 +322,7 @@ function GameScreen({ id, family, section, planKey }: { id: string; family?: str
                   : <SessionsCard gameId={game.tvdb_id} onLogged={refreshGame} />
               ) : null}
               {inLibrary && familyWeb ? React.createElement('div', { ref: planPanel, tabIndex: -1, 'data-testid': 'play-plan-section' },
-                <PlayPlanEditor key={game.tvdb_id} gameId={game.tvdb_id} />) : null}
+                <PlayPlanEditor key={game.tvdb_id + ":" + (reservationKey ?? "")} gameId={game.tvdb_id} selectedKey={reservationKey} />) : null}
               {inLibrary && familyWeb ? <GameGoals gameId={game.tvdb_id} /> : null}
               {inLibrary && familyWeb ? <GameGuides gameId={game.tvdb_id} /> : null}
               {inLibrary && familyWeb ? <GameMemory gameId={game.tvdb_id} uri={game.family_uri} /> : null}
