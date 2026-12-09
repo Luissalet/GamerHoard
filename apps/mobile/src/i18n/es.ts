@@ -502,6 +502,9 @@ const es: Dict = {
     open: 'Abrir', openNamed: 'Abrir {{title}}', link: 'Vincular al juego', linkNamed: 'Vincular {{title}} al juego', linked: 'Vinculado',
     unlink: 'Desvincular', unlinkNamed: 'Desvincular {{title}}',
   },
+  activeTimers: {
+    title: 'Cronómetros activos', running: 'En marcha', paused: 'En pausa', open: 'Abrir cronómetro de {{title}}',
+  },
   goals: {
     title: 'Objetivos del juego', progress: '{{completed}} de {{total}} completados', loading: 'Cargando objetivos…', empty: 'Este juego aún no tiene objetivos.',
     loadError: 'No se han podido cargar los objetivos.', saveError: 'No se ha podido cambiar el objetivo. Inténtalo de nuevo.',

@@ -1,5 +1,6 @@
 import { familyWeb, FamilyNotice } from '../../src/FamilyRelated';
 import { PlayQueue } from '../../src/PlayQueue';
+import { ActiveTimers } from '../../src/ActiveTimers';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { View, Text, Pressable, StyleSheet, useWindowDimensions, TextInput, Platform, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -258,6 +259,7 @@ export default function GamesScreen() {
         lAll ? <View style={{ paddingTop: space(4) }}><SkeletonRow count={4} cardWidth={230} /><View style={{ height: space(6) }} /><SkeletonRow count={5} cardWidth={140} /></View>
         : (all ?? []).length === 0 ? EmptyLibrary : (
           <ScrollView contentContainerStyle={{ paddingBottom: space(10) }}>
+            {familyWeb && all ? <ActiveTimers games={all} /> : null}
             {/* Stats strip */}
             <Pressable style={s.statsStrip} onPress={() => router.push('/stats')}>
               <View style={s.statCell}><Text style={s.statNum}>{homeStats.total}</Text><Text style={s.statLbl}>{t('profile.games')}</Text></View>

@@ -500,6 +500,9 @@ const en = {
     open: 'Open', openNamed: 'Open {{title}}', link: 'Link to game', linkNamed: 'Link {{title}} to game', linked: 'Linked',
     unlink: 'Unlink', unlinkNamed: 'Unlink {{title}}',
   },
+  activeTimers: {
+    title: 'Active timers', running: 'Running', paused: 'Paused', open: 'Open timer for {{title}}',
+  },
   goals: {
     title: 'Game goals', progress: '{{completed}} of {{total}} done', loading: 'Loading goals…', empty: 'No goals for this game yet.',
     loadError: 'The goals could not be loaded.', saveError: 'The goal could not be changed. Try again.',

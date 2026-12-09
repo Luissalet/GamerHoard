@@ -2,6 +2,8 @@
 
 En la ficha de un juego, **Sesiones de juego** permite anotar los minutos o usar el cronómetro. El cronómetro de cada juego se conserva en el navegador. Al pausar, el intervalo de pausa queda fuera del total. Al guardar, se registra la fecha de inicio y se usan las notas del formulario.
 
+En **Inicio**, **Cronómetros activos** muestra los cronómetros en marcha o en pausa de ese navegador. Al pulsar un juego se abre directamente su sección de sesiones. El acceso desaparece cuando guardas o descartas el cronómetro.
+
 **Editar sesión** cambia la duración y las notas de un registro reciente, conserva su fecha y actualiza el total de la ficha. En **Historial**, el buscador filtra por título entre las 200 entradas más recientes. Puedes ver las notas y saltar a las sesiones del juego.
 
 En **Guías del juego**, pega la URL de una guía y guárdala en el gestor de enlaces. La guía queda vinculada al juego y se puede abrir desde la ficha. También puedes buscar en los enlaces guardados por título o contenido y vincular el resultado desde la misma ficha.

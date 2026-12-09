@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { colors, font, radius, space } from './theme';
-import { elapsedMs, formatElapsed, pauseTimer, timerSession, type SessionTimer } from './sessionTimer';
+import { elapsedMs, formatElapsed, pauseTimer, timerSession, timerStorageKey, type SessionTimer } from './sessionTimer';
 
 const copy = {
   en: {
@@ -28,7 +28,7 @@ export function SessionTimerControls({ gameId, notes, onSave }: {
 }) {
   const { i18n } = useTranslation();
   const labels = copy[i18n.language.startsWith('es') ? 'es' : 'en'];
-  const key = 'gamerhoard:session-timer:' + gameId;
+  const key = timerStorageKey(gameId);
   const [timer, setTimer] = useState<SessionTimer | null>(null);
   const [ready, setReady] = useState(false);
   const [now, setNow] = useState(Date.now);

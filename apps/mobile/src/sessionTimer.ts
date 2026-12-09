@@ -1,4 +1,7 @@
-﻿export type SessionTimer = {
+export const TIMER_STORAGE_PREFIX = 'gamerhoard:session-timer:';
+export const timerStorageKey = (gameId: number) => TIMER_STORAGE_PREFIX + gameId;
+
+export type SessionTimer = {
   sessionId: string;
   startedAt: number;
   elapsedMs: number;
@@ -26,4 +29,15 @@ export function formatElapsed(ms: number): string {
   const seconds = Math.floor(ms / 1000);
   return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
     .map((part) => String(part).padStart(2, '0')).join(':');
+}
+
+export function readTimerEntries(entries: ReadonlyArray<readonly [string, string | null]>) {
+  return entries.flatMap(([key, raw]) => {
+    if (!key.startsWith(TIMER_STORAGE_PREFIX) || !raw) return [];
+    try {
+      const timer = JSON.parse(raw) as SessionTimer;
+      const id = Number(key.slice(TIMER_STORAGE_PREFIX.length));
+      return Number.isFinite(id) && timer?.sessionId ? [{ id, timer }] : [];
+    } catch { return []; }
+  });
 }
