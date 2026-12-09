@@ -531,6 +531,11 @@ const es: Dict = {
   activeTimers: {
     title: 'Cronómetros activos', running: 'En marcha', paused: 'En pausa', open: 'Abrir cronómetro de {{title}}',
   },
+  collections: {
+    shared: 'Biblioteca compartida', rename: 'Cambiar nombre de la lista', copyList: 'Copiar juegos a la biblioteca compartida',
+    copyingList: 'Copiando juegos…', removeGame: 'Quitar {{title}}',
+    loadError: 'No se han podido cargar las colecciones.', saveError: 'No se ha podido cambiar la colección. Inténtalo de nuevo.',
+  },
   playPlan: {
     agenda: 'Partidas programadas', empty: 'Programa una partida desde la ficha de un juego para verla aquí.',
     openPlan: 'Abrir reserva de {{title}}', openTimer: 'Abrir cronómetro de {{title}}', timer: 'Abrir cronómetro',

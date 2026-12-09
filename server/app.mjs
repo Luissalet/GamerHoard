@@ -39,7 +39,7 @@ const httpError = (status, message) => Object.assign(new Error(message), { statu
 function toHttp(error) {
   const message = String(error?.message ?? error);
   if (error?.status) return error;
-  if (/no encontrado/i.test(message)) return httpError(404, message);
+  if (/no encontrad[oa]/i.test(message)) return httpError(404, message);
   if (/^Configura RAWG_API_KEY/.test(message)) return httpError(503, 'RAWG is not configured. Set RAWG_API_KEY and restart the server.');
   if (/^(RAWG|Steam) respondi|^No se pudo consultar|^Steam no devolvi/.test(message)) return httpError(502, message);
   return httpError(400, message);
@@ -96,6 +96,30 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     const { id } = await gameById(req.params.id);
     const { queue, game } = await library.changeQueue(id, req.body?.action);
     res.json({ queue: queue.map((item) => view(item, { withSessions: false })), game: view(game) });
+  }));
+
+  const collectionGames = async (ids) => {
+    const games = await library.games();
+    return (Array.isArray(ids) ? ids : []).map((id) => findGame(games, id)?.id).filter(Boolean);
+  };
+  api.get('/collections', route(async (req, res) => res.json({ collections: await library.collections() })));
+  api.post('/collections', route(async (req, res) => {
+    const { title, games } = req.body ?? {};
+    res.status(201).json(await library.saveCollection({ title, gameIds: await collectionGames(games) }));
+  }));
+  api.get('/collections/:id', route(async (req, res) => {
+    const collection = await library.collection(req.params.id);
+    res.json({ ...collection, games: collection.games.map((game) => view(game, { withSessions: false })) });
+  }));
+  api.patch('/collections/:id', route(async (req, res) => {
+    const { title, add, remove } = req.body ?? {};
+    res.json(await library.saveCollection({
+      id: Number(req.params.id), title, gameIds: await collectionGames(add), removeGameIds: await collectionGames(remove),
+    }));
+  }));
+  api.delete('/collections/:id', route(async (req, res) => {
+    await library.saveCollection({ id: Number(req.params.id), remove: true });
+    res.json({ removed: true });
   }));
 
   api.get('/wishlist', route(async (req, res) => {

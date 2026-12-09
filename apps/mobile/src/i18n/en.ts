@@ -529,6 +529,11 @@ const en = {
   activeTimers: {
     title: 'Active timers', running: 'Running', paused: 'Paused', open: 'Open timer for {{title}}',
   },
+  collections: {
+    shared: 'Shared library', rename: 'Rename list', copyList: 'Copy games to shared library',
+    copyingList: 'Copying games…', removeGame: 'Remove {{title}}',
+    loadError: 'The collections could not be loaded.', saveError: 'The collection could not be changed. Try again.',
+  },
   playPlan: {
     agenda: 'Planned sessions', empty: 'Schedule a session from a game’s details to see it here.',
     openPlan: 'Open plan for {{title}}', openTimer: 'Open timer for {{title}}', timer: 'Open timer',

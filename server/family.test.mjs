@@ -529,3 +529,25 @@ test('family agenda shows time ranges and opens the corresponding game plan', as
   await call('PUT', endpoint, { plan: null });
   assert.deepEqual((await call('GET', '/api/family/agenda?from=2030-04-05&to=2030-04-05')).json.items, []);
 });
+
+test('shared game collections keep their address and members in REST, MCP and a backup', async () => {
+  const title = 'Fictional cloud games';
+  const created = await call('POST', '/api/collections', { title, games: [game.tvdbId, game.tvdbId] });
+  assert.equal(created.status, 201);
+  const { id } = created.json;
+  const endpoint = '/api/collections/' + id;
+  assert.equal((await call('GET', '/open/list/' + id)).location, '/list/' + id + '?family=list');
+  assert.deepEqual((await callMcp('gamer_collection', { id })).gameIds, [game.id]);
+  const renamed = title + ' revised';
+  await call('PATCH', endpoint, { title: renamed });
+  const { Library } = await import('../mcp/library.mjs');
+  const backup = new Library(path.join(root, 'shared-collection-backup', 'library.json'));
+  await backup.importData((await call('GET', '/api/export')).json);
+  const restored = await backup.collection(id);
+  assert.equal(restored.title, renamed);
+  assert.deepEqual(restored.gameIds, [game.id]);
+  await callMcp('gamer_save_collection', { id, removeGameIds: [game.id] });
+  assert.deepEqual((await call('GET', endpoint)).json.games, []);
+  await call('DELETE', endpoint);
+  assert.equal((await call('GET', endpoint)).status, 404);
+});

@@ -4,6 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { colors, space, font, radius } from './theme';
 import { data, type ListRow } from './db';
+import { familyWeb } from './FamilyRelated';
+import { createCollection, isSharedCollection } from './db/localapi';
 import { useCopilotView } from './copilotRegistry';
 
 export type ListTarget = { kind: 'series' | 'movie'; tvdb?: number | null; uuid?: string | null };
@@ -19,13 +21,15 @@ export function ListPickerModal({ visible, target, onEnsure, onClose }: {
   const [busy, setBusy] = useState<number | null>(null);
   const [newName, setNewName] = useState('');
   const [creating, setCreating] = useState(false);
+  const [failure, setFailure] = useState<'loadError' | 'saveError'>();
+  const sharedGame = familyWeb && target.kind === 'series';
   useCopilotView('list-picker', visible ? { view: { list_picker: true }, editor: newName.trim() ? { kind: 'list-new', fields: { name: newName } } : undefined } : null, [visible, newName]);
   const ensured = React.useRef(false);
 
   const load = useCallback(async () => {
     await data.ready();
-    const ls = await data.getLists();
-    setLists(ls);
+    const allLists = await data.getLists();
+    const ls = familyWeb && target.kind === 'movie' ? allLists.filter((l) => !isSharedCollection(l.id)) : allLists;
     const member = new Set<number>();
     await Promise.all(ls.map(async (l) => {
       const items = await data.getListItems(l.id);
@@ -33,11 +37,13 @@ export function ListPickerModal({ visible, target, onEnsure, onClose }: {
       if (inIt) member.add(l.id);
     }));
     setMembership(member);
+    setLists(ls);
+    setFailure(undefined);
   }, [target.kind, target.tvdb, target.uuid]);
 
-  useEffect(() => { if (visible) { ensured.current = false; setLists(null); load(); } }, [visible, load]);
+  useEffect(() => { if (visible) { ensured.current = false; setLists(null); setFailure(undefined); void load().catch(() => setFailure('loadError')); } }, [visible, load]);
 
-  const ensureOnce = async () => { if (!ensured.current) { ensured.current = true; await onEnsure?.(); } };
+  const ensureOnce = async () => { if (!ensured.current) { await onEnsure?.(); ensured.current = true; } };
 
   const toggle = async (l: ListRow) => {
     if (busy != null) return;
@@ -54,7 +60,9 @@ export function ListPickerModal({ visible, target, onEnsure, onClose }: {
         setMembership((s) => new Set(s).add(l.id));
         setLists((ls) => ls?.map((x) => (x.id === l.id ? { ...x, item_count: x.item_count + 1 } : x)) ?? ls);
       }
-    } finally { setBusy(null); }
+      setFailure(undefined);
+    } catch { setFailure('saveError'); }
+    finally { setBusy(null); }
   };
 
   const create = async () => {
@@ -63,13 +71,16 @@ export function ListPickerModal({ visible, target, onEnsure, onClose }: {
     setCreating(true);
     try {
       await ensureOnce();
-      const id = await data.createList(name);
-      if (id != null) {
+      if (sharedGame && target.tvdb != null) await createCollection(name, [target.tvdb]);
+      else {
+        const id = await data.createList(name);
+        if (id == null) return;
         await data.addToList(id, { kind: target.kind, tvdb: target.tvdb ?? null, uuid: target.uuid ?? null });
-        setNewName('');
-        await load();
       }
-    } finally { setCreating(false); }
+      setNewName('');
+      await load();
+    } catch { setFailure('saveError'); }
+    finally { setCreating(false); }
   };
 
   return (
@@ -78,16 +89,21 @@ export function ListPickerModal({ visible, target, onEnsure, onClose }: {
         <View style={s.sheet}>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: space(3) }}>
             <Text style={[font.h1, { fontSize: 20, flex: 1 }]}>{t('lists.addTo')}</Text>
-            <Pressable onPress={onClose} hitSlop={10}><Ionicons name="close" size={24} color={colors.text} /></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={onClose} hitSlop={10}><Ionicons name="close" size={24} color={colors.text} /></Pressable>
           </View>
 
-          {lists == null ? <ActivityIndicator color={colors.accent} style={{ marginVertical: space(5) }} /> : (
+          {failure ? <Text accessibilityRole="alert" style={font.muted}>{t('collections.' + failure)}</Text> : null}
+          {failure === 'loadError' ? (
+            <Pressable accessibilityRole="button" onPress={() => void load().catch(() => setFailure('loadError'))}>
+              <Text style={{ color: colors.accent }}>{t('common.retry')}</Text>
+            </Pressable>
+          ) : lists == null ? <ActivityIndicator color={colors.accent} style={{ marginVertical: space(5) }} /> : (
             <ScrollView style={{ maxHeight: 320 }}>
               {lists.length === 0 ? <Text style={[font.muted, { marginBottom: space(2) }]}>{t('lists.empty')}</Text> : null}
               {lists.map((l) => {
                 const on = membership.has(l.id);
                 return (
-                  <Pressable key={l.id} style={s.row} onPress={() => toggle(l)} disabled={busy != null}>
+                  <Pressable key={l.id} accessibilityRole="button" accessibilityState={{ selected: on }} style={s.row} onPress={() => toggle(l)} disabled={busy != null}>
                     <View style={{ flex: 1 }}>
                       <Text style={font.h2} numberOfLines={1}>{l.name?.trim() || t('profile.untitledList')}</Text>
                       <Text style={font.muted}>{t(l.item_count === 1 ? 'profile.items_one' : 'profile.items_other', { n: l.item_count })}</Text>
@@ -105,11 +121,11 @@ export function ListPickerModal({ visible, target, onEnsure, onClose }: {
 
           <View style={s.newRow}>
             <TextInput
-              value={newName} onChangeText={setNewName} placeholder={t('lists.namePlaceholder')}
+              value={newName} onChangeText={setNewName} accessibilityLabel={t('lists.namePlaceholder')} placeholder={t('lists.namePlaceholder')}
               placeholderTextColor={colors.textMuted} style={[s.input, { outlineStyle: 'none' } as any]}
               onSubmitEditing={create} returnKeyType="done"
             />
-            <Pressable onPress={create} disabled={!newName.trim() || creating} style={[s.createBtn, { opacity: newName.trim() && !creating ? 1 : 0.5 }]}>
+            <Pressable accessibilityRole="button" onPress={create} disabled={!newName.trim() || creating} style={[s.createBtn, { opacity: newName.trim() && !creating ? 1 : 0.5 }]}>
               {creating ? <ActivityIndicator size="small" color={colors.accentInk} /> : <Text style={{ color: colors.accentInk, fontWeight: '800' }}>{t('lists.create')}</Text>}
             </Pressable>
           </View>

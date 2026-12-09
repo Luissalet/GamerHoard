@@ -2,7 +2,7 @@ import { mkdir, open, readdir, rename, rm, rmdir, writeFile } from 'node:fs/prom
 import { setTimeout as delay } from 'node:timers/promises';
 import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 
 export const DATA_PATH = process.env.GAMERHOARD_DATA_FILE || join(homedir(), '.gamerhoard', 'library.json');
 export const MAX_IMPORT_BYTES = 25 * 1024 * 1024;
@@ -177,6 +177,48 @@ export class Library {
   async load() { return this.#read(true); }
   async games() { return (await this.load()).games; }
   async find(id) { return findGame(await this.games(), id); }
+  async collections() {
+    return (await this.load()).collections ?? [];
+  }
+
+  async collection(id) {
+    const db = await this.load();
+    const collection = (db.collections ?? []).find((row) => row.id === Number(id));
+    if (!collection) throw new Error('Colección no encontrada');
+    const games = new Map(db.games.map((game) => [game.id, game]));
+    return { ...collection, games: collection.gameIds.map((id) => games.get(id)).filter(Boolean) };
+  }
+
+  async saveCollection(input) {
+    return this.#write((draft) => this.#saveCollection(draft, input));
+  }
+
+  #saveCollection(draft, { id, title, gameIds, removeGameIds, remove }, importing = false) {
+    const collections = draft.db.collections ?? (draft.db.collections = []);
+    const current = collections.find((row) => row.id === id);
+    if (!current && (remove || (id != null && !importing))) throw new Error('Colección no encontrada');
+    if (remove) {
+      collections.splice(collections.indexOf(current), 1);
+      draft.changed = true;
+      return null;
+    }
+    const name = title === undefined ? current?.title : str(title);
+    if (!name) throw new Error('Falta el nombre de la colección');
+    const known = new Set(draft.db.games.map((game) => game.id));
+    const removed = new Set(removeGameIds);
+    const members = [...new Set([...(current?.gameIds ?? []), ...(gameIds ?? [])])]
+      .filter((gameId) => known.has(gameId) && !removed.has(gameId));
+    let nextId = id;
+    if (nextId == null) {
+      do { nextId = randomInt(1_000_000_000, 2 ** 48); } while (collections.some((row) => row.id === nextId));
+    }
+    const saved = { id: nextId, title: name, gameIds: members };
+    if (current) collections[collections.indexOf(current)] = saved;
+    else collections.push(saved);
+    draft.changed = true;
+    return saved;
+  }
+
   async scheduledGames() {
     return (await this.games()).filter((game) => game.playPlan)
       .sort((a, b) => a.playPlan.start.localeCompare(b.playPlan.start));
@@ -311,6 +353,7 @@ export class Library {
       const game = findGame(games, id);
       games.splice(games.indexOf(game), 1);
       if (Array.isArray(draft.db.playQueue)) draft.db.playQueue = draft.db.playQueue.filter((queued) => queued !== game.id);
+      for (const collection of draft.db.collections ?? []) collection.gameIds = collection.gameIds.filter((id) => id !== game.id);
       draft.changed = true;
       return { removed: true, gameId: game.id, title: game.title };
     });
@@ -606,6 +649,11 @@ export class Library {
         draft.db.playQueue = ids;
         draft.changed = true;
       }
+    }
+    for (const row of Array.isArray(imported.collections) ? imported.collections : []) {
+      if (!Number.isSafeInteger(row?.id) || row.id < 1_000_000_000 || !str(row.title) || !Array.isArray(row.gameIds)) continue;
+      const current = (draft.db.collections ?? []).find((item) => item.id === row.id);
+      this.#saveCollection(draft, { id: row.id, title: current?.title ?? row.title, gameIds: row.gameIds.map((id) => importedIds.get(id)).filter(Boolean) }, true);
     }
     return { added, skipped, total: rows.length };
   }

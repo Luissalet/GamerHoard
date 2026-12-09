@@ -38,6 +38,31 @@ export const loadPlayPlan = (gameId: number) => request<{ plan: PlayPlan | null 
 export const changePlayPlan = (gameId: number, plan: PlayPlan | null) =>
   request<{ plan: PlayPlan | null }>('PUT', planPath(gameId), { plan });
 
+type CollectionRow = { id: number; title: string; gameIds: string[] };
+export const isSharedCollection = (id: number) => id >= 1_000_000_000;
+export const loadCollections = () => request<{ collections: CollectionRow[] }>('GET', '/api/collections');
+export const createCollection = (title: string, games: number[] = []) =>
+  request<CollectionRow>('POST', '/api/collections', { title, games });
+const patchCollection = (id: number, patch: { title?: string; add?: number[]; remove?: number[] }) =>
+  request<CollectionRow>('PATCH', '/api/collections/' + id, patch);
+const collectionPath = (id: number) => '/api/collections/' + id;
+const collectionListRow = (row: CollectionRow): ListRow => ({ id: row.id, name: row.title, is_public: 0, item_count: row.gameIds.length });
+export async function loadSharedList(id: number): Promise<{ list: ListRow | null; items: ListItemRow[] }> {
+  try {
+    const row = await request<CollectionRow & { games: ApiGame[] }>('GET', collectionPath(id));
+    return {
+      list: collectionListRow(row),
+      items: row.games.map((game) => ({
+        kind: 'series', tvdb_id: game.tvdbId, uuid: null, title: game.title, poster: game.coverUrl,
+        year: null, watched_at: null, last_watched_at: game.lastPlayedAt ?? null,
+      })),
+    };
+  } catch (error) {
+    if (error instanceof LocalApiError && error.status === 404) return { list: null, items: [] };
+    throw error;
+  }
+}
+
 export type GameWish = { targetPrice: number | null; currency: string; url: string; watchId?: string };
 export type WishItem = { gameId: string; tvdbId: number; title: string; coverUrl: string | null; wish: GameWish };
 export const loadWishlist = () => request<{ items: WishItem[] }>('GET', '/api/wishlist');
@@ -272,6 +297,32 @@ export class LocalApiSource extends MemorySource implements DataSource {
   async rewatchEpisode() { throw new LocalApiError(400, 'Log another play session for a shared game. Episode rewatches belong to the browser or cloud library.'); }
   async getEpisodeRewatches() { return []; }
 
-  // Lists, movies, reviews, badges and their writes use MemorySource's original
-  // browser persistence, while game writes above keep using the shared native API.
+  async getLists() {
+    const [legacy, { collections }] = await Promise.all([super.getLists(), loadCollections()]);
+    return [...collections.map(collectionListRow), ...legacy];
+  }
+  async getListById(id: number) {
+    return isSharedCollection(id) ? (await loadSharedList(id)).list : super.getListById(id);
+  }
+  async getListItems(id: number): Promise<ListItemRow[]> {
+    return isSharedCollection(id) ? (await loadSharedList(id)).items : super.getListItems(id);
+  }
+  async renameList(id: number, name: string) {
+    if (isSharedCollection(id)) await patchCollection(id, { title: name });
+    else await super.renameList(id, name);
+  }
+  async deleteList(id: number) {
+    if (isSharedCollection(id)) await request('DELETE', collectionPath(id));
+    else await super.deleteList(id);
+  }
+  async addToList(id: number, item: Parameters<MemorySource['addToList']>[1]) {
+    if (!isSharedCollection(id)) return super.addToList(id, item);
+    if (item.kind === 'series' && item.tvdb != null) await patchCollection(id, { add: [item.tvdb] });
+  }
+  async removeFromList(id: number, item: Parameters<MemorySource['removeFromList']>[1]) {
+    if (!isSharedCollection(id)) return super.removeFromList(id, item);
+    if (item.kind === 'series' && item.tvdb != null) await patchCollection(id, { remove: [item.tvdb] });
+  }
+
+  // Historical browser lists and their movie entries still use MemorySource.
 }
