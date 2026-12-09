@@ -12,6 +12,7 @@ import { createGuard, installSpa, installErrorHandlers } from './hoard-commons/e
 import { findGame, view, tvdbIdOf } from './mapping.mjs';
 import { installGameFamily } from './family.mjs';
 import { listGameGuides, saveGameGuide } from './game-guides.mjs';
+import { readGameMemory, publishGameMemory } from './game-memory.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.join(HERE, '..');
@@ -125,6 +126,14 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
   });
   api.post('/games/:id/guides', async (req, res, next) => {
     try { res.json(await saveGameGuide(await gameById(req.params.id), req.body?.url)); }
+    catch (error) { next(toHttp(error)); }
+  });
+  api.get('/games/:id/memory', async (req, res, next) => {
+    try { res.json(await readGameMemory(await gameById(req.params.id))); }
+    catch (error) { next(toHttp(error)); }
+  });
+  api.post('/games/:id/memory', async (req, res, next) => {
+    try { res.json(await publishGameMemory(await gameById(req.params.id))); }
     catch (error) { next(toHttp(error)); }
   });
   api.get('/games/:id/achievements', route(async (req, res) => {

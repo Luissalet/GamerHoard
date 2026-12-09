@@ -301,3 +301,19 @@ test('saving a guide through REST or MCP preserves one shared reference', async 
   assert.deepEqual(await callMcp('gamer_guides', { id: game.id }), { ok: true, guides: [guide] });
   assert.deepEqual((await call('GET', endpoint)).json, { ok: true, guides: [guide] });
 });
+
+test('publish and read a game through REST and MCP with catalogue metadata only', async () => {
+  const key = gameUri(game.id);
+  const endpoint = '/api/games/' + game.tvdbId + '/memory';
+  let item;
+  hub.tools.mopple_get = ({ uris }) => ({ items: item && uris.includes(key) ? [item] : [], missing: item ? [] : uris });
+  hub.tools.mopple_remember = (input) => { item = input.item; return { uri: item.uri }; };
+  assert.deepEqual((await call('GET', endpoint)).json, { ok: true, entry: null, cached: false });
+  const expected = { ok: true, entry: { uri: key, title: game.title } };
+  assert.deepEqual((await call('POST', endpoint, {})).json, expected);
+  assert.deepEqual(await callMcp('gamer_publish_game', { id: game.id }), expected);
+  assert.deepEqual(await callMcp('gamer_memory', { id: game.id }), { ...expected, cached: false });
+  const writes = hub.calls.filter((entry) => entry.tool === 'mopple_remember');
+  assert.equal(writes[0].arguments.idempotency_key, writes[1].arguments.idempotency_key);
+  assert.deepEqual(item, { uri: key, kind: 'game', title: game.title, scope: { sphere: 'personal' }, meta: {} });
+});

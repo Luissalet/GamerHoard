@@ -15,6 +15,7 @@ import { isSteamId, steamStoreUrl } from '../../src/steam';
 import { Genres, Meta, WherePlay, PlatformOwnership, StudioRow, SagaRow, Trailer, AlsoPlayed, Screenshots, Scores, PosterPickerModal, RatingStars, NotesCard } from '../../src/detail';
 import { SessionsCard } from '../../src/SessionsCard';
 import { GameGuides } from '../../src/GameGuides';
+import { GameMemory } from '../../src/GameMemory';
 import { SteamAchievementsCard } from '../../src/SteamAchievementsCard';
 import { useCopilotView } from '../../src/copilotRegistry';
 import { ShareButton } from '../../src/ShareButton';
@@ -290,6 +291,7 @@ function GameScreen({ id, family }: { id: string; family?: string }) {
               <ListPickerModal visible={listPickerOpen} target={{ kind: 'series', tvdb: gameId }} onEnsure={ensureInLibrary} onClose={() => setListPickerOpen(false)} />
               {inLibrary ? <SessionsCard gameId={game.tvdb_id} onLogged={refreshGame} /> : null}
               {inLibrary && familyWeb ? <GameGuides gameId={game.tvdb_id} /> : null}
+              {inLibrary && familyWeb ? <GameMemory gameId={game.tvdb_id} uri={game.family_uri} /> : null}
               <StudioRow developers={det?.developers} publishers={det?.publishers} />
               <SagaRow gameId={det?.tmdbId} currentId={det?.tmdbId} />
               <Trailer url={det?.trailerUrl} />

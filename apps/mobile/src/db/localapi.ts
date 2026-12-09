@@ -39,6 +39,14 @@ export function saveGuide(gameId: number, url: string) {
   return request<{ ok: true; guide: GameGuide } | { ok: false; stage: 'save' | 'link' }>('POST', '/api/games/' + gameId + '/guides', { url });
 }
 
+export type GameMemoryEntry = { uri: string; title: string };
+export function gameMemory(gameId: number) {
+  return request<{ ok: true; entry: GameMemoryEntry | null; cached: boolean } | { ok: false }>('GET', '/api/games/' + gameId + '/memory');
+}
+export function publishMemory(gameId: number) {
+  return request<{ ok: true; entry: GameMemoryEntry } | { ok: false; queued: boolean }>('POST', '/api/games/' + gameId + '/memory', {});
+}
+
 export class LocalApiSource extends MemorySource implements DataSource {
   private rows = new Map<number, ShowRow>();
   private okPromise: Promise<void> | null = null;
