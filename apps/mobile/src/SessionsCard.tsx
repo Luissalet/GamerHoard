@@ -10,6 +10,7 @@ import { useCopilotView } from './copilotRegistry';
 import { refreshAllQueries } from './useData';
 import { SessionTimerControls } from './SessionTimerControls';
 import { linkSessionToReservation } from './db/localapi';
+import { ReplayLinks } from './ReplayLinks';
 
 const copy = {
   en: {
@@ -199,6 +200,7 @@ export function SessionsCard({ gameId, planKey, timerRefresh, onLogged }: {
             </View>
           </View>
           {row.notes ? <Text style={font.body}>{row.notes}</Text> : null}
+          {familyWeb ? <ReplayLinks session={row} /> : null}
           {familyWeb && planKey && !row.planned ? (
             <Pressable accessibilityRole="button" disabled={busy} style={s.action} onPress={() => void submit('link', row)}>
               <Text style={s.actionText}>{t('sessions.linkToReservation')}</Text>
