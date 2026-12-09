@@ -566,6 +566,8 @@ const es: Dict = {
     open_agenda: 'Abrir cita', open_prepare: 'Abrir partida jugable', open_purchase: 'Abrir pedido en seguimiento',
   },
   playPlan: {
+    playNow: 'Jugar ahora', startingTimer: 'Iniciando cronómetro…', startTimerError: 'No se ha podido abrir el cronómetro.',
+    timedReservation: 'Abrir reserva cronometrada',
     agendaQueued: 'La actualización de la cita está en Acciones de familia.',
     repeatReservation: 'Repetir reserva',
     addAnother: 'Añadir otra reserva', newReservation: 'Nueva reserva',

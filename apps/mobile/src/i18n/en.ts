@@ -564,6 +564,8 @@ const en = {
     open_agenda: 'Open appointment', open_prepare: 'Open playable session', open_purchase: 'Open tracked order',
   },
   playPlan: {
+    playNow: 'Play now', startingTimer: 'Starting timer…', startTimerError: 'The timer could not be opened.',
+    timedReservation: 'Open timed reservation',
     agendaQueued: 'The appointment update is in Family actions.',
     repeatReservation: 'Repeat reservation',
     addAnother: 'Add another reservation', newReservation: 'New reservation',

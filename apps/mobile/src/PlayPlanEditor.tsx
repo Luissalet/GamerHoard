@@ -8,6 +8,7 @@ import { localDay, localHm } from './dates';
 import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';
 import { ReplayLinks } from './ReplayLinks';
+import { openReservedTimer } from './SessionTimerControls';
 import { GameHandoffs } from './GameHandoffs';
 
 function nextWeeklySlot(start: string) {
@@ -48,6 +49,18 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
   const [status, setStatus] = useState<'saved' | 'cancelled' | 'saveError'>();
   const pending = useRef(false);
   const [agendaQueued, setAgendaQueued] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [timerError, setTimerError] = useState(false);
+  const playNow = async (key: string) => {
+    setStarting(true);
+    setTimerError(false);
+    try {
+      const timer = await openReservedTimer(gameId, key);
+      router.setParams({ section: 'sessions', plan: timer.planKey ?? '', reservation: timer.planKey ?? '',
+        timerRefresh: String(Date.now()) });
+    } catch { setTimerError(true); }
+    finally { setStarting(false); }
+  };
   const [copied, setCopied] = useState<boolean>();
 
   useEffect(() => { setSaved(undefined); }, [data]);
@@ -156,10 +169,16 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
               </Pressable>
             ) : null}
             {!adding && plan && reservation?.state === 'planned' && played?.planned?.key !== reservation.key ? (
-              <Pressable accessibilityRole="link" style={s.action}
-                onPress={() => router.setParams({ section: 'sessions', plan: reservation.key })}>
-                <Text style={s.link}>{t('playPlan.logReserved')}</Text>
-              </Pressable>
+              <>
+                <Pressable accessibilityRole="button" disabled={starting} style={[s.action, s.playNow]}
+                  onPress={() => void playNow(reservation.key)}>
+                  <Text style={s.playNowLabel}>{t(starting ? 'playPlan.startingTimer' : 'playPlan.playNow')}</Text>
+                </Pressable>
+                <Pressable accessibilityRole="link" style={s.action}
+                  onPress={() => router.setParams({ section: 'sessions', plan: reservation.key })}>
+                  <Text style={s.link}>{t('playPlan.logReserved')}</Text>
+                </Pressable>
+              </>
             ) : null}
             {!adding && plan ? (
               <Pressable accessibilityRole="button" style={s.action} disabled={busy} onPress={() => save(null)}>
@@ -209,6 +228,7 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
         </View>
       ) : null}
       {!archived || reservation || deliveryId ? <GameHandoffs key={focusPurchase ? 'purchase' : 'default'} focusPurchase={focusPurchase} refreshVersion={attempt} gameId={gameId} reservation={reservation} selectedKey={archived ? selectedKey : undefined} deliveryId={deliveryId} /> : null}
+      {timerError ? <Text accessibilityRole="alert" style={s.error}>{t('playPlan.startTimerError')}</Text> : null}
       {agendaQueued ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('playPlan.agendaQueued')}</Text> : null}
       {status ? <Text accessibilityLiveRegion="polite" style={status === 'saveError' ? s.error : font.muted}>{t('playPlan.' + status)}</Text> : null}
     </View>
@@ -229,6 +249,8 @@ const s = StyleSheet.create({
   duration: { flexBasis: 100, gap: space(1) },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space(3) },
   action: { minHeight: 44, justifyContent: 'center' },
+  playNow: { paddingHorizontal: space(3), borderRadius: radius.sm, backgroundColor: colors.accent },
+  playNowLabel: { ...font.body, color: colors.accentInk, fontWeight: '700' },
   link: { ...font.body, color: colors.accent, fontWeight: '700' },
   error: { ...font.body, color: colors.danger },
 });

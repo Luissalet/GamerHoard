@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+import { useRouter } from 'expo-router';
 import { colors, font, radius, space } from './theme';
 import { createSessionTimer, elapsedMs, formatElapsed, pauseTimer, timerSession, timerStorageKey, type SessionTimer } from './sessionTimer';
 
@@ -21,13 +22,27 @@ const copy = {
   },
 };
 
-export function SessionTimerControls({ gameId, notes, planKey, onSave }: {
+export async function openReservedTimer(gameId: number, planKey: string) {
+  const key = timerStorageKey(gameId);
+  const stored = await AsyncStorage.getItem(key);
+  if (stored) {
+    const current = JSON.parse(stored) as SessionTimer;
+    if (current?.sessionId) return current;
+  }
+  const timer = createSessionTimer(Date.now(), planKey);
+  await AsyncStorage.setItem(key, JSON.stringify(timer));
+  return timer;
+}
+
+export function SessionTimerControls({ gameId, notes, planKey, refresh, onSave }: {
   gameId: number;
   notes: string;
   planKey?: string;
+  refresh?: string;
   onSave: (session: ReturnType<typeof timerSession>) => Promise<void>;
 }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const router = useRouter();
   const labels = copy[i18n.language.startsWith('es') ? 'es' : 'en'];
   const key = timerStorageKey(gameId);
   const [timer, setTimer] = useState<SessionTimer | null>(null);
@@ -40,11 +55,11 @@ export function SessionTimerControls({ gameId, notes, planKey, onSave }: {
   useEffect(() => {
     let active = true;
     AsyncStorage.getItem(key).then((value) => {
-      if (active && value) setTimer(JSON.parse(value) as SessionTimer);
+      if (active) setTimer(value ? JSON.parse(value) as SessionTimer : null);
     }).catch(() => { if (active) setError('timer'); })
       .finally(() => { if (active) setReady(true); });
     return () => { active = false; };
-  }, [key]);
+  }, [key, refresh]);
 
   const running = !!timer && timer.runningSince !== null;
   const toggleLabel = running ? labels.pause : timer ? labels.resume : labels.start;
@@ -110,6 +125,13 @@ export function SessionTimerControls({ gameId, notes, planKey, onSave }: {
           </Pressable>
         ) : null}
       </View>
+      {timer?.planKey ? (
+        <Pressable accessibilityRole="link" style={s.discard} onPress={() => router.push({
+          pathname: '/show/[id]', params: { id: String(gameId), section: 'plan', reservation: timer.planKey },
+        })}>
+          <Text style={{ ...font.body, color: colors.accent }}>{t('playPlan.timedReservation')}</Text>
+        </Pressable>
+      ) : null}
       {timer && !running ? (
         <Pressable accessibilityRole="button" disabled={busy} onPress={() => run(() => store(null))} style={s.discard}>
           <Text style={font.muted}>{labels.discard}</Text>

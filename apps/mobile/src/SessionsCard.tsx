@@ -42,7 +42,9 @@ function SessionFields({ minutes, notes, onMinutes, onNotes }: {
   );
 }
 
-export function SessionsCard({ gameId, planKey, onLogged }: { gameId: number; planKey?: string; onLogged?: () => void }) {
+export function SessionsCard({ gameId, planKey, timerRefresh, onLogged }: {
+  gameId: number; planKey?: string; timerRefresh?: string; onLogged?: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const labels = copy[i18n.language.startsWith('es') ? 'es' : 'en'];
@@ -157,7 +159,7 @@ export function SessionsCard({ gameId, planKey, onLogged }: { gameId: number; pl
         <Text style={s.btnText}>{t('sessions.log')}</Text>
       </Pressable>
       {planKey ? <Text style={font.muted}>{t('playPlan.logging')}</Text> : null}
-      <SessionTimerControls key={gameId} gameId={gameId} notes={notes} planKey={planKey} onSave={saveNew} />
+      <SessionTimerControls key={gameId} gameId={gameId} notes={notes} planKey={planKey} refresh={timerRefresh} onSave={saveNew} />
       {agendaQueued ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('playPlan.agendaQueued')}</Text> : null}
       {saveError ? <Text accessibilityRole="alert" style={s.error}>{labels.saveError}</Text> : null}
       {loadError ? (

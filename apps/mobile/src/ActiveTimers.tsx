@@ -56,7 +56,10 @@ export function ActiveTimers({ games }: { games: ShowRow[] }) {
       <Text accessibilityRole="header" style={font.h2}>{t('activeTimers.title')}</Text>
       {active.map(({ id, title, timer }) => (
         <Pressable key={id} accessibilityRole="link" accessibilityLabel={t('activeTimers.open', { title })}
-          onPress={() => router.push({ pathname: '/show/[id]', params: { id: String(id), section: 'sessions' } })} style={s.row}>
+          onPress={() => router.push({ pathname: '/show/[id]', params: {
+            id: String(id), section: 'sessions',
+            ...(timer.planKey ? { plan: timer.planKey, reservation: timer.planKey } : {}),
+          } })} style={s.row}>
           <View style={s.name}>
             <Text style={font.body}>{title}</Text>
             <Text style={font.muted}>{t(timer.runningSince === null ? 'activeTimers.paused' : 'activeTimers.running')}</Text>

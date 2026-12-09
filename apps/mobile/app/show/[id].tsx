@@ -44,12 +44,12 @@ const parseOwned = (json?: string | null): Set<string> => {
 };
 
 export default function GameDetail() {
-  const { id, family, section, plan, reservation, delivery } = useLocalSearchParams<{ id: string; family?: string; section?: string; plan?: string; reservation?: string; delivery?: string }>();
-  return <GameScreen key={id} id={id} family={family} section={section} planKey={plan} reservationKey={reservation} deliveryId={delivery} />;
+  const { id, family, section, plan, reservation, delivery, timerRefresh } = useLocalSearchParams<{ id: string; family?: string; section?: string; plan?: string; reservation?: string; delivery?: string; timerRefresh?: string }>();
+  return <GameScreen key={id} id={id} family={family} section={section} planKey={plan} reservationKey={reservation} deliveryId={delivery} timerRefresh={timerRefresh} />;
 }
 
-function GameScreen({ id, family, section, planKey, reservationKey, deliveryId }: {
-  id: string; family?: string; section?: string; planKey?: string; reservationKey?: string; deliveryId?: string;
+function GameScreen({ id, family, section, planKey, reservationKey, deliveryId, timerRefresh }: {
+  id: string; family?: string; section?: string; planKey?: string; reservationKey?: string; deliveryId?: string; timerRefresh?: string;
 }) {
   const router = useRouter();
   const { t } = useTranslation();
@@ -72,7 +72,7 @@ function GameScreen({ id, family, section, planKey, reservationKey, deliveryId }
     if (section === 'sessions') jumpToSessions();
     if (section === 'wishlist' && wishPanel.current) focusSection(wishPanel.current);
     if (section === 'plan' && planPanel.current) focusSection(planPanel.current);
-  }, [inLibrary, section, reservationKey, jumpToSessions]);
+  }, [inLibrary, section, reservationKey, timerRefresh, jumpToSessions]);
   const [favorite, setFavorite] = useState(false);
   const [det, setDet] = useState<Details | null>(null);
   const [detLoading, setDetLoading] = useState(true);
@@ -318,7 +318,7 @@ function GameScreen({ id, family, section, planKey, reservationKey, deliveryId }
               <ListPickerModal visible={listPickerOpen} target={{ kind: 'series', tvdb: gameId }} onEnsure={ensureInLibrary} onClose={() => setListPickerOpen(false)} />
               {inLibrary ? (
                 familyWeb ? React.createElement('div', { ref: sessionsPanel, tabIndex: -1, 'data-testid': 'sessions-section' },
-                  <SessionsCard gameId={game.tvdb_id} planKey={planKey} onLogged={refreshGame} />)
+                  <SessionsCard gameId={game.tvdb_id} planKey={planKey} timerRefresh={timerRefresh} onLogged={refreshGame} />)
                   : <SessionsCard gameId={game.tvdb_id} onLogged={refreshGame} />
               ) : null}
               {inLibrary && familyWeb ? React.createElement('div', { ref: planPanel, tabIndex: -1, 'data-testid': 'play-plan-section' },
