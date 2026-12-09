@@ -97,6 +97,19 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     res.json({ queue: queue.map((item) => view(item, { withSessions: false })), game: view(game) });
   }));
 
+  api.get('/wishlist', route(async (req, res) => {
+    res.json({ items: (await library.wishlist()).map(({ id, title, coverUrl, wish, ...game }) => ({
+      gameId: id, title, coverUrl, wish, tvdbId: tvdbIdOf({ ...game, id }),
+    })) });
+  }));
+  api.get('/games/:id/wish', route(async (req, res) => {
+    res.json({ wish: (await gameById(req.params.id)).wish ?? null });
+  }));
+  api.put('/games/:id/wish', route(async (req, res) => {
+    const game = await gameById(req.params.id);
+    res.json({ wish: await library.changeWish(game.id, req.body?.wish ?? null) });
+  }));
+
   api.get('/games', route(async (req, res) => {
     const { query, state, favorite, platform, limit, offset } = req.query;
     const found = await library.list({ query, state, favorite: bool(favorite), platform, limit: limit ?? 500, offset });

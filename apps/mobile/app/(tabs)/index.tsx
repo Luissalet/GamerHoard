@@ -291,6 +291,13 @@ export default function GamesScreen() {
             accessibilityLabel={t('games.copySearch')} style={s.searchInput} /> : null}
         </View>
       ) : null}
+      {familyWeb && screen === 'home' ? (
+        <View style={s.homeActions}>
+          <Pressable accessibilityRole="link" style={s.homeAction} onPress={() => router.push('/wishlist')}>
+            <Text style={s.retryText}>{t('wish.title')}</Text>
+          </Pressable>
+        </View>
+      ) : null}
       {libraryError ? (
         <View style={s.loadNotice}>
           <Text accessibilityRole="alert" style={font.body}>{t('games.libraryError')}</Text>
@@ -442,6 +449,8 @@ const s = StyleSheet.create({
   searchInput: { flex: 1, minWidth: 0, minHeight: 44, color: colors.text, fontSize: 14 },
   clearSearch: { minWidth: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   shareNotice: { marginHorizontal: space(3), paddingHorizontal: space(3), paddingBottom: space(2), gap: space(1) },
+  homeActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space(3), marginHorizontal: space(4), alignItems: 'center' },
+  homeAction: { minHeight: 44, justifyContent: 'center' },
   loadNotice: { marginHorizontal: space(4), flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space(3) },
   retryText: { ...font.body, color: colors.accent, fontWeight: '700' },
   sortBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceAlt, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5 },

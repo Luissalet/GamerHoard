@@ -14,6 +14,7 @@ import { showDetails, movieDetails, seasonEpisodes, gameImg, type Details, type 
 import { isSteamId, steamStoreUrl } from '../../src/steam';
 import { Genres, Meta, WherePlay, PlatformOwnership, StudioRow, SagaRow, Trailer, AlsoPlayed, Screenshots, Scores, PosterPickerModal, RatingStars, NotesCard } from '../../src/detail';
 import { SessionsCard } from '../../src/SessionsCard';
+import { WishEditor } from '../../src/WishEditor';
 import { GameGoals } from '../../src/GameGoals';
 import { GameResources } from '../../src/GameResources';
 import { PlayQueueToggle } from '../../src/PlayQueue';
@@ -54,6 +55,7 @@ function GameScreen({ id, family, section }: { id: string; family?: string; sect
   const [detailRetry, setDetailRetry] = useState(0);
   const relatedPanel = useRef<HTMLElement>(null);
   const sessionsPanel = useRef<HTMLDivElement>(null);
+  const wishPanel = useRef<HTMLDivElement>(null);
   const jumpToSessions = useCallback(() => {
     if (sessionsPanel.current) focusSection(sessionsPanel.current);
   }, []);
@@ -62,7 +64,9 @@ function GameScreen({ id, family, section }: { id: string; family?: string; sect
   const [game, setGame] = useState<ShowRow | null>(null);
   const [inLibrary, setInLibrary] = useState(false);
   useEffect(() => {
-    if (familyWeb && section === 'sessions' && inLibrary) jumpToSessions();
+    if (!familyWeb || !inLibrary) return;
+    if (section === 'sessions') jumpToSessions();
+    if (section === 'wishlist' && wishPanel.current) focusSection(wishPanel.current);
   }, [inLibrary, section, jumpToSessions]);
   const [favorite, setFavorite] = useState(false);
   const [det, setDet] = useState<Details | null>(null);
@@ -315,6 +319,8 @@ function GameScreen({ id, family, section }: { id: string; family?: string; sect
               {inLibrary && familyWeb ? <GameGoals gameId={game.tvdb_id} /> : null}
               {inLibrary && familyWeb ? <GameGuides gameId={game.tvdb_id} /> : null}
               {inLibrary && familyWeb ? <GameMemory gameId={game.tvdb_id} uri={game.family_uri} /> : null}
+              {inLibrary && familyWeb ? React.createElement('div', { ref: wishPanel, tabIndex: -1, 'data-testid': 'wishlist-section' },
+                <WishEditor gameId={game.tvdb_id} />) : null}
               <StudioRow developers={det?.developers} publishers={det?.publishers} />
               <SagaRow gameId={det?.tmdbId} currentId={det?.tmdbId} />
               <Trailer url={det?.trailerUrl} />

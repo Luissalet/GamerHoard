@@ -177,6 +177,34 @@ export class Library {
   async load() { return this.#read(true); }
   async games() { return (await this.load()).games; }
   async find(id) { return findGame(await this.games(), id); }
+  async wishlist() {
+    return (await this.games()).filter((game) => game.wish).sort((a, b) => a.title.localeCompare(b.title));
+  }
+
+  async changeWish(id, input) { return this.#write((draft) => this.#changeWish(draft, id, input)); }
+
+  #changeWish(draft, id, input) {
+    const game = findGame(draft.db.games, id);
+    if (input === null) {
+      if (game.wish) {
+        delete game.wish;
+        draft.changed = true;
+      }
+    } else {
+      const current = game.wish ?? {};
+      const url = input.url === undefined ? current.url ?? '' : str(input.url);
+      const targetPrice = input.targetPrice === undefined ? current.targetPrice ?? null : finite(input.targetPrice, 'targetPrice') ?? null;
+      const currency = input.currency === undefined ? current.currency ?? 'EUR' : str(input.currency).toUpperCase() || 'EUR';
+      const next = { targetPrice, currency, url };
+      if (current.watchId && current.url === url) next.watchId = current.watchId;
+      if (JSON.stringify(game.wish) !== JSON.stringify(next)) {
+        game.wish = next;
+        draft.changed = true;
+      }
+    }
+    return game.wish ?? null;
+  }
+
   async goals(id) { return (await this.find(id)).goals ?? []; }
 
   async saveGoal(id, input) { return this.#write((draft) => this.#saveGoal(draft, id, input)); }
@@ -514,6 +542,7 @@ export class Library {
         for (const d of Array.isArray(row.dlcs) ? row.dlcs : []) if (d.title) this.#dlc(draft, outcome.game.id, d);
         added++;
       }
+      if (!outcome.game.wish && row.wish && typeof row.wish === 'object') this.#changeWish(draft, outcome.game.id, row.wish);
       const existingGoalIds = new Set((outcome.game.goals ?? []).map((goal) => goal.id));
       for (const goal of Array.isArray(row.goals) ? row.goals : []) {
         const goalId = str(goal?.id);

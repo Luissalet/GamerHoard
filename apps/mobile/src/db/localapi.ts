@@ -31,6 +31,13 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return json as T;
 }
 
+export type GameWish = { targetPrice: number | null; currency: string; url: string; watchId?: string };
+export type WishItem = { gameId: string; tvdbId: number; title: string; coverUrl: string | null; wish: GameWish };
+export const loadWishlist = () => request<{ items: WishItem[] }>('GET', '/api/wishlist');
+export const loadGameWish = (gameId: number) => request<{ wish: GameWish | null }>('GET', '/api/games/' + gameId + '/wish');
+export const changeGameWish = (gameId: number, wish: Omit<GameWish, 'watchId'> | null) =>
+  request<{ wish: GameWish | null }>('PUT', '/api/games/' + gameId + '/wish', { wish });
+
 export type JournalSession = GameSession & { gameId: string; title: string; tvdbId: number | null };
 export type JournalFilters = { q?: string; game?: string; from?: string; to?: string; offset: number; limit: number };
 export const loadJournal = ({ q, from, to, game, offset, limit }: JournalFilters) => {

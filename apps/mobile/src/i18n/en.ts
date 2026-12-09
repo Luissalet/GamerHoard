@@ -527,6 +527,13 @@ const en = {
   activeTimers: {
     title: 'Active timers', running: 'Running', paused: 'Paused', open: 'Open timer for {{title}}',
   },
+  wish: {
+    title: 'Wishlist', target: 'Target price', currency: 'Currency', store: 'Store page URL', add: 'Add to wishlist',
+    save: 'Save wish', open: 'Open store page', remove: 'Remove from wishlist', loading: 'Loading wishlist…',
+    loadError: 'The wishlist could not be loaded.', saveError: 'The wish could not be saved.', openError: 'The store page could not be opened.',
+    done: 'Wishlist updated.', empty: 'Add a game from its details to start your wishlist.', webOnly: 'The wishlist is available in the shared web library.',
+    priceLine: 'Target: {{amount}}',
+  },
   goals: {
     title: 'Game goals', progress: '{{completed}} of {{total}} done', loading: 'Loading goals…', empty: 'No goals for this game yet.',
     loadError: 'The goals could not be loaded.', saveError: 'The goal could not be changed. Try again.',

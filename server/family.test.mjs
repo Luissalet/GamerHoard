@@ -452,3 +452,20 @@ test('a session published by REST or MCP opens the exact journal entry', async (
     assert.doesNotMatch(item.text, /Invented private line/);
   }
 });
+
+test('the wishlist preserves status, budget and store through REST, MCP and a library backup', async () => {
+  const endpoint = '/api/games/' + game.tvdbId + '/wish';
+  const wish = { targetPrice: 40.5, currency: 'EUR', url: 'https://store.example.test/game' };
+  const stateBefore = (await call('GET', '/api/games/' + game.tvdbId)).json.state;
+  await call('PUT', endpoint, { wish });
+  const result = await callMcp('gamer_wishlist', {});
+  assert.deepEqual(result.items[0].wish, wish);
+  assert.equal(result.items[0].state, stateBefore);
+  assert.equal((await call('GET', '/api/wishlist')).json.items[0].tvdbId, game.tvdbId);
+  const { Library } = await import('../mcp/library.mjs');
+  const backup = new Library(path.join(root, 'wishlist-backup', 'library.json'));
+  await backup.importData((await call('GET', '/api/export')).json);
+  assert.deepEqual((await backup.wishlist())[0].wish, wish);
+  await callMcp('gamer_change_wish', { id: game.id, remove: true });
+  assert.deepEqual((await call('GET', endpoint)).json, { wish: null });
+});

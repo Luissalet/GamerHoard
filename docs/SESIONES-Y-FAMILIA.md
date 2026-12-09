@@ -26,6 +26,10 @@ Busca por título desde **Inicio**. Los resultados aparecen en la misma pantalla
 
 Añade juegos con **Añadir a próximas partidas** en sus fichas. En **Inicio** puedes reordenarlos, abrirlos, quitarlos e iniciar el primero. Al iniciarlo, el juego pasa a «Jugando», sale de la cola y la ficha abre las sesiones. Las exportaciones incluyen la cola de la biblioteca.
 
+## Lista de deseos
+
+Desde la ficha, añade un juego a **Lista de deseos**. Puedes guardar un precio objetivo, su moneda y la URL de la tienda. **Inicio** da acceso a la lista y cada entrada lleva a su ficha. La lista se guarda con la biblioteca y se incluye en su exportación.
+
 ## Diario de partidas
 
 Abre **Diario** desde el historial o **Diario del juego** desde la ficha. Busca por título o nota, elige fechas y pasa de página para encontrar sesiones antiguas. Los filtros de fecha del diario siguen la hora local del navegador.
@@ -51,6 +55,8 @@ En **Estadísticas**, elige los últimos 7, 30 o 90 días para ver las sesiones 
 | Quitar un objetivo | `DELETE /api/games/{id}/goals/{goalId}` | `gamer_remove_goal` |
 | Publicar el resumen de actividad | `POST /api/activity/memory` | `gamer_publish_activity` |
 | Consultar actividad por periodo | `GET /api/activity?from={inicio}&to={fin}` | `gamer_activity` |
+| Consultar la lista de deseos | `GET /api/wishlist` | `gamer_wishlist` |
+| Cambiar un deseo | `PUT /api/games/{id}/wish` | `gamer_change_wish` |
 | Consultar la cola | `GET /api/play-queue` | `gamer_play_queue` |
 | Cambiar la cola | `POST /api/play-queue/{id}` con `action` | `gamer_change_queue` |
 | Abrir una partida concreta | `GET /api/sessions/entry` con `game` y `session` | `gamer_session` |

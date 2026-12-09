@@ -529,6 +529,13 @@ const es: Dict = {
   activeTimers: {
     title: 'Cronómetros activos', running: 'En marcha', paused: 'En pausa', open: 'Abrir cronómetro de {{title}}',
   },
+  wish: {
+    title: 'Lista de deseos', target: 'Precio objetivo', currency: 'Moneda', store: 'URL de la tienda', add: 'Añadir a la lista de deseos',
+    save: 'Guardar deseo', open: 'Abrir tienda', remove: 'Quitar de la lista de deseos', loading: 'Cargando lista de deseos…',
+    loadError: 'No se ha podido cargar la lista de deseos.', saveError: 'No se ha podido guardar el deseo.', openError: 'No se ha podido abrir la página de la tienda.',
+    done: 'Lista de deseos actualizada.', empty: 'Añade un juego desde su ficha para empezar la lista de deseos.', webOnly: 'La lista de deseos está disponible en la biblioteca web compartida.',
+    priceLine: 'Objetivo: {{amount}}',
+  },
   goals: {
     title: 'Objetivos del juego', progress: '{{completed}} de {{total}} completados', loading: 'Cargando objetivos…', empty: 'Este juego aún no tiene objetivos.',
     loadError: 'No se han podido cargar los objetivos.', saveError: 'No se ha podido cambiar el objetivo. Inténtalo de nuevo.',
