@@ -469,3 +469,20 @@ test('the wishlist preserves status, budget and store through REST, MCP and a li
   await callMcp('gamer_change_wish', { id: game.id, remove: true });
   assert.deepEqual((await call('GET', endpoint)).json, { wish: null });
 });
+
+test('a store wish starts a family watch and receives saved changes through MCP', async () => {
+  const endpoint = '/api/games/' + game.tvdbId + '/wish';
+  const url = 'https://store.example.test/game';
+  hub.tools.watch_add = () => ({ id: 'store-watch' });
+  hub.tools.watch_items = () => ({ items: [{ id: 'change-1', title: 'Store page updated', url, link_id: 17 }] });
+  await call('PUT', endpoint, { wish: { url } });
+  assert.equal((await call('POST', endpoint + '/watch', {})).json.wish.watchId, 'store-watch');
+  assert.deepEqual(await callMcp('gamer_wish_news', { id: game.id }), {
+    ok: true, items: [{ id: 'change-1', title: 'Store page updated', url, familyUri: 'hoard://links/link/17' }],
+  });
+  assert.deepEqual(hub.calls.map(({ app, tool, arguments: args }) => [app, tool, args]), [
+    ['links', 'watch_add', { url, kind: 'page', name: game.title, tags: ['game-wishlist'] }],
+    ['links', 'watch_items', { watch_id: 'store-watch', limit: 10, unread: false }],
+  ]);
+  assert.equal((await call('PUT', endpoint, { wish: { url: 'https://store.example.test/other' } })).json.wish.watchId, undefined);
+});

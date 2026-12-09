@@ -16,6 +16,7 @@ import { installGameFamily } from './family.mjs';
 import { attachGameGuide, listGameGuides, saveGameGuide, searchSavedGuides } from './game-guides.mjs';
 import { attachGameResource, detachGameResource, listGameResources, searchFamilyResources } from './game-resources.mjs';
 import { readGameMemory, publishGameMemory } from './game-memory.mjs';
+import { watchWish, wishNews } from './wish-watch.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.join(HERE, '..');
@@ -109,6 +110,15 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     const game = await gameById(req.params.id);
     res.json({ wish: await library.changeWish(game.id, req.body?.wish ?? null) });
   }));
+
+  api.post('/games/:id/wish/watch', async (req, res, next) => {
+    try { res.json(await watchWish(library, await gameById(req.params.id))); }
+    catch (error) { next(toHttp(error)); }
+  });
+  api.get('/games/:id/wish/news', async (req, res, next) => {
+    try { res.json(await wishNews(await gameById(req.params.id))); }
+    catch (error) { next(toHttp(error)); }
+  });
 
   api.get('/games', route(async (req, res) => {
     const { query, state, favorite, platform, limit, offset } = req.query;

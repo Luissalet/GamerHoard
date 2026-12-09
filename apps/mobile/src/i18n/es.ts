@@ -535,6 +535,11 @@ const es: Dict = {
     loadError: 'No se ha podido cargar la lista de deseos.', saveError: 'No se ha podido guardar el deseo.', openError: 'No se ha podido abrir la página de la tienda.',
     done: 'Lista de deseos actualizada.', empty: 'Añade un juego desde su ficha para empezar la lista de deseos.', webOnly: 'La lista de deseos está disponible en la biblioteca web compartida.',
     priceLine: 'Objetivo: {{amount}}',
+    watch: 'Vigilar página de tienda', startingWatch: 'Activando vigilancia…', watchError: 'No se ha podido vigilar la página de la tienda. Inténtalo de nuevo.',
+    initialCheckFailed: 'La página está en seguimiento. La primera consulta ha fallado.',
+    news: 'Novedades de la tienda', refreshNews: 'Actualizar novedades', loadingNews: 'Cargando novedades de la tienda…',
+    noNews: 'Aún no se han detectado cambios en la tienda.', newsError: 'No se han podido cargar las novedades de la tienda.',
+    newsOpenError: 'No se ha podido abrir la novedad.',
   },
   goals: {
     title: 'Objetivos del juego', progress: '{{completed}} de {{total}} completados', loading: 'Cargando objetivos…', empty: 'Este juego aún no tiene objetivos.',

@@ -533,6 +533,11 @@ const en = {
     loadError: 'The wishlist could not be loaded.', saveError: 'The wish could not be saved.', openError: 'The store page could not be opened.',
     done: 'Wishlist updated.', empty: 'Add a game from its details to start your wishlist.', webOnly: 'The wishlist is available in the shared web library.',
     priceLine: 'Target: {{amount}}',
+    watch: 'Watch store page', startingWatch: 'Starting watch…', watchError: 'The store page could not be followed. Try again.',
+    initialCheckFailed: 'The page is being watched. The first check failed.',
+    news: 'Store updates', refreshNews: 'Refresh updates', loadingNews: 'Loading store updates…',
+    noNews: 'No store changes recorded yet.', newsError: 'Store updates could not be loaded.',
+    newsOpenError: 'The update could not be opened.',
   },
   goals: {
     title: 'Game goals', progress: '{{completed}} of {{total}} done', loading: 'Loading goals…', empty: 'No goals for this game yet.',

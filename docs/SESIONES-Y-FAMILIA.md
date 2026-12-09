@@ -30,6 +30,8 @@ Añade juegos con **Añadir a próximas partidas** en sus fichas. En **Inicio** 
 
 Desde la ficha, añade un juego a **Lista de deseos**. Puedes guardar un precio objetivo, su moneda y la URL de la tienda. **Inicio** da acceso a la lista y cada entrada lleva a su ficha. La lista se guarda con la biblioteca y se incluye en su exportación.
 
+Una vez guardada la URL de la tienda, pulsa **Vigilar página de tienda** para activar el seguimiento en el gestor de enlaces. La ficha muestra los últimos cambios detectados y abre las entradas guardadas con el Hub. El seguimiento detecta cambios en el texto de la página. El precio objetivo es una referencia de la lista. Puedes gestionar el seguimiento en el gestor de enlaces aunque quites el deseo.
+
 ## Diario de partidas
 
 Abre **Diario** desde el historial o **Diario del juego** desde la ficha. Busca por título o nota, elige fechas y pasa de página para encontrar sesiones antiguas. Los filtros de fecha del diario siguen la hora local del navegador.
@@ -57,6 +59,8 @@ En **Estadísticas**, elige los últimos 7, 30 o 90 días para ver las sesiones 
 | Consultar actividad por periodo | `GET /api/activity?from={inicio}&to={fin}` | `gamer_activity` |
 | Consultar la lista de deseos | `GET /api/wishlist` | `gamer_wishlist` |
 | Cambiar un deseo | `PUT /api/games/{id}/wish` | `gamer_change_wish` |
+| Vigilar una página de tienda | `POST /api/games/{id}/wish/watch` | `gamer_watch_wish` |
+| Leer novedades de la tienda | `GET /api/games/{id}/wish/news` | `gamer_wish_news` |
 | Consultar la cola | `GET /api/play-queue` | `gamer_play_queue` |
 | Cambiar la cola | `POST /api/play-queue/{id}` con `action` | `gamer_change_queue` |
 | Abrir una partida concreta | `GET /api/sessions/entry` con `game` y `session` | `gamer_session` |

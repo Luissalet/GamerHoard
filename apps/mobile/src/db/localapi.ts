@@ -38,6 +38,14 @@ export const loadGameWish = (gameId: number) => request<{ wish: GameWish | null 
 export const changeGameWish = (gameId: number, wish: Omit<GameWish, 'watchId'> | null) =>
   request<{ wish: GameWish | null }>('PUT', '/api/games/' + gameId + '/wish', { wish });
 
+export type WishNewsItem = { id: string; title: string; url: string; familyUri: string | null };
+export const watchGameWish = (gameId: number) =>
+  request<{ ok: true; wish: GameWish; initialCheckFailed: boolean } | { ok: false; stage: string }>(
+    'POST', '/api/games/' + gameId + '/wish/watch', {},
+  );
+export const loadWishNews = (gameId: number) =>
+  request<{ ok: true; items: WishNewsItem[] } | { ok: false }>('GET', '/api/games/' + gameId + '/wish/news');
+
 export type JournalSession = GameSession & { gameId: string; title: string; tvdbId: number | null };
 export type JournalFilters = { q?: string; game?: string; from?: string; to?: string; offset: number; limit: number };
 export const loadJournal = ({ q, from, to, game, offset, limit }: JournalFilters) => {

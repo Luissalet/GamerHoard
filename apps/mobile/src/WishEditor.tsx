@@ -1,7 +1,8 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { changeGameWish, loadGameWish, type GameWish } from './db/localapi';
+import { changeGameWish, loadGameWish, loadWishNews, watchGameWish, type GameWish } from './db/localapi';
+import { openFamilyItem } from './familyOpen';
 import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';
 
@@ -23,7 +24,7 @@ export function WishEditor({ gameId }: { gameId: number }) {
     setTarget(wish?.targetPrice == null ? '' : String(wish.targetPrice));
     setCurrency(wish?.currency ?? 'EUR');
     setUrl(wish?.url ?? '');
-  }, [wish]);
+  }, [wish?.targetPrice, wish?.currency, wish?.url]);
 
   const save = async (input: Omit<GameWish, 'watchId'> | null) => {
     if (pending.current) return;
@@ -83,6 +84,7 @@ export function WishEditor({ gameId }: { gameId: number }) {
               <Text style={font.muted}>{t('wish.remove')}</Text>
             </Pressable>
           </View>
+          {wish.url ? <WishWatch key={gameId + ':' + wish.url} gameId={gameId} wish={wish} onWatch={setLatest} /> : null}
         </>
       ) : null}
       {status ? <Text accessibilityLiveRegion="polite" style={status === 'done' ? font.muted : s.error}>{t('wish.' + status)}</Text> : null}
@@ -90,7 +92,61 @@ export function WishEditor({ gameId }: { gameId: number }) {
   );
 }
 
+function WishWatch({ gameId, wish, onWatch }: { gameId: number; wish: GameWish; onWatch: (wish: GameWish) => void }) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<'watchError' | 'initialCheckFailed' | 'newsOpenError'>();
+  const [attempt, setAttempt] = useState(0);
+  const { data, loading, error } = useQuery(() => wish.watchId ? loadWishNews(gameId) : Promise.resolve(null),
+    [gameId, wish.watchId, attempt]);
+
+  const start = async () => {
+    setBusy(true);
+    setStatus(undefined);
+    try {
+      const result = await watchGameWish(gameId);
+      if (result.ok) {
+        onWatch(result.wish);
+        if (result.initialCheckFailed) setStatus('initialCheckFailed');
+      } else setStatus('watchError');
+    } catch { setStatus('watchError'); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <View style={s.watch}>
+      {wish.watchId ? (
+        <>
+          <Text style={font.h2}>{t('wish.news')}</Text>
+          <Pressable accessibilityRole="button" onPress={() => setAttempt((n) => n + 1)} style={s.action}>
+            <Text style={s.link}>{t('wish.refreshNews')}</Text>
+          </Pressable>
+          {loading || (!data && !error) ? <Text style={font.muted}>{t('wish.loadingNews')}</Text> : null}
+          {error || data?.ok === false ? <Text accessibilityRole="alert" style={s.error}>{t('wish.newsError')}</Text> : null}
+          {!error && data?.ok && !data.items.length ? <Text style={font.muted}>{t('wish.noNews')}</Text> : null}
+          {!error && data?.ok ? data.items.map((item) => (
+            <Pressable key={item.id} accessibilityRole="link" style={s.action} onPress={async () => {
+              setStatus(undefined);
+              const opened = item.familyUri ? await openFamilyItem(item.familyUri)
+                : await Linking.openURL(item.url).then(() => true, () => false);
+              if (!opened) setStatus('newsOpenError');
+            }}>
+              <Text style={s.link}>{item.title}</Text>
+            </Pressable>
+          )) : null}
+        </>
+      ) : (
+        <Pressable accessibilityRole="button" disabled={busy} onPress={start} style={s.action}>
+          <Text style={s.link}>{t(busy ? 'wish.startingWatch' : 'wish.watch')}</Text>
+        </Pressable>
+      )}
+      {status ? <Text accessibilityLiveRegion="polite" style={s.error}>{t('wish.' + status)}</Text> : null}
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  watch: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: space(2), gap: space(1) },
   card: { marginHorizontal: space(4), marginTop: space(4), padding: space(3), borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface, gap: space(2) },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space(3), alignItems: 'center' },
   input: { ...font.body, minHeight: 44, minWidth: 0, paddingHorizontal: space(3), borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, backgroundColor: colors.surfaceAlt },

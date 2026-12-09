@@ -7,6 +7,7 @@ import { searchCatalog, addFromCatalog, steamImport, steamAchievements } from '.
 import { attachGameGuide, listGameGuides, saveGameGuide, searchSavedGuides } from '../server/game-guides.mjs';
 import { attachGameResource, detachGameResource, listGameResources, searchFamilyResources } from '../server/game-resources.mjs';
 import { readGameMemory, publishGameMemory } from '../server/game-memory.mjs';
+import { watchWish, wishNews } from '../server/wish-watch.mjs';
 import { publishGameSession, readGameSession } from '../server/session-memory.mjs';
 import { publishPlayActivity } from '../server/activity-memory.mjs';
 import { configure } from '../server/hoard-link.js';
@@ -49,6 +50,8 @@ const tools = [
   ['gamer_change_wish', 'Añadir, editar o quitar un juego de la lista de deseos. Los campos que omitas conservan su valor.', object({
     id: S, remove: B, targetPrice: { type: ['number', 'null'] }, currency: S, url: S,
   }, ['id'])],
+  ['gamer_watch_wish', 'Vigilar la página de tienda guardada en un deseo mediante el gestor de enlaces.', object({ id: S }, ['id'])],
+  ['gamer_wish_news', 'Consultar los últimos cambios de la página de tienda vigilada.', object({ id: S }, ['id'])],
   ['gamer_stats', 'Estadísticas de la biblioteca local.', object({})],
   ['gamer_activity', 'Resumen de actividad o replay por período: minutos y sesiones por juego y día UTC. Solo sesiones fechadas; excluye horas históricas importadas. limit recorta juegos, nunca totales ni días.', object({ from: { type: 'string', description: 'Inicio inclusivo: día UTC YYYY-MM-DD o ISO 8601 con zona horaria.' }, to: { type: 'string', description: 'Fin inclusivo: día UTC completo o ISO 8601 con zona horaria.' }, limit: { type: 'integer', minimum: 1, maximum: 100, description: 'Máximo de juegos en el ranking; por defecto 10.' } })],
   ['gamer_backlog', 'Sugerir juegos pendientes o pausados de la propia biblioteca.', object({ genre: S, platform: S, includePaused: B, limit: N })],
@@ -58,7 +61,7 @@ const tools = [
   ['gamer_import_json', 'Importar una exportación GamerHoard o una exportación web antigua (hasta 25 MiB). Conserva los juegos existentes y aplica el fichero entero si es válido.', object({ path: S }, ['path'])],
   ['gamer_export_json', 'Crear una copia JSON completa en una ruta nueva. Nunca sobrescribe.', object({ path: S }, ['path'])],
 ].map(([name, description, inputSchema]) => ({ name, description, inputSchema,
-  annotations: { readOnlyHint: ['gamer_list', 'gamer_get', 'gamer_achievements', 'gamer_search_catalog', 'gamer_session', 'gamer_sessions', 'gamer_stats', 'gamer_activity', 'gamer_wishlist', 'gamer_search_resources', 'gamer_resources', 'gamer_goals', 'gamer_search_saved_guides', 'gamer_play_queue', 'gamer_memory', 'gamer_guides', 'gamer_backlog'].includes(name) } }));
+  annotations: { readOnlyHint: ['gamer_list', 'gamer_get', 'gamer_achievements', 'gamer_search_catalog', 'gamer_session', 'gamer_sessions', 'gamer_stats', 'gamer_activity', 'gamer_wishlist', 'gamer_wish_news', 'gamer_search_resources', 'gamer_resources', 'gamer_goals', 'gamer_search_saved_guides', 'gamer_play_queue', 'gamer_memory', 'gamer_guides', 'gamer_backlog'].includes(name) } }));
 
 // Skills: procedures from the family's library copied beside the data (the hub keeps the copy). HOARD_SKILLS=0 turns them off.
 let shelf = { shelfSkills: () => [], readSkill: () => { throw new Error('No hay skills.'); }, skillsInstructions: (dir, text) => text };
@@ -117,6 +120,8 @@ export async function call(name, a = {}) {
     case 'gamer_remove_goal': return db.removeGoal(a.id, a.goalId);
     case 'gamer_wishlist': return { items: (await db.wishlist()).map(compactGame) };
     case 'gamer_change_wish': return { wish: await db.changeWish(a.id, a.remove ? null : a) };
+    case 'gamer_watch_wish': return watchWish(db, await db.find(a.id));
+    case 'gamer_wish_news': return wishNews(await db.find(a.id));
     case 'gamer_stats': return db.stats();
     case 'gamer_publish_activity': return publishPlayActivity(db, a);
     case 'gamer_activity': return db.activity(a);

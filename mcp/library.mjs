@@ -183,6 +183,18 @@ export class Library {
 
   async changeWish(id, input) { return this.#write((draft) => this.#changeWish(draft, id, input)); }
 
+  async attachWishWatch(id, url, watchId) {
+    return this.#write((draft) => {
+      const game = findGame(draft.db.games, id);
+      if (game.wish?.url !== url) return null;
+      if (game.wish.watchId !== watchId) {
+        game.wish.watchId = watchId;
+        draft.changed = true;
+      }
+      return game.wish;
+    });
+  }
+
   #changeWish(draft, id, input) {
     const game = findGame(draft.db.games, id);
     if (input === null) {
