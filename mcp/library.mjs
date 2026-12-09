@@ -45,10 +45,12 @@ export function reservationOf(game) {
 
 export function reservationView(game) {
   const reservation = reservationOf(game);
-  const played = reservation?.sessionId ? game.sessions?.find((row) => row.sessionId === reservation.sessionId) : null;
+  const sessions = game.sessions ?? [];
+  const played = sessions.find((row) => row.sessionId === reservation?.sessionId)
+    ?? sessions.reduce((latest, row) => row.planned && (!latest || row.playedAt > latest.playedAt) ? row : latest, null);
   return {
     plan: game.playPlan ?? null, reservation,
-    played: played ? { gameId: game.id, sessionId: played.sessionId, playedAt: played.playedAt, minutes: played.minutes, uri: sessionUri(game.id, played.sessionId), replay: played.replay } : null,
+    played: played ? { gameId: game.id, sessionId: played.sessionId, playedAt: played.playedAt, minutes: played.minutes, planned: played.planned, uri: sessionUri(game.id, played.sessionId), replay: played.replay } : null,
   };
 }
 
@@ -246,6 +248,15 @@ export class Library {
     return saved;
   }
 
+  async saveFamilyOutput(id, output) {
+    return this.#write((draft) => {
+      const game = findGame(draft.db.games, id);
+      game.familyOutputs = (game.familyOutputs ?? []).filter((row) => row.key !== output.key).concat(output);
+      draft.changed = true;
+      return output;
+    });
+  }
+
   async familyDelivery(requestId) {
     if (!str(requestId)) return { status: 'missing', request_id: requestId };
     const db = await this.load();
@@ -265,8 +276,9 @@ export class Library {
       if (prior) return signature === prior.signature ? prior.response : deliveryFailed(request_id, 'request_mismatch');
       const result = operation === 'agenda_apply_change'
         ? this.#applyAgendaChange(draft, payload) : this.#attachReplay(draft, payload, origin);
-      if (typeof result === 'string') return deliveryFailed(request_id, result);
-      const response = { status: 'done', request_id, result, outputs: [], details: {} };
+      const response = typeof result === 'string'
+        ? deliveryFailed(request_id, result)
+        : { status: 'done', request_id, result, outputs: [], details: {} };
       deliveries[key] = { signature, response, origin, project, scope, flow_id };
       draft.changed = true;
       return response;
@@ -313,11 +325,11 @@ export class Library {
   }
 
   #setReservation(draft, game, schedule, state, key, sessionId) {
-    game.reservation = { key, revision: randomUUID(), state };
+    game.reservation = { key, revision: randomUUID(), state, ...(sessionId ? { sessionId } : {}) };
     if (state === 'planned') game.playPlan = schedule;
     else {
       delete game.playPlan;
-      Object.assign(game.reservation, schedule, sessionId ? { sessionId } : {});
+      Object.assign(game.reservation, schedule);
     }
     draft.changed = true;
     return reservationOf(game);
@@ -325,16 +337,17 @@ export class Library {
 
   #changePlayPlan(draft, id, input) {
     const game = findGame(draft.db.games, id);
+    const previous = reservationOf(game);
     if (input === null) {
       if (game.playPlan) {
-        this.#setReservation(draft, game, game.playPlan, 'cancelled', reservationOf(game).key);
+        this.#setReservation(draft, game, game.playPlan, 'cancelled', previous.key, previous.sessionId);
       }
     } else {
       const start = sessionDate(input.start, 'start');
       const minutes = finite(input.minutes, 'minutes', Number.EPSILON) ?? 60;
       if (!Number.isFinite(new Date(Date.parse(start) + minutes * 60_000).getTime())) throw new Error('La duración no corresponde a una fecha válida');
       if (game.playPlan?.start !== start || game.playPlan?.minutes !== minutes) {
-        this.#setReservation(draft, game, { start, minutes }, 'planned', game.playPlan ? reservationOf(game).key : randomUUID());
+        this.#setReservation(draft, game, { start, minutes }, 'planned', game.playPlan ? previous.key : randomUUID(), game.playPlan ? previous.sessionId : undefined);
       }
     }
     return game.playPlan ?? null;
@@ -584,7 +597,7 @@ export class Library {
     const updated = { ...previous, sessionId, minutes, playedAt, notes: notes === undefined ? (previous?.notes || '') : str(notes) };
     if (planKey && previous?.planned?.key !== planKey) {
       const plan = reservationOf(game);
-      if (plan?.key !== planKey || plan.state !== 'planned') throw new Error('Reserva no encontrada');
+      if (plan?.key !== planKey || plan.state !== 'planned' || plan.sessionId) throw new Error('Reserva no encontrada');
       updated.planned = { key: planKey, start: plan.start, minutes: plan.minutes };
       this.#setReservation(draft, game, game.playPlan, 'done', planKey, sessionId);
     }
@@ -728,6 +741,9 @@ export class Library {
       if (!outcome.game.playPlan && row.playPlan?.start) this.#changePlayPlan(draft, outcome.game.id, row.playPlan);
       if (outcome.added && row.reservation?.key && row.reservation?.revision) {
         (findGame(draft.db.games, outcome.game.id)).reservation = row.reservation;
+      }
+      if (outcome.added && Array.isArray(row.familyOutputs)) {
+        findGame(draft.db.games, outcome.game.id).familyOutputs = row.familyOutputs;
       }
       const existingGoalIds = new Set((outcome.game.goals ?? []).map((goal) => goal.id));
       for (const goal of Array.isArray(row.goals) ? row.goals : []) {

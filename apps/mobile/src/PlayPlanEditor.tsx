@@ -8,6 +8,7 @@ import { localDay, localHm } from './dates';
 import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';
 import { ReplayLinks } from './ReplayLinks';
+import { GameHandoffs } from './GameHandoffs';
 
 export function PlayPlanEditor({ gameId }: { gameId: number }) {
   const { t, i18n } = useTranslation();
@@ -82,7 +83,7 @@ export function PlayPlanEditor({ gameId }: { gameId: number }) {
               onPress={() => save({ start: start.toISOString(), minutes })}>
               <Text style={s.link}>{t(busy ? 'playPlan.saving' : 'playPlan.save')}</Text>
             </Pressable>
-            {plan && reservation?.state === 'planned' ? (
+            {plan && reservation?.state === 'planned' && played?.planned?.key !== reservation.key ? (
               <Pressable accessibilityRole="link" style={s.action}
                 onPress={() => router.setParams({ section: 'sessions', plan: reservation.key })}>
                 <Text style={s.link}>{t('playPlan.logReserved')}</Text>
@@ -96,9 +97,9 @@ export function PlayPlanEditor({ gameId }: { gameId: number }) {
           </View>
         </>
       ) : null}
-      {reservation && played ? (
+      {played?.planned ? (
         <View testID="play-reservation-session">
-          <Text style={font.body}>{t('playPlan.expected', { date: format.format(new Date(reservation.start)), minutes: reservation.minutes })}</Text>
+          <Text style={font.body}>{t('playPlan.expected', { date: format.format(new Date(played.planned.start)), minutes: played.planned.minutes })}</Text>
           <Text style={font.body}>{t('playPlan.actual', { date: format.format(new Date(played.playedAt)), minutes: played.minutes })}</Text>
           <Pressable accessibilityRole="link" style={s.action}
             onPress={() => router.push({ pathname: '/journal', params: { game: played.gameId, session: played.sessionId } })}>
@@ -107,6 +108,7 @@ export function PlayPlanEditor({ gameId }: { gameId: number }) {
           {played.replay ? <ReplayLinks replay={played.replay} /> : null}
         </View>
       ) : null}
+      <GameHandoffs gameId={gameId} reservation={reservation} />
       {status ? <Text accessibilityLiveRegion="polite" style={status === 'saveError' ? s.error : font.muted}>{t('playPlan.' + status)}</Text> : null}
     </View>
   );

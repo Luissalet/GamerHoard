@@ -48,6 +48,8 @@ La agenda de la familia recoge las reservas de Gamer Hoard mientras la aplicaci�
 
 Los cambios de agenda que llegan desde el gestor de personas se aplican a la reserva original. Si llega una repetición desde la aplicación de partidas, se abre desde la reserva jugada o desde el diario. Los turnos destacados abren su posición en la repetición.
 
+En **Acciones de familia**, elige el proyecto de Atlas. **Enviar a la agenda** envía la reserva al gestor de personas y actualiza la misma cita si repites el envío tras un cambio. **Preparar partida jugable** envía la reserva y el formato al juego de la familia. **Seguir pedido** envía la referencia y la moneda de un pedido existente al gestor de envíos. La ficha conserva los enlaces que devuelve cada aplicación.
+
 ## Lista de deseos
 
 Desde la ficha, añade un juego a **Lista de deseos**. Puedes guardar un precio objetivo, su moneda y la URL de la tienda. **Inicio** da acceso a la lista y cada entrada lleva a su ficha. La lista se guarda con la biblioteca y se incluye en su exportación.
@@ -83,6 +85,9 @@ En **Estadísticas**, elige los últimos 7, 30 o 90 días para ver las sesiones 
 | Abrir una colección | `GET /api/collections/{id}` | `gamer_collection` |
 | Publicar una colección | `POST /api/collections/{id}/memory` | `gamer_publish_collection` |
 | Cambiar una colección | `POST /api/collections`, `PATCH /api/collections/{id}` y `DELETE /api/collections/{id}` | `gamer_save_collection` |
+| Consultar el proyecto de envío | `GET /api/play-projects` | `gamer_play_projects` |
+| Enviar a la familia y recuperar enlaces | `POST /api/games/{id}/family-actions` y `GET /api/games/{id}/family-actions` | `gamer_send_family_action` y `gamer_get` |
+| Recibir cambios de agenda y repeticiones | `POST /api/agent/call` | `agenda_apply_change`, `attach_game_replay`, `family_delivery_get` |
 | Consultar una reserva | `GET /api/games/{id}/play-plan` | `gamer_play_plan` |
 | Consultar la agenda de la familia | `GET /api/family/agenda` | — |
 | Cambiar una reserva | `PUT /api/games/{id}/play-plan` | `gamer_change_play_plan` |

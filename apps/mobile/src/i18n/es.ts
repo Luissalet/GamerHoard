@@ -544,6 +544,16 @@ const es: Dict = {
     copied: 'Dirección copiada.', copyError: 'No se ha podido copiar la dirección.',
     loadError: 'No se han podido cargar las colecciones.', saveError: 'No se ha podido cambiar la colección. Inténtalo de nuevo.',
   },
+  handoffs: {
+    title: 'Acciones de familia', project: 'Proyecto de Atlas', projectError: 'No se han podido cargar los proyectos.',
+    loadingProjects: 'Cargando proyectos…', noProjects: 'No hay proyectos activos disponibles en Atlas.',
+    agenda: 'Enviar a la agenda', prepare: 'Preparar partida jugable', purchase: 'Seguir pedido', format: 'Formato de partida',
+    order: 'Referencia del pedido', currency: 'Moneda', sending: 'Enviando…',
+    done: 'Enviado. El enlace está disponible.', pending: 'El destino sigue trabajando. Reintenta para consultar el resultado.',
+    unavailable: 'El destino todavía no ofrece esta acción.', failed: 'No se ha podido completar la acción. Inténtalo de nuevo.',
+    outputsError: 'No se han podido cargar los enlaces de familia guardados.', openError: 'No se ha podido abrir el enlace de familia.',
+    open_agenda: 'Abrir cita', open_prepare: 'Abrir partida jugable', open_purchase: 'Abrir pedido en seguimiento',
+  },
   playPlan: {
     agenda: 'Partidas programadas', empty: 'Programa una partida desde la ficha de un juego para verla aquí.',
     openPlan: 'Abrir reserva de {{title}}', openTimer: 'Abrir cronómetro de {{title}}', timer: 'Abrir cronómetro',

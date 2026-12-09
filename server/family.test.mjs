@@ -627,3 +627,36 @@ test('family corrections and replays return durable references to the original r
   assert.deepEqual((await call('GET', endpoint + '/reservation')).json.played.replay.turns, turns);
   assert.deepEqual(await invoke('family_delivery_get', { request_id: 'incoming-replay' }), attached);
 });
+
+test('family sends use the shared envelope and preserve each confirmed destination', async () => {
+  const { id, tvdbId } = game;
+  const endpoint = '/api/games/' + tvdbId;
+  const agendaRef = { uri: 'hoard://people/reminder/fictional', locator: 'start', revision: '1' };
+  const playable = { uri: 'hoard://silver/battle/fictional', locator: 'play', revision: '1' };
+  const shipment = { uri: 'hoard://hermes/shipment/fictional', revision: '3' };
+  const reply = (result) => (args) => ({ status: 'done', request_id: args.request_id, result, outputs: [], details: {} });
+  hub.tools.atlas_projects = () => ({ projects: [{ id: 'fictional', name: 'Fictional project', sphere: 'personal', revision: '1' }] });
+  hub.tools.agenda_put_milestone = reply(agendaRef);
+  hub.tools.prepare_game_session = reply(playable);
+  hub.tools.track_purchase_lines = reply(shipment);
+  const projects = (await call('GET', '/api/play-projects')).json.projects;
+  const context = { project: projects[0].ref, scope: projects[0].scope };
+  await call('PUT', endpoint + '/play-plan', { plan: { start: '2032-04-04T20:00:00Z', minutes: 45 } });
+  const first = await call('POST', endpoint + '/family-actions', { action: 'agenda', ...context });
+  assert.deepEqual(first.json.result, agendaRef);
+  const replayed = await callMcp('gamer_send_family_action', { id, action: 'agenda', ...context });
+  assert.equal(first.json.request_id, replayed.request_id);
+  await call('PUT', endpoint + '/play-plan', { plan: { start: '2032-04-05T20:00:00Z', minutes: 45 } });
+  const moved = await call('POST', endpoint + '/family-actions', { action: 'agenda', ...context });
+  assert.notEqual(moved.json.request_id, first.json.request_id);
+  assert.deepEqual(moved.json.result, agendaRef);
+  assert.deepEqual((await call('POST', endpoint + '/family-actions', { action: 'prepare', ...context, format: 'singles' })).json.result, playable);
+  assert.deepEqual((await callMcp('gamer_send_family_action', { id, action: 'purchase', ...context, orderRef: 'fictional-order', currency: 'EUR' })).result, shipment);
+  const agenda = hub.calls.filter((row) => row.tool === 'agenda_put_milestone');
+  assert.equal(agenda[0].arguments.payload.key, agenda.at(-1).arguments.payload.key);
+  assert.equal(agenda[0].arguments.origin.uri, agenda.at(-1).arguments.origin.uri);
+  assert.equal(agenda.at(-1).arguments.payload.start, '2032-04-05T20:00:00.000Z');
+  const line = hub.calls.find((row) => row.tool === 'track_purchase_lines').arguments.payload.lines[0];
+  assert.deepEqual(line, { line_id: id, item: { uri: game.familyUri, revision: line.item.revision }, quantity: 1, unit: 'unit' });
+  assert.deepEqual((await call('GET', endpoint + '/family-actions')).json.outputs.map((entry) => entry.result), [agendaRef, playable, shipment]);
+});

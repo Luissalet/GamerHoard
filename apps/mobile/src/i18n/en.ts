@@ -542,6 +542,16 @@ const en = {
     copied: 'Address copied.', copyError: 'The address could not be copied.',
     loadError: 'The collections could not be loaded.', saveError: 'The collection could not be changed. Try again.',
   },
+  handoffs: {
+    title: 'Family actions', project: 'Atlas project', projectError: 'The projects could not be loaded.',
+    loadingProjects: 'Loading projects…', noProjects: 'No active projects available in Atlas.',
+    agenda: 'Send to agenda', prepare: 'Prepare playable session', purchase: 'Track order', format: 'Game format',
+    order: 'Order reference', currency: 'Currency', sending: 'Sending…',
+    done: 'Sent. The link is ready.', pending: 'The destination is working. Retry to check the result.',
+    unavailable: 'The destination does not offer this action yet.', failed: 'The action could not be completed. Try again.',
+    outputsError: 'The saved family links could not be loaded.', openError: 'The family link could not be opened.',
+    open_agenda: 'Open appointment', open_prepare: 'Open playable session', open_purchase: 'Open tracked order',
+  },
   playPlan: {
     agenda: 'Planned sessions', empty: 'Schedule a session from a game’s details to see it here.',
     openPlan: 'Open plan for {{title}}', openTimer: 'Open timer for {{title}}', timer: 'Open timer',

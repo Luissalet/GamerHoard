@@ -1,0 +1,117 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Pressable, Text, TextInput, View, StyleSheet } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { loadGameOutputs, loadPlayProjects, sendGameAction, type GameHandoff, type Reservation } from './db/localapi';
+import { openFamilyItem } from './familyOpen';
+import { colors, font, radius, space } from './theme';
+import { useQuery } from './useData';
+
+export function GameHandoffs({ gameId, reservation }: { gameId: number; reservation?: Reservation | null }) {
+  const { t, i18n } = useTranslation();
+  const [visible, setVisible] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [outputVersion, setOutputVersion] = useState(0);
+  const projectsQuery = useQuery(() => visible ? loadPlayProjects() : Promise.resolve(null), [visible, attempt]);
+  const outputsQuery = useQuery(() => visible ? loadGameOutputs(gameId) : Promise.resolve(null), [visible, gameId, outputVersion]);
+  const [projectUri, setProjectUri] = useState('');
+  const [format, setFormat] = useState('');
+  const [orderRef, setOrderRef] = useState('');
+  const [currency, setCurrency] = useState('');
+  const [busy, setBusy] = useState<GameHandoff>();
+  const pending = useRef(false);
+  const [status, setStatus] = useState<'done' | 'pending' | 'failed' | 'unavailable' | 'openError'>();
+  const projects = projectsQuery.data?.ok ? projectsQuery.data.projects : undefined;
+  const project = projects?.find((row) => row.ref.uri === projectUri) ?? (projects?.length === 1 ? projects[0] : undefined);
+  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+  useEffect(() => { if (outputsQuery.data?.currency) setCurrency(outputsQuery.data.currency); }, [outputsQuery.data?.currency]);
+
+  const send = async (action: GameHandoff) => {
+    if (!project || pending.current) return;
+    pending.current = true;
+    setBusy(action);
+    setStatus(undefined);
+    try {
+      const result = await sendGameAction(gameId, action, project, { format, orderRef, currency });
+      setStatus(result.code === 'tool_missing' || result.code === 'app_missing' ? 'unavailable' : result.status);
+      if (result.status === 'done') setOutputVersion((value) => value + 1);
+    } catch { setStatus('failed'); }
+    finally {
+      pending.current = false;
+      setBusy(undefined);
+    }
+  };
+
+  const action = (name: GameHandoff, enabled: boolean) => (
+    <Pressable accessibilityRole="button" disabled={!enabled || !project || !!busy} onPress={() => void send(name)} style={s.button}>
+      <Text style={s.action}>{t(busy === name ? 'handoffs.sending' : 'handoffs.' + name)}</Text>
+    </Pressable>
+  );
+
+  return (
+    <View style={s.section} testID="game-handoffs">
+      <Pressable accessibilityRole="button" aria-expanded={visible} style={s.button} onPress={() => setVisible((open) => !open)}>
+        <Text style={s.action}>{t('handoffs.title')}</Text>
+      </Pressable>
+      {visible ? (
+        <>
+          {projectsQuery.error || projectsQuery.data?.ok === false ? (
+            <View>
+              <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.projectError')}</Text>
+              <Pressable accessibilityRole="button" onPress={() => setAttempt((n) => n + 1)} style={s.button}>
+                <Text style={s.action}>{t('common.retry')}</Text>
+              </Pressable>
+            </View>
+          ) : !projects ? <Text style={font.muted}>{t('handoffs.loadingProjects')}</Text>
+            : !projects.length ? <Text style={font.muted}>{t('handoffs.noProjects')}</Text> : (
+              <select aria-label={t('handoffs.project')} value={project?.ref.uri ?? ''} style={selectorStyle}
+                onChange={(event) => setProjectUri(event.target.value)}>
+                <option value="">{t('handoffs.project')}</option>
+                {projects.map(({ name, ref }) => <option key={ref.uri} value={ref.uri}>{name}</option>)}
+              </select>
+            )}
+          {reservation ? action('agenda', true) : null}
+          {reservation?.state === 'planned' ? (
+            <View style={s.row}>
+              <TextInput value={format} onChangeText={setFormat} style={s.input} accessibilityLabel={t('handoffs.format')}
+                placeholder={t('handoffs.format')} placeholderTextColor={colors.textMuted} />
+              {action('prepare', Boolean(format.trim()))}
+            </View>
+          ) : null}
+          <View style={s.row}>
+            <TextInput value={orderRef} onChangeText={setOrderRef} style={s.input} accessibilityLabel={t('handoffs.order')}
+              placeholder={t('handoffs.order')} placeholderTextColor={colors.textMuted} />
+            <TextInput value={currency} onChangeText={setCurrency} style={s.currency} accessibilityLabel={t('handoffs.currency')}
+              placeholder={t('handoffs.currency')} placeholderTextColor={colors.textMuted} autoCapitalize="characters" />
+            {action('purchase', Boolean(orderRef.trim() && currency.trim()))}
+          </View>
+          {outputsQuery.error ? <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.outputsError')}</Text> : null}
+          {outputsQuery.data?.outputs.map((output) => (
+            <Pressable key={output.key} accessibilityRole="link" style={s.button} onPress={async () => {
+              setStatus(undefined);
+              if (!await openFamilyItem(output.result.uri, output.result.locator)) setStatus('openError');
+            }}>
+              <Text style={s.action}>{t('handoffs.open_' + output.action)}
+                {output.orderRef ? ' · ' + output.orderRef : output.start ? ' · ' + date.format(new Date(output.start)) : ''}
+              </Text>
+            </Pressable>
+          ))}
+          {status ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('handoffs.' + status)}</Text> : null}
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+const selectorStyle: React.CSSProperties = {
+  color: colors.text, background: colors.surfaceAlt, border: '1px solid ' + colors.border,
+  borderRadius: radius.sm, minHeight: 44, minWidth: 0, padding: '0 8px', font: 'inherit',
+};
+
+const s = StyleSheet.create({
+  section: { borderTopWidth: 1, borderTopColor: colors.border, gap: space(2), marginTop: space(2) },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2), alignItems: 'center' },
+  input: { ...font.body, flexGrow: 1, flexBasis: 115, minHeight: 44, minWidth: 0, backgroundColor: colors.surfaceAlt, paddingHorizontal: space(2), borderRadius: radius.sm },
+  currency: { ...font.body, width: 75, minHeight: 44, backgroundColor: colors.surfaceAlt, paddingHorizontal: space(2), borderRadius: radius.sm },
+  button: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  action: { ...font.body, color: colors.accent, fontWeight: '700' },
+});

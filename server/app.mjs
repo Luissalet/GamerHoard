@@ -19,6 +19,7 @@ import { attachGameResource, detachGameResource, listGameResources, searchFamily
 import { readGameMemory, publishGameMemory } from './game-memory.mjs';
 import { watchWish, wishNews } from './wish-watch.mjs';
 import { publishCollection } from './collection-memory.mjs';
+import { playProjects, sendGameHandoff } from './game-handoffs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.join(HERE, '..');
@@ -140,6 +141,18 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
       gameId: id, title, coverUrl, wish, tvdbId: tvdbIdOf({ ...game, id }),
     })) });
   }));
+  api.get('/play-projects', async (req, res, next) => {
+    try { res.json(await playProjects()); }
+    catch (error) { next(toHttp(error)); }
+  });
+  api.get('/games/:id/family-actions', route(async (req, res) => {
+    const game = await gameById(req.params.id);
+    res.json({ outputs: game.familyOutputs ?? [], currency: game.wish?.currency ?? 'EUR' });
+  }));
+  api.post('/games/:id/family-actions', async (req, res, next) => {
+    try { res.json(await sendGameHandoff(library, await gameById(req.params.id), req.body)); }
+    catch (error) { next(toHttp(error)); }
+  });
   api.get('/games/:id/reservation', route(async (req, res) => res.json(reservationView(await gameById(req.params.id)))));
   api.get('/games/:id/play-plan', route(async (req, res) => {
     res.json({ plan: (await gameById(req.params.id)).playPlan ?? null });

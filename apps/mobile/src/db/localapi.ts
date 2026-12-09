@@ -2,7 +2,7 @@
 // same library file as the Faustus MCP tools (~/.gamerhoard/library.json). There is no
 // shared game library. Historical collections reuse the original browser storage adapter.
 import type {
-  DataSource, PlayPlan, SessionReplay, Profile, ShowRow, RecentRow, ListRow, ListItemRow, MovieRow, ReviewRow, BadgeRow, AddShow, AddMovie, SteamGame, GameSession, SteamAchievements,
+  DataSource, FamilyRef, PlayPlan, SessionReplay, Profile, ShowRow, RecentRow, ListRow, ListItemRow, MovieRow, ReviewRow, BadgeRow, AddShow, AddMovie, SteamGame, GameSession, SteamAchievements,
 } from './types';
 import { STEAM_OFFSET, apiGameToRow, genreIdsToNames, type ApiGame } from './localapiMap';
 import { MemorySource } from './memory';
@@ -38,7 +38,7 @@ export type Reservation = PlayPlan & { key: string; revision: string; state: 'pl
 export type ReservationView = {
   plan: PlayPlan | null;
   reservation: Reservation | null;
-  played: { gameId: string; sessionId: string; playedAt: string; minutes: number; uri: string; replay?: SessionReplay } | null;
+  played: { gameId: string; sessionId: string; playedAt: string; minutes: number; uri: string; planned?: PlayPlan & { key: string }; replay?: SessionReplay } | null;
 };
 export const loadReservation = (gameId: number) =>
   request<ReservationView>('GET', '/api/games/' + gameId + '/reservation');
@@ -73,6 +73,16 @@ export async function loadSharedList(id: number): Promise<{ list: ListRow | null
     throw error;
   }
 }
+
+export type GameHandoff = 'agenda' | 'prepare' | 'purchase';
+export type PlayProject = { name: string; ref: FamilyRef; scope: { sphere: string; project?: string } };
+type GameOutput = { key: string; action: GameHandoff; result: FamilyRef; orderRef?: string; start?: string };
+export const loadPlayProjects = () => request<{ ok: true; projects: PlayProject[] } | { ok: false }>('GET', '/api/play-projects');
+export const loadGameOutputs = (gameId: number) =>
+  request<{ outputs: GameOutput[]; currency: string }>('GET', '/api/games/' + gameId + '/family-actions');
+export const sendGameAction = (gameId: number, action: GameHandoff, project: PlayProject, fields: { format: string; orderRef: string; currency: string }) =>
+  request<{ status: 'done' | 'pending' | 'failed'; code?: string }>('POST', '/api/games/' + gameId + '/family-actions',
+    { action, project: project.ref, scope: project.scope, ...fields });
 
 export type GameWish = { targetPrice: number | null; currency: string; url: string; watchId?: string };
 export type WishItem = { gameId: string; tvdbId: number; title: string; coverUrl: string | null; wish: GameWish };
