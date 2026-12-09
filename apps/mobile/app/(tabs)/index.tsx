@@ -94,10 +94,12 @@ export default function GamesScreen() {
   const { t, i18n } = useTranslation();
   const { width } = useWindowDimensions();
   const numColumns = Math.max(2, Math.min(6, Math.floor(width / 200)));
-  const itemWidth = width / numColumns;
+  const itemWidth = (width - space(2)) / numColumns;
 
   const [tab, setTab] = useState<Tab>('home');
   const [q, setQ] = useState('');
+  const searching = Boolean(q.trim());
+  const screen: Tab = searching ? 'all' : tab;
   const [sort, setSort] = useState<SortMode>('recent');
   const [filter, setFilter] = useState<Category | 'all'>('all');
   const [genreFilter, setGenreFilter] = useState<number | 'all'>('all');
@@ -108,9 +110,21 @@ export default function GamesScreen() {
   const [actionsFor, setActionsFor] = useState<ShowRow | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const searchRef = useRef<TextInput>(null);
-  const { loading: lAll, data: all } = useQuery((d) => d.getShows(), [nonce]);
+  const { loading: lAll, data: all, error: libraryError } = useQuery((d) => d.getShows(), [nonce]);
   const { fav, ts, family } = useLocalSearchParams<{ fav?: string; ts?: string; family?: string }>();
   const refresh = () => setNonce((n) => n + 1);
+  const selectTab = (next: Tab) => {
+    if (next !== 'all') setQ('');
+    setTab(next);
+  };
+  const searchLibrary = (value: string) => {
+    if (tab !== 'all' && !searching && value.trim()) {
+      setFavOnly(false);
+      setFilter('all');
+      setGenreFilter('all');
+    }
+    setQ(value);
+  };
 
   React.useEffect(() => { if (fav === '1') { setFavOnly(true); setTab('all'); } }, [fav, ts]);
   React.useEffect(() => { genreNameMap(i18n.language).then(setGenreNames); }, [i18n.language]);
@@ -121,7 +135,7 @@ export default function GamesScreen() {
     const onKey = (e: KeyboardEvent) => {
       const el = (globalThis as any).document?.activeElement;
       const typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
-      if (e.key === '/' && !typing) { e.preventDefault(); setTab('all'); setTimeout(() => searchRef.current?.focus(), 50); }
+      if (e.key === '/' && !typing) { e.preventDefault(); searchRef.current?.focus(); }
     };
     (globalThis as any).document?.addEventListener('keydown', onKey);
     return () => (globalThis as any).document?.removeEventListener('keydown', onKey);
@@ -146,8 +160,9 @@ export default function GamesScreen() {
 
   // Backfill genres for library games (once), so the genre filter has data.
   useFocusEffect(React.useCallback(() => {
+    if (!all?.length) return;
     let alive = true;
-    (async () => { await data.ready(); const ch = await backfillShowGenres(all ?? []); if (alive && ch) refresh(); })();
+    void backfillShowGenres(all).then((changed) => { if (alive && changed) refresh(); }).catch(() => {});
     return () => { alive = false; };
   }, [all]));
 
@@ -170,12 +185,12 @@ export default function GamesScreen() {
   }, [all, filter, genreFilter, favOnly, q, sort, numColumns, i18n.language]);
 
   useCopilotView('library', {
-    view: { tab, filter, genre: genreFilter === 'all' ? undefined : genreNames[genreFilter], favorites_only: favOnly || undefined, sort },
+    view: { tab: screen, filter, genre: genreFilter === 'all' ? undefined : genreNames[genreFilter], favorites_only: favOnly || undefined, sort },
     editor: q.trim() ? { kind: 'search', fields: { query: q } } : undefined,
-    visibleIds: tab === 'home'
+    visibleIds: screen === 'home'
       ? [...new Set([...playing, ...recentlyAdded].map((g) => g.tvdb_id))]
       : items.flatMap((i: any) => (i.kind === 'row' ? i.games.map((g: ShowRow) => g.tvdb_id) : [])),
-  }, [items, tab, filter, genreFilter, favOnly, sort, q, playing, recentlyAdded]);
+  }, [items, screen, filter, genreFilter, favOnly, sort, q, playing, recentlyAdded]);
 
   const openGame = (g: ShowRow) => router.push(`/show/${g.tvdb_id}`);
   const sortIcon: Record<SortMode, keyof typeof Ionicons.glyphMap> = { recent: 'time-outline', az: 'text-outline', hours: 'hourglass-outline' };
@@ -199,11 +214,14 @@ export default function GamesScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top']}>
-      <View style={s.tabs}>
       {family === 'missing' && <FamilyNotice message={t('family.missing')} onBack={() => router.replace('/')} />}
-        <Pressable onPress={() => setTab('home')}><Text style={[s.tab, tab === 'home' && s.tabActive]}>{t('games.homeTab')}</Text></Pressable>
-        <Pressable onPress={() => setTab('all')}><Text style={[s.tab, tab === 'all' && s.tabActive]}>{t('games.allGames')}</Text></Pressable>
-        <Pressable onPress={() => setTab('playing')}><Text style={[s.tab, tab === 'playing' && s.tabActive]}>{t('games.playing')}</Text></Pressable>
+      <View style={s.tabs}>
+        {([{ key: 'home', title: 'games.homeTab' }, { key: 'all', title: 'games.allGames' },
+          { key: 'playing', title: 'games.playing' }] as const).map(({ key, title }) => (
+          <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: screen === key }} onPress={() => selectTab(key)}>
+            <Text style={[s.tab, screen === key && s.tabActive]}>{t(title)}</Text>
+          </Pressable>
+        ))}
         <View style={{ flex: 1 }} />
         {backlogCount > 0 && (
           <Pressable onPress={() => setPickerOpen(true)} hitSlop={8} style={{ marginRight: space(4) }}>
@@ -213,7 +231,30 @@ export default function GamesScreen() {
         <NotificationBell />
       </View>
 
-      {tab === 'home' ? (
+      <View style={s.searchRow}>
+        <Ionicons name="search" size={16} color={colors.textMuted} />
+        <TextInput ref={searchRef} value={q} onChangeText={searchLibrary}
+          accessibilityLabel={t('games.searchLibrary')} placeholder={t('games.searchLibrary')} placeholderTextColor={colors.textMuted}
+          style={s.searchInput} autoCorrect={false} returnKeyType="search" />
+        {q ? <Pressable accessibilityRole="button" accessibilityLabel={t('games.clearSearch')} onPress={() => setQ('')} style={s.clearSearch}>
+          <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+        </Pressable> : null}
+        {screen === 'all' ? (
+          <Pressable accessibilityRole="button" onPress={() => setSort(nextSort[sort])} hitSlop={8} style={s.sortBtn}>
+            <Ionicons name={sortIcon[sort]} size={15} color={colors.text} />
+            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 12 }}>{sortLabel[sort]}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      {libraryError ? (
+        <View style={s.loadNotice}>
+          <Text accessibilityRole="alert" style={font.body}>{t('games.libraryError')}</Text>
+          <Pressable accessibilityRole="button" onPress={refresh} style={s.clearSearch}>
+            <Text style={s.retryText}>{t('common.retry')}</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      {libraryError && !all ? null : screen === 'home' ? (
         lAll ? <View style={{ paddingTop: space(4) }}><SkeletonRow count={4} cardWidth={230} /><View style={{ height: space(6) }} /><SkeletonRow count={5} cardWidth={140} /></View>
         : (all ?? []).length === 0 ? EmptyLibrary : (
           <ScrollView contentContainerStyle={{ paddingBottom: space(10) }}>
@@ -264,7 +305,7 @@ export default function GamesScreen() {
             )}
           </ScrollView>
         )
-      ) : tab === 'playing' ? (
+      ) : screen === 'playing' ? (
         lAll ? <SkeletonGrid columns={numColumns} rows={3} itemWidth={itemWidth} /> : playing.length === 0 ? (
           <View style={s.empty}>
             <Ionicons name="game-controller-outline" size={44} color={colors.textMuted} />
@@ -295,16 +336,9 @@ export default function GamesScreen() {
         )
       ) : (
         <View style={{ flex: 1 }}>
-          <View style={s.searchRow}>
-            <Ionicons name="search" size={16} color={colors.textMuted} />
-            <TextInput ref={searchRef} value={q} onChangeText={setQ} placeholder={t('games.searchLibrary')} placeholderTextColor={colors.textMuted} style={[s.searchInput, { outlineStyle: 'none' } as any]} autoCorrect={false} />
-            {q ? <Pressable onPress={() => setQ('')} hitSlop={8}><Ionicons name="close-circle" size={16} color={colors.textMuted} /></Pressable> : null}
-            <Pressable onPress={() => setSort(nextSort[sort])} hitSlop={8} style={s.sortBtn}>
-              <Ionicons name={sortIcon[sort]} size={15} color={colors.text} />
-              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 12 }}> {sortLabel[sort]}</Text>
-            </Pressable>
-          </View>
-          {lAll ? <SkeletonGrid columns={numColumns} rows={4} itemWidth={itemWidth} /> : (all ?? []).length === 0 ? EmptyLibrary : (
+          {lAll ? <SkeletonGrid columns={numColumns} rows={4} itemWidth={itemWidth} /> : (all ?? []).length === 0 ? EmptyLibrary : items.length === 0 ? (
+            <View style={s.empty}><Text accessibilityLiveRegion="polite" style={font.muted}>{t('games.noMatches')}</Text></View>
+          ) : (
             <FlashList
               data={items}
               getItemType={(i) => i.kind}
@@ -358,8 +392,11 @@ const s = StyleSheet.create({
   tab: { ...font.h2, color: colors.textMuted },
   tabActive: { color: colors.text, borderBottomWidth: 2, borderBottomColor: colors.text, paddingBottom: 6 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: space(3), marginTop: space(2), paddingHorizontal: space(3), height: 38, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
-  searchInput: { flex: 1, color: colors.text, fontSize: 14 },
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: space(2), marginHorizontal: space(3), marginVertical: space(2), paddingHorizontal: space(3), minHeight: 44, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
+  searchInput: { flex: 1, minWidth: 0, minHeight: 44, color: colors.text, fontSize: 14 },
+  clearSearch: { minWidth: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+  loadNotice: { marginHorizontal: space(4), flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space(3) },
+  retryText: { ...font.body, color: colors.accent, fontWeight: '700' },
   sortBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceAlt, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5 },
   cover: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
   barTrack: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, backgroundColor: '#0007', borderBottomLeftRadius: radius.md, borderBottomRightRadius: radius.md, overflow: 'hidden' },

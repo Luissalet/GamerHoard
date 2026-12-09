@@ -10,10 +10,18 @@ En **Memoria central**, **Publicar juego** comparte el título, el estudio, la f
 
 Las direcciones de familia llevan directamente al juego, al juego del catálogo, al estudio o a la lista. **Relacionado en la familia** muestra resultados de la memoria central y abre su destino a través del Hub.
 
+## Buscar y preparar próximas partidas
+
+Busca por título desde **Inicio**. Los resultados aparecen en la misma pantalla. Al limpiar el campo recuperas Inicio.
+
+Añade juegos con **Añadir a próximas partidas** en sus fichas. En **Inicio** puedes reordenarlos, abrirlos, quitarlos e iniciar el primero. Al iniciarlo, el juego pasa a «Jugando», sale de la cola y la ficha abre las sesiones. Las exportaciones incluyen la cola de la biblioteca.
+
 ## REST y MCP
 
 | Operación | REST | MCP |
 | --- | --- | --- |
+| Consultar la cola | `GET /api/play-queue` | `gamer_play_queue` |
+| Cambiar la cola | `POST /api/play-queue/{id}` con `action` | `gamer_change_queue` |
 | Consultar sesiones | `GET /api/games/{id}/sessions` | `gamer_sessions` |
 | Guardar o editar una sesión | `POST /api/games/{id}/sessions` | `gamer_log_session` |
 | Consultar guías | `GET /api/games/{id}/guides` | `gamer_guides` |
