@@ -19,7 +19,7 @@ import { attachGameResource, detachGameResource, listGameResources, searchFamily
 import { readGameMemory, publishGameMemory } from './game-memory.mjs';
 import { watchWish, wishNews } from './wish-watch.mjs';
 import { publishCollection } from './collection-memory.mjs';
-import { gameDeliveries, pendingGameDeliveries, playProjects, resumeGameHandoff, sendGameHandoff } from './game-handoffs.mjs';
+import { gameDeliveries, pendingGameDeliveries, playProjects, readPurchaseProgress, resumeGameHandoff, sendGameHandoff } from './game-handoffs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.join(HERE, '..');
@@ -155,6 +155,10 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     const game = await gameById(req.params.id);
     res.json({ outputs: game.familyOutputs ?? [], deliveries: gameDeliveries(game), currency: game.wish?.currency ?? 'EUR' });
   }));
+  api.get('/games/:id/purchase-progress', async (req, res, next) => {
+    try { res.json(await readPurchaseProgress(await gameById(req.params.id), req.query.shipment)); }
+    catch (error) { next(toHttp(error)); }
+  });
   api.post('/games/:id/family-actions', async (req, res, next) => {
     try { res.json(await sendGameHandoff(library, await gameById(req.params.id), req.body)); }
     catch (error) { next(toHttp(error)); }

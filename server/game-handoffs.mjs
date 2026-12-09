@@ -18,6 +18,23 @@ function deliveryView(entry) {
   };
 }
 
+export async function readPurchaseProgress(game, uri) {
+  const purchase = (game.familyOutputs ?? []).find((row) => row.action === 'purchase' && row.result.uri === uri);
+  const target = purchase?.result.uri.match(/^hoard:\/\/(?:hermes|phileas)\/shipment\/(.+)$/);
+  if (!target) return { ok: false };
+  let shipment;
+  try { shipment = decodeURIComponent(target[1]); }
+  catch { return { ok: false }; }
+  const found = await callTool('hermes', 'shipment_purchase_lines', { shipment }, { timeoutS: 6 });
+  if (!found.ok) return { ok: false };
+  const order = found.data?.order;
+  const lines = (order?.lines ?? []).filter((line) => line.line_id === game.id || line.item?.uri === gameUri(game.id));
+  return {
+    ok: true, lines: lines.map(({ line_id, quantity, received, pending }) => ({ lineId: line_id, quantity, received, pending })),
+    result: purchase.result,
+  };
+}
+
 export function gameDeliveries(game) {
   return (game.familySends ?? []).map(deliveryView).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }

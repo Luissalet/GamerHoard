@@ -1,0 +1,46 @@
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { loadPurchaseProgress, type PurchaseQuantity } from './db/localapi';
+import { colors, font, space } from './theme';
+
+export function PurchaseProgress({ gameId, shipment }: { gameId: number; shipment: string }) {
+  const { t, i18n } = useTranslation();
+  const [lines, setLines] = useState<PurchaseQuantity[]>();
+  const [checking, setChecking] = useState(false);
+  const [error, setError] = useState(false);
+  const refresh = async () => {
+    setChecking(true);
+    setError(false);
+    try {
+      const result = await loadPurchaseProgress(gameId, shipment);
+      if (result.ok) setLines(result.lines);
+      else setError(true);
+    } catch { setError(true); }
+    finally { setChecking(false); }
+  };
+  const format = new Intl.NumberFormat(i18n.language);
+  return (
+    <View testID="purchase-progress" style={s.progress}>
+      <Pressable accessibilityRole="button" disabled={checking} onPress={() => void refresh()} style={s.action}>
+        <Text style={s.link}>{t(checking ? 'handoffs.checkingPurchase' : lines ? 'handoffs.refreshPurchase' : 'handoffs.checkPurchase')}</Text>
+      </Pressable>
+      {lines?.length === 0 ? <Text style={font.muted}>{t('handoffs.noPurchaseLines')}</Text> : null}
+      {lines?.map((line) => (
+        <View key={line.lineId} style={s.counts} accessibilityLiveRegion="polite">
+          <Text style={font.body}>{t('handoffs.ordered', { quantity: format.format(line.quantity) })}</Text>
+          <Text style={font.body}>{t('handoffs.receivedUnits', { quantity: format.format(line.received) })}</Text>
+          <Text style={font.body}>{t('handoffs.pendingUnits', { quantity: format.format(line.pending) })}</Text>
+        </View>
+      ))}
+      {error ? <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.purchaseError')}</Text> : null}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  progress: { paddingBottom: space(2), gap: space(1) },
+  counts: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2) },
+  action: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  link: { ...font.body, color: colors.accent, fontWeight: '700' },
+});

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { loadGameOutputs, loadPlayProjects, sendGameAction, type GameHandoff, type Reservation } from './db/localapi';
 import { openFamilyItem } from './familyOpen';
 import { GameDeliveryLog } from './GameDeliveryLog';
+import { PurchaseProgress } from './PurchaseProgress';
 import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';
 
@@ -108,14 +109,17 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId }: {
             ? <Text style={font.muted}>{t('handoffs.missingDelivery')}</Text> : null}
           {outputsQuery.error ? <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.outputsError')}</Text> : null}
           {outputsQuery.data?.outputs.filter((row) => !selectedKey || row.key === row.action + ':' + selectedKey).map((output) => (
-            <Pressable key={output.key} accessibilityRole="link" style={s.button} onPress={async () => {
-              setStatus(undefined);
-              if (!await openFamilyItem(output.result.uri, output.result.locator)) setStatus('openError');
-            }}>
-              <Text style={s.action}>{t('handoffs.open_' + output.action)}
-                {output.orderRef ? ' · ' + output.orderRef : output.start ? ' · ' + date.format(new Date(output.start)) : ''}
-              </Text>
-            </Pressable>
+            <React.Fragment key={output.key}>
+              <Pressable accessibilityRole="link" style={s.button} onPress={async () => {
+                setStatus(undefined);
+                if (!await openFamilyItem(output.result.uri, output.result.locator)) setStatus('openError');
+              }}>
+                <Text style={s.action}>{t('handoffs.open_' + output.action)}
+                  {output.orderRef ? ' · ' + output.orderRef : output.start ? ' · ' + date.format(new Date(output.start)) : ''}
+                </Text>
+              </Pressable>
+              {output.action === 'purchase' ? <PurchaseProgress gameId={gameId} shipment={output.result.uri} /> : null}
+            </React.Fragment>
           ))}
           {status ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('handoffs.' + status)}</Text> : null}
           <GameDeliveryLog gameId={gameId} deliveryId={deliveryId} onResume={() => setOutputVersion((value) => value + 1)}

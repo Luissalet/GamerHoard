@@ -811,3 +811,27 @@ test('changing order quantity keeps the purchase line and destination identity',
   const { deliveries } = (await call('GET', endpoint)).json;
   assert.equal(deliveries.find((row) => row.requestId === second.request_id).quantity, 5);
 });
+
+test('purchase progress reads partial receipts for the original game line', async () => {
+  const { id, tvdbId } = game;
+  const endpoint = '/api/games/' + tvdbId;
+  const ref = { uri: 'hoard://hermes/shipment/fictional%3Aparcel', locator: 'purchase-lines', revision: '1' };
+  hub.tools.track_purchase_lines = (args) => ({ status: 'done', request_id: args.request_id, result: ref, outputs: [], details: {} });
+  await call('POST', endpoint + '/family-actions', {
+    action: 'purchase', currency: 'EUR', orderRef: 'fictional-progress-order', quantity: 3,
+    project: { uri: 'hoard://atlas/project/fictional', revision: '1' }, scope: { sphere: 'personal' },
+  });
+  let received = 1;
+  hub.tools.shipment_purchase_lines = ({ shipment }) => {
+    assert.equal(shipment, 'fictional:parcel');
+    return { order: { lines: [
+      { line_id: id, quantity: 3, received, pending: 3 - received },
+      { line_id: 'another-game', quantity: 5, received: 5, pending: 0 },
+    ] } };
+  };
+  const partial = (await call('GET', endpoint + '/purchase-progress?shipment=' + encodeURIComponent(ref.uri))).json;
+  assert.deepEqual(partial, { ok: true, lines: [{ lineId: id, quantity: 3, received: 1, pending: 2 }], result: ref });
+  received = 3;
+  const complete = await callMcp('gamer_purchase_progress', { id, shipment: ref.uri });
+  assert.deepEqual(complete.lines, [{ lineId: id, quantity: 3, received: 3, pending: 0 }]);
+});

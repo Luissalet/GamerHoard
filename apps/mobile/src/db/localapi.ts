@@ -84,6 +84,11 @@ export type GameDelivery = {
   reservationKey?: string; start?: string; orderRef?: string; format?: string; retryable?: boolean;
   code?: string; jobId?: string; result?: FamilyRef; quantity?: number;
 };
+export type PurchaseQuantity = { lineId: string; quantity: number; received: number; pending: number };
+export const loadPurchaseProgress = (gameId: number, shipment: string) =>
+  request<{ ok: true; lines: PurchaseQuantity[] } | { ok: false }>(
+    'GET', '/api/games/' + gameId + '/purchase-progress?' + new URLSearchParams({ shipment }),
+  );
 export const loadPendingFamilySends = () =>
   request<{ deliveries: (GameDelivery & { gameId: string; title: string; tvdbId: number })[] }>('GET', '/api/family-actions/pending');
 type GameOutput = { key: string; action: GameHandoff; result: FamilyRef; orderRef?: string; start?: string };
