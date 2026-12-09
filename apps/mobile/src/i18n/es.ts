@@ -455,6 +455,10 @@ const es: Dict = {
     timesEp_other: 'Visto {{n}} veces',
   },
   history: {
+    search: 'Buscar un juego',
+    noMatches: 'Ninguna entrada coincide con este t?tulo.',
+    error: 'No se ha podido cargar el historial de juego.',
+    loading: 'Cargando el historial de juego?',
     title: 'Historial',
     empty: 'A\u00fan no hay nada: \u00a1marca algo como visto!',
     episode: 'Episodio',

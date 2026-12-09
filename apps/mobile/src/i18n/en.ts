@@ -453,6 +453,10 @@ const en = {
     timesEp_other: 'Watched {{n}} times',
   },
   history: {
+    search: 'Find a game',
+    noMatches: 'No entries match this game title.',
+    error: 'Could not load the play history.',
+    loading: 'Loading play history?',
     title: 'History',
     empty: 'Nothing here yet \u2014 log a play session!',
     episode: 'Episode',
