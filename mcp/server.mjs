@@ -9,7 +9,7 @@ import { attachGameResource, detachGameResource, listGameResources, searchFamily
 import { readGameMemory, publishGameMemory } from '../server/game-memory.mjs';
 import { watchWish, wishNews } from '../server/wish-watch.mjs';
 import { publishCollection } from '../server/collection-memory.mjs';
-import { changePlanWithAgenda, gameDeliveries, pendingGameDeliveries, playProjects, readPurchaseProgress, resumeGameHandoff, sendGameHandoff } from '../server/game-handoffs.mjs';
+import { changePlanWithAgenda, gameDeliveries, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, resumeGameHandoff, sendGameHandoff } from '../server/game-handoffs.mjs';
 import { publishGameSession, readGameSession } from '../server/session-memory.mjs';
 import { publishPlayActivity } from '../server/activity-memory.mjs';
 import { configure } from '../server/hoard-link.js';
@@ -130,7 +130,7 @@ export async function call(name, a = {}) {
     case 'gamer_add_from_catalog': return addFromCatalog(db, a);
     case 'gamer_update': { const { id, ...patch } = a; return db.update(id, patch); }
     case 'gamer_dlc': { const { id, ...patch } = a; return db.dlc(id, patch); }
-    case 'gamer_log_session': { const { id, ...session } = a; return db.logSession(id, session); }
+    case 'gamer_log_session': { const { id, ...session } = a; return logSessionWithAgenda(db, id, session); }
     case 'gamer_sessions': { const { id, ...filters } = a; return db.sessions(id, filters); }
     case 'gamer_session': return readGameSession(db, a.id, a.sessionId);
     case 'gamer_publish_session': return publishGameSession(db, a);

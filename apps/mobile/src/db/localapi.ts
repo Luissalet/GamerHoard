@@ -262,7 +262,7 @@ export class LocalApiSource extends MemorySource implements DataSource {
     return request('GET', `/api/games/${tvdbId}/achievements?${params}`);
   }
   async logSession(tvdbId: number, s: { minutes: number; playedAt?: string; notes?: string; sessionId?: string; planKey?: string }) {
-    await request('POST', `/api/games/${tvdbId}/sessions`, s);
+    return request<{ agendaQueued?: boolean }>('POST', `/api/games/${tvdbId}/sessions`, s);
     await this.getShowById(tvdbId);
   }
 

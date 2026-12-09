@@ -903,3 +903,35 @@ test('linked agenda updates queue alongside plan edits and reuse the confirmed a
   assert.equal(result.retryable, false);
   assert.equal(writes.length, 3);
 });
+
+test('recording a reserved session completes its confirmed family appointment once', async () => {
+  const { id, tvdbId } = game;
+  const endpoint = '/api/games/' + tvdbId;
+  const start = '2039-10-25T18:00:00.000Z';
+  await call('PUT', endpoint + '/play-plan', { create: true, plan: { start, minutes: 45 } });
+  const plan = (await call('GET', endpoint + '/reservation')).json.scheduled.find((row) => row.start === start);
+  const ref = { uri: 'hoard://people/reminder/fictional-played', locator: 'start', revision: '1' };
+  const writes = [];
+  hub.tools.agenda_put_milestone = (args) => {
+    writes.push(args);
+    return { status: 'done', request_id: args.request_id, result: ref, outputs: [], details: {} };
+  };
+  await call('POST', endpoint + '/family-actions', {
+    action: 'agenda', reservationKey: plan.key,
+    project: { uri: 'hoard://atlas/project/fictional', revision: '1' }, scope: { sphere: 'personal' },
+  });
+  const input = { id, sessionId: 'fictional-completed-agenda', planKey: plan.key, minutes: 39, playedAt: '2039-10-25T18:12:00Z' };
+  const logged = (await call('POST', endpoint + '/sessions', input)).json;
+  assert.equal(logged.agendaQueued, true);
+  const retried = await callMcp('gamer_log_session', input);
+  assert.equal(retried.created, false);
+  assert.equal(retried.agendaQueued, undefined);
+  for (let attempt = 0; attempt < 30 && writes.length < 2; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+  assert.deepEqual(writes.map((row) => row.payload.state), ['planned', 'done']);
+  assert.ok(writes.every((row) => row.payload.key === plan.key && row.payload.start === start && row.origin.uri === writes[0].origin.uri));
+  const result = (await call('GET', endpoint + '/reservation?key=' + plan.key)).json;
+  assert.equal(result.reservation.state, 'done');
+  assert.equal(result.played.minutes, 39);
+});

@@ -102,7 +102,7 @@ export interface DataSource {
   /** Shared library only: play sessions of one game and logging a new one. */
   getSessions?(tvdbId: number): Promise<GameSession[]>;
   getAchievements?(tvdbId: number, filters?: { unlocked?: boolean; query?: string; offset?: number; limit?: number }): Promise<SteamAchievements>;
-  logSession?(tvdbId: number, session: { minutes: number; playedAt?: string; notes?: string; sessionId?: string; planKey?: string }): Promise<void>;
+  logSession?(tvdbId: number, session: { minutes: number; playedAt?: string; notes?: string; sessionId?: string; planKey?: string }): Promise<void | { agendaQueued?: boolean }>;
   addShow(p: AddShow): Promise<void>;
   setShowNextAir(tvdbId: number, date: string | null, season: number | null, episode: number | null): Promise<void>;
   addMovie(p: AddMovie): Promise<void>;

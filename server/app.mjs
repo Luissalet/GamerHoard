@@ -19,7 +19,7 @@ import { attachGameResource, detachGameResource, listGameResources, searchFamily
 import { readGameMemory, publishGameMemory } from './game-memory.mjs';
 import { watchWish, wishNews } from './wish-watch.mjs';
 import { publishCollection } from './collection-memory.mjs';
-import { changePlanWithAgenda, gameDeliveries, pendingGameDeliveries, playProjects, readPurchaseProgress, resumeGameHandoff, sendGameHandoff } from './game-handoffs.mjs';
+import { changePlanWithAgenda, gameDeliveries, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, resumeGameHandoff, sendGameHandoff } from './game-handoffs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.join(HERE, '..');
@@ -227,7 +227,7 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     const body = { ...(req.body || {}) };
     if (!body.sessionId) body.sessionId = `web-${randomUUID()}`;
     if (!body.playedAt) body.playedAt = new Date().toISOString();
-    res.status(201).json(await library.logSession(game.id, body));
+    res.status(201).json(await logSessionWithAgenda(library, game.id, body));
   }));
   api.get('/games/:id/guides', async (req, res, next) => {
     try { res.json(await listGameGuides(await gameById(req.params.id))); }

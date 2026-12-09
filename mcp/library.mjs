@@ -382,13 +382,18 @@ export class Library {
   }
 
   async changePlayPlanWithFamily(id, input, options, prepare) {
+    return this.#editReservationWithFamily(id, options.create ? null : options.key, prepare,
+      (draft) => ({ plan: this.#changePlayPlan(draft, id, input, options) }));
+  }
+
+  #editReservationWithFamily(id, key, prepare, edit) {
     return this.#write((draft) => {
       const game = findGame(draft.db.games, id);
-      const before = options.create ? null : reservationOf(game, options.key);
-      const plan = this.#changePlayPlan(draft, id, input, options);
+      const before = key === null ? null : reservationOf(game, key);
+      const result = edit(draft);
       const after = before ? reservationOf(game, before.key) : null;
       const dispatch = after && before.revision !== after.revision ? prepare(game, after) : null;
-      return { plan, queued: dispatch ? this.#beginFamilySend(draft, game, dispatch) : null };
+      return { ...result, queued: dispatch ? this.#beginFamilySend(draft, game, dispatch) : null };
     });
   }
 
@@ -662,6 +667,11 @@ export class Library {
     draft.changed = true;
     return { gameId: g.id, dlc: item };
   }
+  async logSessionWithFamily(id, input, prepare) {
+    return this.#editReservationWithFamily(id, input.planKey || null, prepare,
+      (draft) => this.#logSession(draft, id, input));
+  }
+
   async logSession(id, input) { return this.#write(draft => this.#logSession(draft, id, input)); }
   #logSession(draft, id, { sessionId, minutes, playedAt, notes, planKey } = {}) {
     // Validate the complete input before looking up or changing any stored object.

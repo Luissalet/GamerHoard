@@ -49,6 +49,7 @@ export function SessionsCard({ gameId, planKey, onLogged }: { gameId: number; pl
   const [sessions, setSessions] = useState<GameSession[]>();
   const [loadError, setLoadError] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  const [agendaQueued, setAgendaQueued] = useState(false);
   const [minutes, setMinutes] = useState('');
   const [playedWhen, setPlayedWhen] = useState('');
   const [notes, setNotes] = useState('');
@@ -89,7 +90,9 @@ export function SessionsCard({ gameId, planKey, onLogged }: { gameId: number; pl
   const validEdit = Boolean(edit?.minutes.trim()) && Number.isFinite(editMinutes) && editMinutes >= 0;
 
   const save = async (session: SessionInput) => {
-    await data.logSession!(gameId, session);
+    setAgendaQueued(false);
+    const result = await data.logSession!(gameId, session);
+    setAgendaQueued(Boolean(result?.agendaQueued));
     await load();
     onLogged?.();
   };
@@ -155,6 +158,7 @@ export function SessionsCard({ gameId, planKey, onLogged }: { gameId: number; pl
       </Pressable>
       {planKey ? <Text style={font.muted}>{t('playPlan.logging')}</Text> : null}
       <SessionTimerControls key={gameId} gameId={gameId} notes={notes} planKey={planKey} onSave={saveNew} />
+      {agendaQueued ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('playPlan.agendaQueued')}</Text> : null}
       {saveError ? <Text accessibilityRole="alert" style={s.error}>{labels.saveError}</Text> : null}
       {loadError ? (
         <View style={s.row}>

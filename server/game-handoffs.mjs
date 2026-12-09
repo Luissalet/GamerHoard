@@ -85,10 +85,17 @@ const agendaQueue = new Map();
 const liveSends = new Map();
 
 export async function changePlanWithAgenda(library, id, input, options) {
-  const { plan, queued } = await library.changePlayPlanWithFamily(id, input, options, linkedAgendaDispatch);
-  if (!queued) return { plan };
+  return dispatchLinkedUpdate(library, id, await library.changePlayPlanWithFamily(id, input, options, linkedAgendaDispatch));
+}
+
+export async function logSessionWithAgenda(library, id, input) {
+  return dispatchLinkedUpdate(library, id, await library.logSessionWithFamily(id, input, linkedAgendaDispatch));
+}
+
+function dispatchLinkedUpdate(library, id, { queued, ...result }) {
+  if (!queued) return result;
   void runHandoff(library, id, queued).catch(() => undefined);
-  return { plan, agendaQueued: true };
+  return { ...result, agendaQueued: true };
 }
 
 function runHandoff(library, id, { entry, created = false }) {
