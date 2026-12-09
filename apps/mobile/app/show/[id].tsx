@@ -22,7 +22,7 @@ import { ShareButton } from '../../src/ShareButton';
 import { ListPickerModal } from '../../src/ListPickerModal';
 import { Fireworks } from '../../src/Fireworks';
 import { progress, categoryOf, type GameState } from '../../src/categories';
-import { familyWeb, FamilyArrival, FamilyNotice, FamilyRelated, FamilyText, RelatedJump, gameUri } from '../../src/FamilyRelated';
+import { familyWeb, focusSection, FamilyArrival, FamilyNotice, FamilyRelated, FamilyText, RelatedJump, gameUri } from '../../src/FamilyRelated';
 
 const addPayload = (g: ShowRow) => ({ tvdb_id: g.tvdb_id, title: g.title, poster: g.poster, tmdb_status: g.tmdb_status, total_episodes: g.total_episodes, network: g.network, last_aired_season: g.last_aired_season, last_aired_episode: g.last_aired_episode });
 const virtualGame = (id: number, d: Details): ShowRow => ({
@@ -39,21 +39,28 @@ const parseOwned = (json?: string | null): Set<string> => {
 };
 
 export default function GameDetail() {
-  const { id, family } = useLocalSearchParams<{ id: string; family?: string }>();
-  return <GameScreen key={id} id={id} family={family} />;
+  const { id, family, section } = useLocalSearchParams<{ id: string; family?: string; section?: string }>();
+  return <GameScreen key={id} id={id} family={family} section={section} />;
 }
 
-function GameScreen({ id, family }: { id: string; family?: string }) {
+function GameScreen({ id, family, section }: { id: string; family?: string; section?: string }) {
   const router = useRouter();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const gameId = Number(id) || 0;
   const [detailRetry, setDetailRetry] = useState(0);
   const relatedPanel = useRef<HTMLElement>(null);
+  const sessionsPanel = useRef<HTMLDivElement>(null);
+  const jumpToSessions = useCallback(() => {
+    if (sessionsPanel.current) focusSection(sessionsPanel.current);
+  }, []);
   const [relatedCount, setRelatedCount] = useState<number | null>(null);
   const { data: initial, loading, error } = useQuery((d) => d.getShowById(gameId), [id, detailRetry]);
   const [game, setGame] = useState<ShowRow | null>(null);
   const [inLibrary, setInLibrary] = useState(false);
+  useEffect(() => {
+    if (familyWeb && section === 'sessions' && inLibrary) jumpToSessions();
+  }, [inLibrary, section, jumpToSessions]);
   const [favorite, setFavorite] = useState(false);
   const [det, setDet] = useState<Details | null>(null);
   const [detLoading, setDetLoading] = useState(true);
@@ -238,7 +245,14 @@ function GameScreen({ id, family }: { id: string; family?: string }) {
             <Meta det={det} />
             {game.playtime_minutes ? <Text style={{ color: colors.accent, fontWeight: '700', marginTop: 2 }}>{t('gameDetail.yourHours', { h: Math.round((game.playtime_minutes || 0) / 60) })}</Text> : null}
             <Text style={[font.muted, { marginTop: 2 }]}>{inLibrary ? t('categories.' + cat) : t('gameDetail.notInLibrary')}</Text>
-            {inLibrary && tab === 'info' ? <RelatedJump count={relatedCount} panel={relatedPanel} /> : null}
+            {inLibrary && tab === 'info' ? (
+              <View style={s.sectionShortcuts}>
+                {familyWeb ? <Pressable accessibilityRole="button" onPress={jumpToSessions} style={s.sessionShortcut}>
+                  <Text style={s.shortcutText}>{t('sessions.title')}</Text>
+                </Pressable> : null}
+                <RelatedJump count={relatedCount} panel={relatedPanel} />
+              </View>
+            ) : null}
           </View>
         </View>
         </FamilyArrival>
@@ -289,7 +303,11 @@ function GameScreen({ id, family }: { id: string; family?: string }) {
               <NotesCard value={game.notes ?? null} onSave={saveNotes} />
               <Pressable onPress={() => setListPickerOpen(true)} style={{ padding: space(3), marginVertical: space(2) }}><Text style={[font.body, { color: colors.accent }]}>{t('lists.addTo')}</Text></Pressable>
               <ListPickerModal visible={listPickerOpen} target={{ kind: 'series', tvdb: gameId }} onEnsure={ensureInLibrary} onClose={() => setListPickerOpen(false)} />
-              {inLibrary ? <SessionsCard gameId={game.tvdb_id} onLogged={refreshGame} /> : null}
+              {inLibrary ? (
+                familyWeb ? React.createElement('div', { ref: sessionsPanel, tabIndex: -1, 'data-testid': 'sessions-section' },
+                  <SessionsCard gameId={game.tvdb_id} onLogged={refreshGame} />)
+                  : <SessionsCard gameId={game.tvdb_id} onLogged={refreshGame} />
+              ) : null}
               {inLibrary && familyWeb ? <GameGuides gameId={game.tvdb_id} /> : null}
               {inLibrary && familyWeb ? <GameMemory gameId={game.tvdb_id} uri={game.family_uri} /> : null}
               <StudioRow developers={det?.developers} publishers={det?.publishers} />
@@ -332,6 +350,9 @@ function GameScreen({ id, family }: { id: string; family?: string }) {
 }
 
 const s = StyleSheet.create({
+  sectionShortcuts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space(3) },
+  sessionShortcut: { alignSelf: 'flex-start', marginTop: space(2) },
+  shortcutText: { ...font.body, color: colors.accent, fontWeight: '700' },
   center: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   hero: { position: 'absolute', top: 0, left: 0, right: 0, height: 340 },
   fade: { position: 'absolute', top: 250, left: 0, right: 0, height: 90, backgroundColor: colors.bg, opacity: 0.65 },

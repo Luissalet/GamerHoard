@@ -37,7 +37,7 @@ export default function HistoryScreen() {
     return grouped;
   }, [filtered]);
   useCopilotView('history', {
-    view: { query }, visibleIds: [...new Set(filtered.flatMap((row) => row.show_tvdb ? [row.show_tvdb] : []))].slice(0, 20),
+    view: { query, entries: filtered.length },
   }, [query, filtered]);
 
   return (
@@ -79,7 +79,7 @@ export default function HistoryScreen() {
               const target = item.show_tvdb ? `/show/${item.show_tvdb}` : null;
               return (
                 <Pressable accessibilityRole={target ? 'link' : undefined} style={s.row} disabled={!target}
-                  onPress={() => item.show_tvdb && router.push({ pathname: '/show/[id]', params: { id: String(item.show_tvdb) } })}>
+                  onPress={() => item.show_tvdb && router.push({ pathname: '/show/[id]', params: { id: String(item.show_tvdb), section: item.kind === 'game' ? 'sessions' : undefined } })}>
                   <Image source={{ uri: item.poster ?? posterFor(item.title) }} style={s.poster} contentFit="cover" />
                   <View style={{ flex: 1, marginLeft: space(3) }}>
                     <Text style={font.h2} numberOfLines={1}>{item.title}</Text>

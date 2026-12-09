@@ -46,6 +46,7 @@ export function SessionTimerControls({ gameId, notes, onSave }: {
   }, [key]);
 
   const running = !!timer && timer.runningSince !== null;
+  const toggleLabel = running ? labels.pause : timer ? labels.resume : labels.start;
   useEffect(() => {
     if (!running) return;
     setNow(Date.now());
@@ -98,9 +99,9 @@ export function SessionTimerControls({ gameId, notes, onSave }: {
         </View>
       ) : null}
       <View style={s.line}>
-        <Pressable accessibilityRole="button" disabled={!ready || busy} onPress={toggle} style={s.button}>
+        <Pressable accessibilityRole="button" accessibilityLabel={toggleLabel} disabled={!ready || busy} onPress={toggle} style={s.button}>
           <Ionicons name={running ? 'pause-outline' : timer ? 'play-outline' : 'timer-outline'} color={colors.text} size={19} />
-          <Text style={s.control}>{running ? labels.pause : timer ? labels.resume : labels.start}</Text>
+          <Text style={s.control}>{toggleLabel}</Text>
         </Pressable>
         {timer ? (
           <Pressable accessibilityRole="button" disabled={busy} onPress={save} style={[s.button, s.primary]}>

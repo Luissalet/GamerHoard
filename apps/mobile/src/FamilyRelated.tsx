@@ -22,7 +22,7 @@ function loadScript(src: string) {
 export const gameUri = (id: number | string) => 'hoard://gamerhoard/game/' + encodeURIComponent(String(id));
 
 type RelatedElement = HTMLElement & { state?: string; data?: { items?: unknown[]; reason?: string } };
-function scrollTo(element: HTMLElement) {
+export function focusSection(element: HTMLElement) {
   element.scrollIntoView({
     block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
   });
@@ -39,7 +39,7 @@ export function FamilyArrival({ active, title, children }: React.PropsWithChildr
     element.setAttribute('data-hoard-arrived', '');
     element.style.outline = '2px solid ' + colors.accent;
     element.style.outlineOffset = '-2px';
-    scrollTo(element);
+    focusSection(element);
     const clear = () => {
       element.removeAttribute('data-hoard-arrived');
       element.style.removeProperty('outline');
@@ -79,7 +79,7 @@ export function RelatedJump({ count, panel }: { count: number | null; panel: Rea
   const { t } = useTranslation();
   if (!familyWeb) return null;
   return (
-    <Pressable accessibilityRole="button" onPress={() => { if (panel.current) scrollTo(panel.current); }} style={{ alignSelf: 'flex-start', marginTop: space(2) }}>
+    <Pressable accessibilityRole="button" onPress={() => { if (panel.current) focusSection(panel.current); }} style={{ alignSelf: 'flex-start', marginTop: space(2) }}>
       <Text style={linkStyle}>{count ? t('family.relatedCount', { count }) : t('family.related')}</Text>
     </Pressable>
   );
