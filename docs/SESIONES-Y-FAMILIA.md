@@ -30,7 +30,9 @@ Añade juegos con **Añadir a próximas partidas** en sus fichas. En **Inicio** 
 
 ## Colecciones de juegos
 
-En la ficha de un juego, **Añadir a lista** permite incluirlo en una colección nueva o existente. Las colecciones de juegos se guardan en la biblioteca compartida y se incluyen en su copia. Puedes abrirlas desde Perfil, cambiar su nombre, quitar juegos y eliminar la colección. Las listas antiguas siguen en el navegador. **Copiar juegos a la biblioteca compartida** crea una colección con los juegos que figuran en la biblioteca.
+En la ficha de un juego, **Guardar en lista** permite incluirlo en una colección nueva o existente. Las colecciones de juegos se guardan en la biblioteca compartida y se incluyen en su copia. Puedes abrirlas desde Perfil, cambiar su nombre, quitar juegos y eliminar la colección. Las listas antiguas siguen en el navegador. **Copiar juegos a la biblioteca compartida** crea una colección con los juegos que figuran en la biblioteca.
+
+Abre **Colecciones** desde Inicio para ver las colecciones compartidas o crear una vacía. Al crearla se abre su ficha. Puedes añadirle juegos desde sus fichas.
 
 **Publicar colección en la memoria central** comparte su nombre, los juegos que contiene y sus direcciones. Si cambias la colección, vuelve a publicar para actualizar la misma entrada. **Copiar dirección de familia** permite abrir directamente la colección incluso si todavía no has publicado.
 

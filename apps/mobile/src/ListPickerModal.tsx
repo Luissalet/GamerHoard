@@ -103,7 +103,7 @@ export function ListPickerModal({ visible, target, onEnsure, onClose }: {
               {lists.map((l) => {
                 const on = membership.has(l.id);
                 return (
-                  <Pressable key={l.id} accessibilityRole="button" accessibilityState={{ selected: on }} style={s.row} onPress={() => toggle(l)} disabled={busy != null}>
+                  <Pressable key={l.id} accessibilityRole="checkbox" aria-checked={on} style={s.row} onPress={() => toggle(l)} disabled={busy != null}>
                     <View style={{ flex: 1 }}>
                       <Text style={font.h2} numberOfLines={1}>{l.name?.trim() || t('profile.untitledList')}</Text>
                       <Text style={font.muted}>{t(l.item_count === 1 ? 'profile.items_one' : 'profile.items_other', { n: l.item_count })}</Text>

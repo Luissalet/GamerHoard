@@ -532,6 +532,10 @@ const es: Dict = {
     title: 'Cronómetros activos', running: 'En marcha', paused: 'En pausa', open: 'Abrir cronómetro de {{title}}',
   },
   collections: {
+    title: 'Colecciones', name: 'Nombre de la colección', create: 'Crear', creating: 'Creando…',
+    loading: 'Cargando colecciones…', empty: 'Crea una colección aquí o añade un juego desde su ficha.',
+    games_one: '{{n}} juego', games_other: '{{n}} juegos',
+    webOnly: 'Abre la biblioteca web compartida para usar las colecciones.',
     shared: 'Biblioteca compartida', rename: 'Cambiar nombre de la lista', copyList: 'Copiar juegos a la biblioteca compartida',
     copyingList: 'Copiando juegos…', removeGame: 'Quitar {{title}}',
     publish: 'Publicar colección en la memoria central', republish: 'Actualizar publicación', publishing: 'Publicando colección…',

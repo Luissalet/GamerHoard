@@ -323,6 +323,9 @@ export default function GamesScreen() {
             <Pressable accessibilityRole="link" style={s.homeAction} onPress={() => router.push('/wishlist')}>
               <Text style={s.retryText}>{t('wish.title')}</Text>
             </Pressable>
+            <Pressable accessibilityRole="link" style={s.homeAction} onPress={() => router.push('/collections')}>
+              <Text style={s.retryText}>{t('collections.title')}</Text>
+            </Pressable>
           </View>
           {manualOpen ? (
             <View style={s.manualEntry}>

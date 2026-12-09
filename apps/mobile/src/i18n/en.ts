@@ -530,6 +530,10 @@ const en = {
     title: 'Active timers', running: 'Running', paused: 'Paused', open: 'Open timer for {{title}}',
   },
   collections: {
+    title: 'Collections', name: 'Collection name', create: 'Create', creating: 'Creating…',
+    loading: 'Loading collections…', empty: 'Create a collection here or add a game from its details.',
+    games_one: '{{n}} game', games_other: '{{n}} games',
+    webOnly: 'Open the shared web library to use game collections.',
     shared: 'Shared library', rename: 'Rename list', copyList: 'Copy games to shared library',
     copyingList: 'Copying games…', removeGame: 'Remove {{title}}',
     publish: 'Publish collection to central memory', republish: 'Update publication', publishing: 'Publishing collection…',
