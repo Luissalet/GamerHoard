@@ -632,6 +632,46 @@ test('family corrections and replays return durable references to the original r
   assert.deepEqual(await invoke('family_delivery_get', { request_id: 'incoming-replay' }), attached);
 });
 
+test('a session keeps distinct replays and updates the same replay in place', async () => {
+  const { id, tvdbId } = game;
+  const endpoint = '/api/games/' + tvdbId;
+  await call('PUT', endpoint + '/play-plan', { plan: { start: '2031-06-02T18:00:00Z', minutes: 45 } });
+  const { key } = (await call('GET', endpoint + '/reservation')).json.reservation;
+  const sessionId = 'multiple-replays';
+  await call('POST', endpoint + '/sessions', { sessionId, planKey: key, minutes: 37, playedAt: '2031-06-02T18:03:00Z' });
+  const played = (await call('GET', endpoint + '/reservation?key=' + key)).json.played;
+  const session = { uri: played.uri, locator: 'turns', revision: 'before' };
+  const first = { uri: 'hoard://silver/battle/fictional-battle', locator: 'opening', revision: '1' };
+  const second = { ...first, locator: 'finale' };
+  const deliver = (request_id, replay, turns) => callMcp('attach_game_replay', {
+    v: 1, request_id, flow_id: sessionId, origin: replay, scope: { sphere: 'personal' },
+    project: { uri: 'hoard://atlas/project/fictional', revision: '1' }, payload: { session, replay, turns },
+  });
+  await deliver('replay-first', first, []);
+  await deliver('replay-second', second, []);
+  const updated = { ...first, revision: '2' };
+  const turns = [{ index: 4, source: { ...updated, locator: 'turn:4' } }];
+  const done = await deliver('replay-updated', updated, turns);
+  assert.equal(done.status, 'done');
+  assert.equal(done.result.uri, session.uri);
+  assert.equal(done.result.locator, session.locator);
+  assert.deepEqual(await deliver('replay-updated', updated, turns), done);
+  const expected = [{ ref: updated, turns, origin: updated }, { ref: second, turns: [], origin: second }];
+  const view = (await call('GET', endpoint + '/reservation?key=' + key)).json.played;
+  assert.deepEqual(view.replays, expected);
+  assert.deepEqual(view.replay, expected[0]);
+  const params = new URLSearchParams({ game: id, session: sessionId });
+  assert.deepEqual((await call('GET', '/api/sessions/entry?' + params)).json.replays, expected);
+  assert.deepEqual((await callMcp('gamer_session', { id, sessionId })).replays, expected);
+  const { Library } = await import('../mcp/library.mjs');
+  const backup = path.join(root, 'multiple-replays.json');
+  const restored = new Library(path.join(root, 'replay-restore.json'));
+  await made.library.exportTo(backup);
+  await restored.importFrom(backup);
+  const archived = (await restored.games()).flatMap((row) => row.sessions ?? []).find((row) => row.sessionId === sessionId);
+  assert.deepEqual(archived.replays, expected);
+});
+
 test('family sends use the shared envelope and preserve each confirmed destination', async () => {
   const { id, tvdbId } = game;
   const endpoint = '/api/games/' + tvdbId;

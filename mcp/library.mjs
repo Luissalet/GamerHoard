@@ -73,7 +73,8 @@ export function reservationView(game, key) {
     reservation, history, currentKey: current?.key ?? null,
     familyUri: reservation ? planUri(game.id) + '#' + encodeURIComponent(reservation.key) : null,
     played: played ? { gameId: game.id, sessionId: played.sessionId, playedAt: played.playedAt,
-      minutes: played.minutes, planned: played.planned, uri: sessionUri(game.id, played.sessionId), replay: played.replay } : null,
+      minutes: played.minutes, planned: played.planned, uri: sessionUri(game.id, played.sessionId),
+      replay: played.replay, replays: played.replays } : null,
   };
 }
 
@@ -365,7 +366,13 @@ export class Library {
     const game = draft.db.games.find((row) => row.id === target.game);
     const played = game?.sessions?.find((row) => row.sessionId === target.session);
     if (!played) return 'session_missing';
-    played.replay = { ref: replay, turns, origin };
+    const attached = { ref: replay, turns, origin };
+    const replays = played.replays?.length ? played.replays : played.replay ? [played.replay] : [];
+    const index = replays.findIndex(({ ref }) => ref.uri === replay.uri && (ref.locator ?? '') === (replay.locator ?? ''));
+    if (index < 0) replays.push(attached);
+    else replays[index] = attached;
+    played.replays = replays;
+    played.replay = attached;
     return { uri: sessionUri(game.id, played.sessionId), ...(session.locator ? { locator: session.locator } : {}), revision: familyFingerprint(played) };
   }
 
@@ -874,6 +881,7 @@ export class Library {
         const importedSession = this.#logSession(draft, outcome.game.id, session).session;
         if (session.planned?.key) importedSession.planned = session.planned;
         if (session.replay?.ref?.uri) importedSession.replay = session.replay;
+        if (Array.isArray(session.replays)) importedSession.replays = session.replays.filter((replay) => replay?.ref?.uri);
         existingSessionIds.add(sessionId);
       }
     }

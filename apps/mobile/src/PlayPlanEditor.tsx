@@ -196,7 +196,7 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
             onPress={() => router.push({ pathname: '/journal', params: { game: played.gameId, session: played.sessionId } })}>
             <Text style={s.link}>{t('playPlan.openPlayed')}</Text>
           </Pressable>
-          {played.replay ? <ReplayLinks replay={played.replay} /> : null}
+          <ReplayLinks session={played} />
           {!adding ? (
             <Pressable accessibilityRole="button" style={s.action} onPress={() => startNew(planned)}>
               <Text style={s.link}>{t('playPlan.repeatReservation')}</Text>

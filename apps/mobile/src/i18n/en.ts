@@ -576,7 +576,7 @@ const en = {
     agenda: 'Planned sessions', empty: 'Schedule a session from a game’s details to see it here.',
     openPlan: 'Open plan for {{title}}', openTimer: 'Open timer for {{title}}', timer: 'Open timer',
     summary: '{{date}} · {{minutes}} min',
-    replay: 'Open replay', turn: 'Turn {{number}}', openError: 'The family link could not be opened.',
+    replay: 'Open replay', replayNumber: 'Open replay {{number}}', turn: 'Turn {{number}}', openError: 'The family link could not be opened.',
     logReserved: 'Log this planned session', logging: 'This session will be linked to the reservation.',
     expected: 'Planned: {{date}} · {{minutes}} min', actual: 'Played: {{date}} · {{minutes}} min', openPlayed: 'Open played session',
     title: 'Schedule a play session', when: 'Date and time', minutes: 'Minutes', save: 'Save plan',

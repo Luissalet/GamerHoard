@@ -23,7 +23,7 @@ export const deliveryTools = [
   },
   {
     name: 'attach_game_replay',
-    description: 'Adjuntar a una partida jugada su repetición y los turnos destacados.',
+    description: 'Adjuntar o actualizar una repetición y sus turnos destacados en una partida jugada. Conserva las otras repeticiones de la sesión.',
     inputSchema: envelope({
       type: 'object', properties: { session: ref, replay: ref, turns: {
         type: 'array', items: {

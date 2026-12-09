@@ -32,7 +32,8 @@ export interface RecentRow { id: number; kind: string; title: string; season: nu
 /** One logged play session (shared library only). */
 export type FamilyRef = { uri: string; locator?: string; revision: string };
 export type SessionReplay = { ref: FamilyRef; turns: { index: number; source: FamilyRef; at_ms?: number }[] };
-export interface GameSession { sessionId: string; minutes: number; playedAt: string; notes?: string; planned?: PlannedSession; replay?: SessionReplay }
+export interface SessionReplays { replay?: SessionReplay; replays?: SessionReplay[] }
+export interface GameSession extends SessionReplays { sessionId: string; minutes: number; playedAt: string; notes?: string; planned?: PlannedSession }
 export interface SteamAchievement { apiName: string; name?: string; description?: string; unlocked: boolean; unlockedAt?: string | null }
 export interface SteamAchievements {
   gameId: string; title: string; syncedAt: string | null; available: boolean;
