@@ -474,6 +474,12 @@ const es: Dict = {
     timesEp_one: 'Visto {{n}} veces',
     timesEp_other: 'Visto {{n}} veces',
   },
+  journal: {
+    title: 'Diario de partidas', shortTitle: 'Diario', gameDiary: 'Diario del juego', back: 'Volver',
+    query: 'Buscar títulos y notas', from: 'Desde', to: 'Hasta', apply: 'Aplicar filtros', clear: 'Limpiar filtros',
+    allGames: 'Todos los juegos', empty: 'Ninguna sesión coincide con estos filtros.', range: '{{from}}–{{to}} de {{total}} sesiones',
+    previous: 'Página anterior', next: 'Página siguiente', webOnly: 'El diario está disponible en la biblioteca web compartida.',
+  },
   history: {
     search: 'Buscar un juego',
     noMatches: 'Ninguna entrada coincide con este título.',

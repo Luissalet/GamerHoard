@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useRouter } from 'expo-router';
+import { familyWeb } from './FamilyRelated';
 import { colors, space, font, radius } from './theme';
 import { data, type GameSession } from './db';
 import { localDay, localHm } from './dates';
@@ -41,6 +43,7 @@ function SessionFields({ minutes, notes, onMinutes, onNotes }: {
 
 export function SessionsCard({ gameId, onLogged }: { gameId: number; onLogged?: () => void }) {
   const { t, i18n } = useTranslation();
+  const router = useRouter();
   const labels = copy[i18n.language.startsWith('es') ? 'es' : 'en'];
   const [sessions, setSessions] = useState<GameSession[]>();
   const [loadError, setLoadError] = useState(false);
@@ -111,7 +114,13 @@ export function SessionsCard({ gameId, onLogged }: { gameId: number; onLogged?: 
 
   return (
     <View style={s.card} testID="sessions-card">
-      <Text style={font.h2}>{t('sessions.title')}</Text>
+      <View style={s.actions}>
+        <Text style={[font.h2, s.notes]}>{t('sessions.title')}</Text>
+        {familyWeb ? <Pressable accessibilityRole="link" style={s.action} onPress={() =>
+          router.push({ pathname: '/journal', params: { game: String(gameId) } })}>
+          <Text style={s.actionText}>{t('journal.gameDiary')}</Text>
+        </Pressable> : null}
+      </View>
       <SessionFields minutes={minutes} notes={notes} onMinutes={setMinutes} onNotes={setNotes} />
       <Pressable accessibilityRole="button" style={[s.btn, !valid && s.disabled]} onPress={() => submit('new')} disabled={!valid || busy}>
         <Text style={s.btnText}>{t('sessions.log')}</Text>

@@ -121,8 +121,8 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
   }));
   api.get('/games/:id/sessions', route(async (req, res) => {
     const game = await gameById(req.params.id);
-    const { from, to, limit } = req.query;
-    res.json(await library.sessions(game.id, { from, to, limit }));
+    const { from, to, limit, offset, q } = req.query;
+    res.json(await library.sessions(game.id, { from, to, limit, offset, query: q }));
   }));
   api.post('/games/:id/sessions', route(async (req, res) => {
     const game = await gameById(req.params.id);
@@ -195,8 +195,9 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
   }));
 
   api.get('/sessions', route(async (req, res) => {
-    const { from, to, limit } = req.query;
-    const found = await library.sessions(undefined, { from, to, limit });
+    const { from, to, limit, offset, q, game } = req.query;
+    const id = game === undefined ? undefined : (await gameById(game)).id;
+    const found = await library.sessions(id, { from, to, limit, offset, query: q });
     const games = new Map((await library.games()).map((g) => [g.id, g]));
     res.json({ ...found, sessions: found.sessions.map((s) => ({ ...s, tvdbId: games.has(s.gameId) ? tvdbIdOf(games.get(s.gameId)) : null, coverUrl: games.get(s.gameId)?.coverUrl ?? null })) });
   }));

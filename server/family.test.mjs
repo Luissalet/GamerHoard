@@ -409,3 +409,21 @@ test('a published play report opens the same dates and sends aggregate data thro
     assert.doesNotMatch(item.text, /Invented private line/);
   }
 });
+
+test('the journal searches all session notes and pages filtered results consistently in REST and MCP', async () => {
+  const endpoint = '/api/games/' + game.tvdbId + '/sessions';
+  for (const [sessionId, playedAt, notes] of [
+    ['journal-one', '2026-03-03T10:00:00Z', 'Fictional brújula'],
+    ['journal-two', '2026-03-04T10:00:00Z', 'Brújula in the cave'],
+    ['journal-outside', '2026-03-01T10:00:00Z', 'Another brújula'],
+    ['journal-unmatched', '2026-03-05T10:00:00Z', 'Unrelated entry'],
+  ]) await call('POST', endpoint, { sessionId, playedAt, notes, minutes: 20 });
+  const result = await callMcp('gamer_sessions', { id: game.id, from: '2026-03-02', to: '2026-03-05', query: 'brujula', limit: 1, offset: 0 });
+  assert.equal(result.total, 2);
+  assert.equal(result.minutes, 40);
+  assert.equal(result.nextOffset, 1);
+  assert.deepEqual(result.sessions.map((session) => session.sessionId), ['journal-two']);
+  const next = (await call('GET', '/api/sessions?game=' + game.tvdbId + '&q=brujula&from=2026-03-02&to=2026-03-05&limit=1&offset=1')).json;
+  assert.equal(next.nextOffset, null);
+  assert.deepEqual(next.sessions.map((session) => session.sessionId), ['journal-one']);
+});

@@ -387,16 +387,24 @@ export class Library {
     draft.changed = true;
     return { gameId: game.id, session: updated, created: !previous, playtimeMinutes: game.playtimeMinutes };
   }
-  async sessions(id, { from, to, limit = 50 } = {}) {
+  async sessions(id, { from, to, query, offset, limit = 50 } = {}) {
     const fromDate = from === undefined ? undefined : filterDate(from, 'from');
     const toDate = to === undefined ? undefined : filterDate(to, 'to', true);
     if (fromDate && toDate && fromDate > toDate) throw new Error('from no puede ser posterior a to');
-    const pageSize = finite(limit, 'limit', 1, 500) ?? 50;
+    const pageSize = Math.floor(finite(limit, 'limit', 1, 500) ?? 50);
+    const start = Math.max(0, Math.floor(Number(offset) || 0));
+    const normalize = (value) => str(value).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    const term = normalize(query);
     const games = id === undefined ? await this.games() : [await this.find(id)];
     const items = games.flatMap(game => (Array.isArray(game.sessions) ? game.sessions : []).map(session => ({ ...session, gameId: game.id, title: game.title })))
-      .filter(s => (!fromDate || s.playedAt >= fromDate) && (!toDate || s.playedAt <= toDate))
+      .filter(s => (!fromDate || s.playedAt >= fromDate) && (!toDate || s.playedAt <= toDate) &&
+        (!term || normalize(s.title).includes(term) || normalize(s.notes).includes(term)))
       .sort((a, b) => b.playedAt.localeCompare(a.playedAt));
-    return { ...(id === undefined ? {} : { gameId: games[0].id, playtimeMinutes: games[0].playtimeMinutes, state: games[0].state }), total: items.length, minutes: items.reduce((sum, s) => sum + s.minutes, 0), sessions: items.slice(0, pageSize) };
+    return {
+      ...(id === undefined ? {} : { gameId: games[0].id, playtimeMinutes: games[0].playtimeMinutes, state: games[0].state }),
+      total: items.length, minutes: items.reduce((sum, s) => sum + s.minutes, 0), sessions: items.slice(start, start + pageSize),
+      ...(offset === undefined ? {} : { nextOffset: start + pageSize < items.length ? start + pageSize : null }),
+    };
   }
   async stats() {
     const games = await this.games();

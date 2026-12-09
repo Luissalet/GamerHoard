@@ -26,6 +26,10 @@ Busca por título desde **Inicio**. Los resultados aparecen en la misma pantalla
 
 Añade juegos con **Añadir a próximas partidas** en sus fichas. En **Inicio** puedes reordenarlos, abrirlos, quitarlos e iniciar el primero. Al iniciarlo, el juego pasa a «Jugando», sale de la cola y la ficha abre las sesiones. Las exportaciones incluyen la cola de la biblioteca.
 
+## Diario de partidas
+
+Abre **Diario** desde el historial o **Diario del juego** desde la ficha. Busca por título o nota, elige fechas y pasa de página para encontrar sesiones antiguas. Los filtros de fecha del diario siguen la hora local del navegador.
+
 ## Actividad reciente
 
 En **Estadísticas**, elige los últimos 7, 30 o 90 días para ver las sesiones registradas, el tiempo por día y los juegos con más tiempo en ese periodo. Las fechas se agrupan en UTC. Pulsa un juego para ir directamente a sus sesiones.
@@ -47,6 +51,7 @@ En **Estadísticas**, elige los últimos 7, 30 o 90 días para ver las sesiones 
 | Consultar actividad por periodo | `GET /api/activity?from={inicio}&to={fin}` | `gamer_activity` |
 | Consultar la cola | `GET /api/play-queue` | `gamer_play_queue` |
 | Cambiar la cola | `POST /api/play-queue/{id}` con `action` | `gamer_change_queue` |
+| Buscar y paginar el diario | `GET /api/sessions` con `q`, `game`, `from`, `to`, `offset` y `limit` | `gamer_sessions` |
 | Consultar sesiones | `GET /api/games/{id}/sessions` | `gamer_sessions` |
 | Guardar o editar una sesión | `POST /api/games/{id}/sessions` | `gamer_log_session` |
 | Consultar guías | `GET /api/games/{id}/guides` | `gamer_guides` |

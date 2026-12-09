@@ -472,6 +472,12 @@ const en = {
     timesEp_one: 'Watched {{n}} times',
     timesEp_other: 'Watched {{n}} times',
   },
+  journal: {
+    title: 'Play journal', shortTitle: 'Journal', gameDiary: 'Game journal', back: 'Back',
+    query: 'Find titles and notes', from: 'From', to: 'To', apply: 'Apply filters', clear: 'Clear filters',
+    allGames: 'All games', empty: 'No sessions match these filters.', range: '{{from}}–{{to}} of {{total}} sessions',
+    previous: 'Previous page', next: 'Next page', webOnly: 'The journal is available in the shared web library.',
+  },
   history: {
     search: 'Find a game',
     noMatches: 'No entries match this game title.',
