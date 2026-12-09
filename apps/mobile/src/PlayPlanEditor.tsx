@@ -10,6 +10,14 @@ import { useQuery } from './useData';
 import { ReplayLinks } from './ReplayLinks';
 import { GameHandoffs } from './GameHandoffs';
 
+function nextWeeklySlot(start: string) {
+  const next = new Date(start);
+  const elapsed = Date.now() - next.getTime();
+  next.setDate(next.getDate() + 7 * (Math.max(0, Math.floor(elapsed / (7 * 86_400_000))) + 1));
+  if (next.getTime() <= Date.now()) next.setDate(next.getDate() + 7);
+  return localDay(next.toISOString()) + 'T' + localHm(next.toISOString());
+}
+
 export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase }: {
   gameId: number; selectedKey?: string; deliveryId?: string; focusPurchase?: boolean;
 }) {
@@ -22,10 +30,14 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
   const [when, setWhen] = useState('');
   const [duration, setDuration] = useState('60');
   const [adding, setAdding] = useState(false);
-  const startNew = () => {
+  const dateInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (adding) dateInput.current?.focus();
+  }, [adding]);
+  const startNew = (source?: PlayPlan) => {
     setAdding(true);
-    setWhen('');
-    setDuration('60');
+    setWhen(source ? nextWeeklySlot(source.start) : '');
+    setDuration(String(source?.minutes ?? 60));
   };
   const cancelNew = () => {
     setAdding(false);
@@ -116,7 +128,7 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
       {data && !error && showEditor ? (
         <>
           {!adding && !selectedKey && plan ? (
-            <Pressable accessibilityRole="button" style={s.action} onPress={startNew}>
+            <Pressable accessibilityRole="button" style={s.action} onPress={() => startNew()}>
               <Text style={s.link}>{t('playPlan.addAnother')}</Text>
             </Pressable>
           ) : null}
@@ -124,7 +136,7 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
           <View style={s.fields}>
             <View style={s.date}>
               <Text style={font.muted}>{t('playPlan.when')}</Text>
-              <input type="datetime-local" value={when} aria-label={t('playPlan.when')} style={inputStyle}
+              <input ref={dateInput} type="datetime-local" value={when} aria-label={t('playPlan.when')} style={inputStyle}
                 disabled={busy} onChange={(event) => setWhen(event.target.value)} />
             </View>
             <View style={s.duration}>
@@ -166,6 +178,11 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
             <Text style={s.link}>{t('playPlan.openPlayed')}</Text>
           </Pressable>
           {played.replay ? <ReplayLinks replay={played.replay} /> : null}
+          {!adding ? (
+            <Pressable accessibilityRole="button" style={s.action} onPress={() => startNew(planned)}>
+              <Text style={s.link}>{t('playPlan.repeatReservation')}</Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
       {data?.scheduled.length && (data.scheduled.length > 1 || data.scheduled[0].key !== reservation?.key) ? (

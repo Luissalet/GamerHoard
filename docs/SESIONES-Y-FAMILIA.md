@@ -44,7 +44,7 @@ En la ficha, **Programar partida** reserva la próxima sesión del juego. Indica
 
 La agenda de la familia recoge las reservas de Gamer Hoard mientras la aplicación está en marcha. Cada entrada incluye el juego, la hora y la duración prevista. Al abrir la entrada llegas a **Programar partida** en su ficha.
 
-**Historial de reservas** conserva las reservas jugadas y canceladas cuando programas otra partida. Pulsa una fecha para abrir esa reserva y, si se jugó, ver su sesión y repetición. Las reservas se incluyen en la copia de la biblioteca.
+**Historial de reservas** conserva las reservas jugadas y canceladas cuando programas otra partida. Pulsa una fecha para abrir esa reserva y, si se jugó, ver su sesión y repetición. **Repetir reserva** propone la misma duración y el próximo día de la semana a la misma hora. Puedes editar la propuesta antes de guardar una reserva independiente. Las reservas se incluyen en la copia de la biblioteca.
 
 **Registrar esta partida reservada** abre las sesiones de juego. Guarda los minutos manualmente o con el cronómetro. La ficha muestra la hora prevista, la real y el enlace a la partida del diario.
 

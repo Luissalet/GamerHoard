@@ -545,6 +545,7 @@ const es: Dict = {
     loadError: 'No se han podido cargar las colecciones.', saveError: 'No se ha podido cambiar la colección. Inténtalo de nuevo.',
   },
   handoffs: {
+    superseded: 'Sustituido por un cambio posterior de la reserva.',
     pendingTitle: 'Envíos de familia pendientes',
     newDelivery: 'Nuevo envío', loadingDelivery: 'Cargando envío…', missingDelivery: 'No se ha encontrado este envío.',
     checkDelivery: 'Consultar envío', checking: 'Consultando envío…',
@@ -566,6 +567,7 @@ const es: Dict = {
   },
   playPlan: {
     agendaQueued: 'La actualización de la cita está en Acciones de familia.',
+    repeatReservation: 'Repetir reserva',
     addAnother: 'Añadir otra reserva', newReservation: 'Nueva reserva',
     openReservation: 'Abrir reserva',
     copyLink: 'Copiar enlace de la reserva', linkCopied: 'Enlace de la reserva copiado.',

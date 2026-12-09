@@ -543,6 +543,7 @@ const en = {
     loadError: 'The collections could not be loaded.', saveError: 'The collection could not be changed. Try again.',
   },
   handoffs: {
+    superseded: 'Superseded by a later reservation change.',
     pendingTitle: 'Pending family deliveries',
     newDelivery: 'New delivery', loadingDelivery: 'Loading delivery…', missingDelivery: 'This delivery could not be found.',
     checkDelivery: 'Check delivery', checking: 'Checking delivery…',
@@ -564,6 +565,7 @@ const en = {
   },
   playPlan: {
     agendaQueued: 'The appointment update is in Family actions.',
+    repeatReservation: 'Repeat reservation',
     addAnother: 'Add another reservation', newReservation: 'New reservation',
     openReservation: 'Open reservation',
     copyLink: 'Copy reservation link', linkCopied: 'Reservation link copied.',
