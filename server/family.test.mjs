@@ -125,7 +125,7 @@ function hubResolve(t, cases) {
 }
 
 test('the declared pattern is valid for the Hub and a game URI resolves to the open route', (t) => {
-  const kinds = ['game', 'catalog-game', 'studio', 'list', 'activity', 'session'];
+  const kinds = ['game', 'catalog-game', 'studio', 'list', 'activity', 'session', 'plan'];
   assert.deepEqual(manifest['x-family'].open, kinds.map((kind) => ({
     uri: 'hoard://gamerhoard/' + kind + '/{id}', path: '/open/' + kind + '/{id}',
   })));
@@ -505,4 +505,27 @@ test('a play plan can be scheduled, moved, backed up and removed without logging
   const after = (await call('GET', '/api/games/' + tvdbId)).json;
   assert.equal(after.state, before.state);
   assert.equal(after.playtimeMinutes, before.playtimeMinutes);
+});
+
+test('family agenda shows time ranges and opens the corresponding game plan', async () => {
+  const { id, tvdbId } = game;
+  const endpoint = '/api/games/' + tvdbId + '/play-plan';
+  const date = '2030-04-04';
+  const query = '/api/family/agenda?from=' + date + '&to=' + date;
+  const start = new Date(date + 'T18:00:00');
+  const end = new Date(start.getTime() + 45 * 60_000);
+  await call('PUT', endpoint, { plan: { start: start.toISOString(), minutes: 45 } });
+  const result = await call('GET', query + '&sphere=personal');
+  assert.equal(result.json.ok, true);
+  assert.deepEqual(result.json.items.map((item) => ({
+    title: item.title, start: Date.parse(item.start), end: Date.parse(item.end), url: item.url,
+  })), [{
+    title: game.title.replace(/\s+/g, ' '), start: start.getTime(), end: end.getTime(),
+    url: base + '/open/plan/' + encodeURIComponent(id),
+  }]);
+  assert.equal((await call('GET', '/open/plan/' + encodeURIComponent(id))).location, '/show/' + tvdbId + '?family=game&section=plan');
+  await call('PUT', endpoint, { plan: { start: new Date('2030-04-05T18:00:00').toISOString(), minutes: 45 } });
+  assert.deepEqual((await call('GET', query)).json.items, []);
+  await call('PUT', endpoint, { plan: null });
+  assert.deepEqual((await call('GET', '/api/family/agenda?from=2030-04-05&to=2030-04-05')).json.items, []);
 });

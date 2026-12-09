@@ -57,6 +57,7 @@ function GameScreen({ id, family, section }: { id: string; family?: string; sect
   const relatedPanel = useRef<HTMLElement>(null);
   const sessionsPanel = useRef<HTMLDivElement>(null);
   const wishPanel = useRef<HTMLDivElement>(null);
+  const planPanel = useRef<HTMLDivElement>(null);
   const jumpToSessions = useCallback(() => {
     if (sessionsPanel.current) focusSection(sessionsPanel.current);
   }, []);
@@ -68,6 +69,7 @@ function GameScreen({ id, family, section }: { id: string; family?: string; sect
     if (!familyWeb || !inLibrary) return;
     if (section === 'sessions') jumpToSessions();
     if (section === 'wishlist' && wishPanel.current) focusSection(wishPanel.current);
+    if (section === 'plan' && planPanel.current) focusSection(planPanel.current);
   }, [inLibrary, section, jumpToSessions]);
   const [favorite, setFavorite] = useState(false);
   const [det, setDet] = useState<Details | null>(null);
@@ -317,7 +319,8 @@ function GameScreen({ id, family, section }: { id: string; family?: string; sect
                   <SessionsCard gameId={game.tvdb_id} onLogged={refreshGame} />)
                   : <SessionsCard gameId={game.tvdb_id} onLogged={refreshGame} />
               ) : null}
-              {inLibrary && familyWeb ? <PlayPlanEditor key={game.tvdb_id} gameId={game.tvdb_id} /> : null}
+              {inLibrary && familyWeb ? React.createElement('div', { ref: planPanel, tabIndex: -1, 'data-testid': 'play-plan-section' },
+                <PlayPlanEditor key={game.tvdb_id} gameId={game.tvdb_id} />) : null}
               {inLibrary && familyWeb ? <GameGoals gameId={game.tvdb_id} /> : null}
               {inLibrary && familyWeb ? <GameGuides gameId={game.tvdb_id} /> : null}
               {inLibrary && familyWeb ? <GameMemory gameId={game.tvdb_id} uri={game.family_uri} /> : null}

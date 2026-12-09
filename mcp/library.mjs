@@ -177,6 +177,11 @@ export class Library {
   async load() { return this.#read(true); }
   async games() { return (await this.load()).games; }
   async find(id) { return findGame(await this.games(), id); }
+  async scheduledGames() {
+    return (await this.games()).filter((game) => game.playPlan)
+      .sort((a, b) => a.playPlan.start.localeCompare(b.playPlan.start));
+  }
+
   async changePlayPlan(id, input) {
     return this.#write((draft) => this.#changePlayPlan(draft, id, input));
   }

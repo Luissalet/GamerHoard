@@ -12,6 +12,7 @@
     "dlc",
     "stats",
     "play-sessions",
+    "play-plans",
     "playtime-history",
     "activity-recap",
     "steam-import",
@@ -97,6 +98,10 @@
       {
         "uri": "hoard://gamerhoard/session/{id}",
         "path": "/open/session/{id}"
+      },
+      {
+        "uri": "hoard://gamerhoard/plan/{id}",
+        "path": "/open/plan/{id}"
       }
     ],
     "isolated_instance": {

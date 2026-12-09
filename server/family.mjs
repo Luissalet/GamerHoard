@@ -12,6 +12,7 @@ import {
 import { sessionAddress } from './session-memory.mjs';
 import { activityDates } from './activity-memory.mjs';
 import { installOpen } from './hoard-commons/fam-open.js';
+import { AGENDA_PATH, agendaAnswer } from './hoard-link.js';
 import { gameUri } from '../mcp/library.mjs';
 import { findGame, tvdbIdOf } from './mapping.mjs';
 
@@ -41,6 +42,30 @@ export function gameIdOf(uri) {
 /** The whole question about `game` sent to the family memory: its URI and the title. No text at all. */
 export function relatedQuery(game) {
   return { uri: gameUri(game.id), title: String(game.title || '').replace(/\s+/g, ' ').trim(), text: null, scope: { ...RELATED_SCOPE } };
+}
+
+async function upcomingAgenda(library, from, to, sphere, origin) {
+  if (sphere && sphere !== RELATED_SCOPE.sphere) return [];
+  const first = new Date(from + 'T00:00:00');
+  const last = new Date(to + 'T00:00:00');
+  last.setDate(last.getDate() + 1);
+  const items = [];
+  for (const game of await library.scheduledGames()) {
+    const { start, minutes } = game.playPlan;
+    const beginsAt = new Date(start);
+    const endsAt = new Date(beginsAt.getTime() + minutes * 60_000);
+    if (beginsAt >= last || endsAt <= first) continue;
+    items.push({
+      id: 'gamerhoard:plan:' + game.id,
+      title: game.title,
+      start: beginsAt,
+      end: endsAt,
+      kind: 'other',
+      sphere: RELATED_SCOPE.sphere,
+      url: new URL('/open/plan/' + encodeURIComponent(game.id), origin).href,
+    });
+  }
+  return items;
 }
 
 /** The address of the page that shows `game`. */
@@ -93,6 +118,17 @@ export function installGameFamily(app, { library, ask = related, open = openTarg
       res.set('Cache-Control', 'no-store').redirect(302, valid ? page + '/' + id + '?family=' + kind : '/?family=missing');
     });
   }
+  app.get('/open/plan/:id', async (req, res, next) => {
+    try {
+      const game = await gameOf(req.params.id);
+      res.set('Cache-Control', 'no-store').redirect(302, game ? gamePage(game) + '&section=plan' : '/?family=missing');
+    } catch (error) { next(error); }
+  });
+  app.get(AGENDA_PATH, async (req, res) => {
+    const origin = req.protocol + '://' + req.get('host');
+    res.json(await agendaAnswer((from, to, sphere) => upcomingAgenda(library, from, to, sphere, origin),
+      one(req.query.from), one(req.query.to), one(req.query.sphere) || ''));
+  });
   app.get('/open/session/:id', (req, res) => {
     const address = sessionAddress(req.params.id);
     res.set('Cache-Control', 'no-store').redirect(302, address ? '/journal?' + new URLSearchParams(address) : '/?family=missing');
