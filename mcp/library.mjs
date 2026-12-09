@@ -68,7 +68,8 @@ export function reservationView(game, key) {
   const played = sessions.find((row) => row.sessionId === reservation?.sessionId)
     ?? (key ? null : sessions.reduce((latest, row) => row.planned && (!latest || row.playedAt > latest.playedAt) ? row : latest, null));
   return {
-    plan: !key || current?.key === key ? game.playPlan ?? null : null,
+    plan: reservation?.state === 'planned' ? { start: reservation.start, minutes: reservation.minutes } : null,
+    scheduled: [current, ...history].filter((row) => row?.state === 'planned').sort((a, b) => a.start.localeCompare(b.start)),
     reservation, history, currentKey: current?.key ?? null,
     familyUri: reservation ? planUri(game.id) + '#' + encodeURIComponent(reservation.key) : null,
     played: played ? { gameId: game.id, sessionId: played.sessionId, playedAt: played.playedAt,
@@ -375,8 +376,8 @@ export class Library {
     }).sort((a, b) => a.plan.start.localeCompare(b.plan.start));
   }
 
-  async changePlayPlan(id, input) {
-    return this.#write((draft) => this.#changePlayPlan(draft, id, input));
+  async changePlayPlan(id, input, options) {
+    return this.#write((draft) => this.#changePlayPlan(draft, id, input, options));
   }
 
   #storeArchivedReservation(draft, game, row) {
@@ -397,22 +398,27 @@ export class Library {
     return reservationOf(game);
   }
 
-  #changePlayPlan(draft, id, input) {
+  #changePlayPlan(draft, id, input, { key, create } = {}) {
     const game = findGame(draft.db.games, id);
-    const previous = reservationOf(game);
-    if (input === null) {
-      if (game.playPlan) {
-        this.#setReservation(draft, game, game.playPlan, 'cancelled', previous.key, previous.sessionId);
-      }
+    const current = currentReservation(game);
+    const previous = create && input ? null : reservationOf(game, key);
+    if (key && !previous && !create) throw new Error('Reserva no encontrada');
+    if (input === null && previous?.state !== 'planned') return null;
+    const start = input ? sessionDate(input.start, 'start') : previous.start;
+    const minutes = input ? finite(input.minutes, 'minutes', Number.EPSILON) ?? 60 : previous.minutes;
+    if (!Number.isFinite(new Date(Date.parse(start) + minutes * 60_000).getTime())) throw new Error('La duración no corresponde a una fecha válida');
+    if (input && previous?.state === 'planned' && previous.start === start && previous.minutes === minutes) return { start, minutes };
+    const state = input ? 'planned' : 'cancelled';
+    const targetKey = previous?.state === 'planned' ? previous.key : randomUUID();
+    const sessionId = previous?.state === 'planned' ? previous.sessionId : undefined;
+    if (!current || current.key === previous?.key || (!previous && current.state !== 'planned')) {
+      this.#setReservation(draft, game, { start, minutes }, state, targetKey, sessionId);
     } else {
-      const start = sessionDate(input.start, 'start');
-      const minutes = finite(input.minutes, 'minutes', Number.EPSILON) ?? 60;
-      if (!Number.isFinite(new Date(Date.parse(start) + minutes * 60_000).getTime())) throw new Error('La duración no corresponde a una fecha válida');
-      if (game.playPlan?.start !== start || game.playPlan?.minutes !== minutes) {
-        this.#setReservation(draft, game, { start, minutes }, 'planned', game.playPlan ? previous.key : randomUUID(), game.playPlan ? previous.sessionId : undefined);
-      }
+      this.#storeArchivedReservation(draft, game, {
+        key: targetKey, revision: randomUUID(), start, minutes, state, ...(sessionId ? { sessionId } : {}),
+      });
     }
-    return game.playPlan ?? null;
+    return input ? { start, minutes } : null;
   }
 
   async wishlist() {

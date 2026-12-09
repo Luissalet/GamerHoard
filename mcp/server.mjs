@@ -66,8 +66,8 @@ const tools = [
   }, ['id', 'action', 'project', 'scope'])],
   ['gamer_reservation', 'Consultar la reserva actual o una anterior por su clave, con su horario y la sesión jugada vinculada.', object({ id: S, key: S }, ['id'])],
   ['gamer_play_plan', 'Consultar la próxima partida reservada para un juego.', object({ id: S }, ['id'])],
-  ['gamer_change_play_plan', 'Reservar, cambiar o cancelar una partida. start es una fecha ISO 8601 con zona horaria. La duración prevista se indica en minutos.', object({
-    id: S, start: S, minutes: N, remove: B,
+  ['gamer_change_play_plan', 'Reservar, cambiar o cancelar una partida. create añade otra reserva y key selecciona una concreta. start es una fecha ISO 8601 con zona horaria. La duración prevista se indica en minutos.', object({
+    id: S, start: S, minutes: N, remove: B, key: S, create: B,
   }, ['id'])],
   ['gamer_collections', 'Consultar las colecciones de juegos de la biblioteca compartida.', object({})],
   ['gamer_collection', 'Abrir una colección con los juegos que contiene.', object({ id: N }, ['id'])],
@@ -160,7 +160,7 @@ export async function call(name, a = {}) {
     case 'gamer_send_family_action': return sendGameHandoff(db, await db.find(a.id), a);
     case 'gamer_reservation': return reservationView(await db.find(a.id), a.key);
     case 'gamer_play_plan': return { plan: (await db.find(a.id)).playPlan ?? null };
-    case 'gamer_change_play_plan': return { plan: await db.changePlayPlan(a.id, a.remove ? null : a) };
+    case 'gamer_change_play_plan': return { plan: await db.changePlayPlan(a.id, a.remove ? null : a, { key: a.key, create: a.create }) };
     case 'gamer_collections': return { collections: await db.collections() };
     case 'gamer_collection': {
       const collection = await db.collection(a.id);

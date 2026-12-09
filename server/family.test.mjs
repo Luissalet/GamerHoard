@@ -835,3 +835,24 @@ test('purchase progress reads partial receipts for the original game line', asyn
   const complete = await callMcp('gamer_purchase_progress', { id, shipment: ref.uri });
   assert.deepEqual(complete.lines, [{ lineId: id, quantity: 3, received: 3, pending: 0 }]);
 });
+
+test('additional reservations can be moved and cancelled independently', async () => {
+  const { id, tvdbId } = game;
+  const endpoint = '/api/games/' + tvdbId;
+  await call('PUT', endpoint + '/play-plan', { plan: null });
+  await call('PUT', endpoint + '/play-plan', { plan: { start: '2037-09-01T18:00:00Z', minutes: 45 } });
+  const primary = (await call('GET', endpoint + '/reservation')).json.reservation;
+  await callMcp('gamer_change_play_plan', { id, start: '2037-09-03T18:00:00Z', minutes: 60, create: true });
+  const scheduled = (await call('GET', endpoint + '/reservation')).json.scheduled;
+  const extra = scheduled.find((row) => row.start === '2037-09-03T18:00:00.000Z');
+  assert.ok(extra.key && extra.key !== primary.key);
+  await call('PUT', endpoint + '/play-plan', { key: extra.key, plan: { start: '2037-09-04T19:00:00Z', minutes: 50 } });
+  const read = async () => (await call('GET', endpoint + '/reservation?key=' + extra.key)).json;
+  assert.equal((await read()).plan.start, '2037-09-04T19:00:00.000Z');
+  await callMcp('gamer_change_play_plan', { id, key: extra.key, remove: true });
+  assert.equal((await read()).reservation.state, 'cancelled');
+  assert.deepEqual((await call('GET', endpoint + '/reservation')).json.reservation, primary);
+  const items = (await call('GET', '/api/family/agenda?from=2037-09-01&to=2037-09-05')).json.items;
+  assert.equal(items.length, 1);
+  assert.match(items[0].url, new RegExp(primary.key + '$'));
+});

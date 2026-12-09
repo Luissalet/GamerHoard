@@ -173,7 +173,8 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
   }));
   api.put('/games/:id/play-plan', route(async (req, res) => {
     const game = await gameById(req.params.id);
-    res.json({ plan: await library.changePlayPlan(game.id, req.body?.plan ?? null) });
+    const { plan, key, create } = req.body ?? {};
+    res.json({ plan: await library.changePlayPlan(game.id, plan ?? null, { key, create }) });
   }));
 
   api.get('/games/:id/wish', route(async (req, res) => {

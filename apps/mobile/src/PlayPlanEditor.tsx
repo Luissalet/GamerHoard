@@ -21,6 +21,17 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
   const plan = saved === undefined ? data?.plan : saved;
   const [when, setWhen] = useState('');
   const [duration, setDuration] = useState('60');
+  const [adding, setAdding] = useState(false);
+  const startNew = () => {
+    setAdding(true);
+    setWhen('');
+    setDuration('60');
+  };
+  const cancelNew = () => {
+    setAdding(false);
+    setWhen(plan ? localDay(plan.start) + 'T' + localHm(plan.start) : '');
+    setDuration(String(plan?.minutes ?? 60));
+  };
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<'saved' | 'cancelled' | 'saveError'>();
   const pending = useRef(false);
@@ -38,8 +49,9 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
     setBusy(true);
     setStatus(undefined);
     try {
-      const result = await changePlayPlan(gameId, value);
-      setSaved(result.plan);
+      const result = await changePlayPlan(gameId, value, { key: adding ? undefined : selectedKey, create: adding });
+      if (!adding) setSaved(result.plan);
+      else cancelNew();
       setAttempt((n) => n + 1);
       setStatus(value ? 'saved' : 'cancelled');
     } catch { setStatus('saveError'); }
@@ -54,7 +66,8 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
   const played = data?.played;
   const planned = played?.planned?.key === reservation?.key ? reservation : played?.planned;
   const archived = Boolean(selectedKey && selectedKey !== data?.currentKey);
-  const showEditor = !selectedKey || (!archived && reservation?.state === 'planned');
+  const showEditor = !selectedKey || reservation?.state === 'planned' || adding;
+  const history = data?.history.filter((entry) => entry.state !== 'planned') ?? [];
   const format = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
   const start = new Date(when);
   const minutes = Number(duration);
@@ -99,6 +112,12 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
       ) : null}
       {data && !error && showEditor ? (
         <>
+          {!adding && !selectedKey && plan ? (
+            <Pressable accessibilityRole="button" style={s.action} onPress={startNew}>
+              <Text style={s.link}>{t('playPlan.addAnother')}</Text>
+            </Pressable>
+          ) : null}
+          {adding ? <Text accessibilityRole="header" style={font.h2}>{t('playPlan.newReservation')}</Text> : null}
           <View style={s.fields}>
             <View style={s.date}>
               <Text style={font.muted}>{t('playPlan.when')}</Text>
@@ -116,24 +135,24 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
               onPress={() => save({ start: start.toISOString(), minutes })}>
               <Text style={s.link}>{t(busy ? 'playPlan.saving' : 'playPlan.save')}</Text>
             </Pressable>
-            {plan && reservation?.state === 'planned' && played?.planned?.key !== reservation.key ? (
+            {adding ? (
+              <Pressable accessibilityRole="button" style={s.action} onPress={cancelNew}>
+                <Text style={font.muted}>{t('common.cancel')}</Text>
+              </Pressable>
+            ) : null}
+            {!adding && plan && reservation?.state === 'planned' && played?.planned?.key !== reservation.key ? (
               <Pressable accessibilityRole="link" style={s.action}
                 onPress={() => router.setParams({ section: 'sessions', plan: reservation.key })}>
                 <Text style={s.link}>{t('playPlan.logReserved')}</Text>
               </Pressable>
             ) : null}
-            {plan ? (
+            {!adding && plan ? (
               <Pressable accessibilityRole="button" style={s.action} disabled={busy} onPress={() => save(null)}>
                 <Text style={font.muted}>{t('playPlan.remove')}</Text>
               </Pressable>
             ) : null}
           </View>
         </>
-      ) : null}
-      {archived && reservation?.state === 'planned' && played?.planned?.key !== reservation.key ? (
-        <Pressable accessibilityRole="link" style={s.action} onPress={() => router.setParams({ section: 'sessions', plan: reservation.key })}>
-          <Text style={s.link}>{t('playPlan.logReserved')}</Text>
-        </Pressable>
       ) : null}
       {played && planned ? (
         <View testID="play-reservation-session">
@@ -146,10 +165,21 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
           {played.replay ? <ReplayLinks replay={played.replay} /> : null}
         </View>
       ) : null}
-      {data?.history.length ? (
+      {data?.scheduled.length && (data.scheduled.length > 1 || data.scheduled[0].key !== reservation?.key) ? (
+        <View style={s.history} testID="scheduled-reservations">
+          <Text accessibilityRole="header" style={font.h2}>{t('playPlan.agenda')}</Text>
+          {data.scheduled.map((entry) => (
+            <Pressable key={entry.key} accessibilityRole="link" aria-current={selectedKey === entry.key ? 'true' : undefined}
+              onPress={() => router.setParams({ section: 'plan', reservation: entry.key })} style={s.historyLink}>
+              <Text style={s.link}>{t('playPlan.summary', { date: format.format(new Date(entry.start)), minutes: entry.minutes })}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+      {history.length ? (
         <View style={s.history} testID="reservation-history">
           <Text accessibilityRole="header" style={font.h2}>{t('playPlan.history')}</Text>
-          {data.history.map((entry) => (
+          {history.map((entry) => (
             <Pressable key={entry.key} accessibilityRole="link" aria-current={selectedKey === entry.key ? 'true' : undefined}
               onPress={() => router.setParams({ section: 'plan', reservation: entry.key })} style={s.historyLink}>
               <Text style={s.link}>{t('playPlan.summary', { date: format.format(new Date(entry.start)), minutes: entry.minutes })}</Text>

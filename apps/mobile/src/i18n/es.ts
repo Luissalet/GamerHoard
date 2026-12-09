@@ -565,6 +565,7 @@ const es: Dict = {
     open_agenda: 'Abrir cita', open_prepare: 'Abrir partida jugable', open_purchase: 'Abrir pedido en seguimiento',
   },
   playPlan: {
+    addAnother: 'Añadir otra reserva', newReservation: 'Nueva reserva',
     openReservation: 'Abrir reserva',
     copyLink: 'Copiar enlace de la reserva', linkCopied: 'Enlace de la reserva copiado.',
     history: 'Historial de reservas', reservationTitle: 'Reserva de juego', backToPlans: 'Volver a las reservas',
