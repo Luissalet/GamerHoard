@@ -399,7 +399,7 @@ export class Library {
       const before = key === null ? null : reservationOf(game, key);
       const result = edit(draft);
       const after = before ? reservationOf(game, before.key) : null;
-      const dispatch = after && before.revision !== after.revision ? prepare(game, after) : null;
+      const dispatch = after && before.revision !== after.revision ? prepare(game, after, before) : null;
       return { ...result, queued: dispatch ? this.#beginFamilySend(draft, game, dispatch) : null };
     });
   }
@@ -675,7 +675,8 @@ export class Library {
     return { gameId: g.id, dlc: item };
   }
   async logSessionWithFamily(id, input, prepare) {
-    return this.#editReservationWithFamily(id, input.planKey || null, prepare,
+    return this.#editReservationWithFamily(id, input.planKey || null,
+      (game, after, before) => before.state === 'done' ? null : prepare(game, after),
       (draft) => this.#logSession(draft, id, input));
   }
 
@@ -694,7 +695,7 @@ export class Library {
     const updated = { ...previous, sessionId, minutes, playedAt, notes: notes === undefined ? (previous?.notes || '') : str(notes) };
     if (planKey && previous?.planned?.key !== planKey) {
       const plan = reservationOf(game, planKey);
-      if (!plan || plan.state === 'done' || plan.sessionId) throw new Error('Reserva no encontrada');
+      if (!plan || plan.sessionId) throw new Error('Reserva no encontrada');
       updated.planned = { key: planKey, start: plan.start, minutes: plan.minutes };
       if (currentReservation(game)?.key === planKey) {
         this.#setReservation(draft, game, { start: plan.start, minutes: plan.minutes }, 'done', planKey, sessionId);

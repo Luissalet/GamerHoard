@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
-import { changePlayPlan, loadReservation } from './db/localapi';
+import { changePlayPlan, loadReservation, type Reservation } from './db/localapi';
 import type { PlayPlan } from './db/types';
 import { localDay, localHm } from './dates';
 import { colors, font, radius, space } from './theme';
@@ -17,6 +17,10 @@ function nextWeeklySlot(start: string) {
   next.setDate(next.getDate() + 7 * (Math.max(0, Math.floor(elapsed / (7 * 86_400_000))) + 1));
   if (next.getTime() <= Date.now()) next.setDate(next.getDate() + 7);
   return localDay(next.toISOString()) + 'T' + localHm(next.toISOString());
+}
+
+function needsSession(reservation: Reservation) {
+  return reservation.state === 'done' && !reservation.sessionId;
 }
 
 export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase }: {
@@ -100,6 +104,8 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
   const start = new Date(when);
   const minutes = Number(duration);
   const canSave = Number.isFinite(start.getTime()) && Number.isFinite(minutes) && minutes > 0;
+  const reservationStatus = (entry: Reservation) => t(needsSession(entry) ? 'playPlan.state_unlogged' : 'playPlan.state_' + entry.state);
+  const recordReserved = (key: string) => router.setParams({ section: 'sessions', plan: key });
   return (
     <View style={s.card} testID="play-plan">
       <Text accessibilityRole="header" style={font.h2}>{t(selectedKey ? 'playPlan.reservationTitle' : 'playPlan.title')}</Text>
@@ -123,11 +129,16 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
         </View>
       ) : null}
       {selectedKey && data && !reservation ? <Text style={font.muted}>{t('playPlan.missing')}</Text> : null}
-      {reservation && (selectedKey || reservation.state === 'cancelled') ? (
+      {reservation && (selectedKey || reservation.state === 'cancelled' || needsSession(reservation)) ? (
         <Text style={font.body} testID="reservation-detail">
           {t('playPlan.summary', { date: format.format(new Date(reservation.start)), minutes: reservation.minutes })}
-          {' · '}{t('playPlan.state_' + reservation.state)}
+          {' · '}{reservationStatus(reservation)}
         </Text>
+      ) : null}
+      {!adding && reservation && needsSession(reservation) ? (
+        <Pressable accessibilityRole="link" style={s.action} onPress={() => recordReserved(reservation.key)}>
+          <Text style={s.link}>{t('playPlan.logReserved')}</Text>
+        </Pressable>
       ) : null}
       {loading ? <Text style={font.muted}>{t('playPlan.loading')}</Text> : null}
       {error ? (
@@ -175,7 +186,7 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
                   <Text style={s.playNowLabel}>{t(starting ? 'playPlan.startingTimer' : 'playPlan.playNow')}</Text>
                 </Pressable>
                 <Pressable accessibilityRole="link" style={s.action}
-                  onPress={() => router.setParams({ section: 'sessions', plan: reservation.key })}>
+                  onPress={() => recordReserved(reservation.key)}>
                   <Text style={s.link}>{t('playPlan.logReserved')}</Text>
                 </Pressable>
               </>
@@ -223,7 +234,7 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
             <Pressable key={entry.key} accessibilityRole="link" aria-current={selectedKey === entry.key ? 'true' : undefined}
               onPress={() => router.setParams({ section: 'plan', reservation: entry.key })} style={s.historyLink}>
               <Text style={s.link}>{t('playPlan.summary', { date: format.format(new Date(entry.start)), minutes: entry.minutes })}</Text>
-              <Text style={font.muted}>{t('playPlan.state_' + entry.state)}</Text>
+              <Text style={font.muted}>{reservationStatus(entry)}</Text>
             </Pressable>
           ))}
         </View>

@@ -632,6 +632,43 @@ test('family corrections and replays return durable references to the original r
   assert.deepEqual(await invoke('family_delivery_get', { request_id: 'incoming-replay' }), attached);
 });
 
+test('recording play after an incoming appointment closure keeps the reservation without echoing the closure', async () => {
+  const { id, tvdbId } = game;
+  const endpoint = '/api/games/' + tvdbId;
+  const start = '2031-07-04T20:00:00Z';
+  const end = '2031-07-04T20:45:00Z';
+  const origin = { uri: 'hoard://people/reminder/fictional-first', locator: 'start', revision: '1' };
+  const project = { uri: 'hoard://atlas/project/fictional', revision: '1' };
+  const scope = { sphere: 'personal' };
+  hub.tools.agenda_put_milestone = (args) => ({ status: 'done', request_id: args.request_id, result: origin });
+  await call('PUT', endpoint + '/play-plan', { plan: { start, minutes: 45 } });
+  const first = (await call('GET', endpoint + '/reservation')).json.reservation;
+  const linked = await callMcp('gamer_send_family_action', { id, action: 'agenda', project, scope });
+  assert.equal(linked.status, 'done');
+  await call('PUT', endpoint + '/play-plan', { create: true, plan: { start: '2031-07-06T19:00:00Z', minutes: 70 } });
+  const other = (await call('GET', endpoint + '/reservation')).json.scheduled.find((row) => row.key !== first.key);
+  assert.ok(other);
+  const closed = await callMcp('agenda_apply_change', {
+    v: 1, request_id: 'incoming-close-before-play', flow_id: 'fictional-first', origin: { ...origin, revision: '2' }, project, scope,
+    payload: { start, end, state: 'done', key: first.key,
+      original: { uri: 'hoard://gamerhoard/plan/' + id, locator: first.key, revision: first.revision } },
+  });
+  assert.equal(closed.status, 'done');
+  const url = endpoint + '/reservation?key=' + first.key;
+  assert.equal((await call('GET', url)).json.played, null);
+  const input = { sessionId: 'agenda-closed-before-play', planKey: first.key, minutes: 38, playedAt: '2031-07-04T20:06:00Z' };
+  const result = await call('POST', endpoint + '/sessions', input);
+  assert.equal(result.status, 201);
+  assert.deepEqual(result.json.session.planned, { key: first.key, start: '2031-07-04T20:00:00.000Z', minutes: 45 });
+  assert.equal(result.json.agendaQueued, undefined);
+  assert.equal((await callMcp('gamer_log_session', { id, ...input })).created, false);
+  const saved = (await call('GET', url)).json;
+  assert.equal(saved.reservation.sessionId, input.sessionId);
+  assert.equal(saved.played.minutes, 38);
+  assert.deepEqual((await call('GET', endpoint + '/reservation?key=' + other.key)).json.reservation, other);
+  assert.equal(hub.calls.filter((entry) => entry.tool === 'agenda_put_milestone').length, 1);
+});
+
 test('a session keeps distinct replays and updates the same replay in place', async () => {
   const { id, tvdbId } = game;
   const endpoint = '/api/games/' + tvdbId;

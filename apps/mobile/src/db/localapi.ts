@@ -34,7 +34,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 export const addGameByTitle = (title: string) => request<{ game: ApiGame }>('POST', '/api/games', { title });
 
 const planPath = (gameId: number) => '/api/games/' + gameId + '/play-plan';
-export type Reservation = PlayPlan & { key: string; revision: string; state: 'planned' | 'done' | 'cancelled' };
+export type Reservation = PlayPlan & { key: string; revision: string; state: 'planned' | 'done' | 'cancelled'; sessionId?: string };
 export type ReservationView = {
   plan: PlayPlan | null;
   reservation: Reservation | null;
