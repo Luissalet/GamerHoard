@@ -594,3 +594,36 @@ test('a moved reservation links to one played session and keeps its planned time
   const sessions = (await call('GET', endpoint + '/sessions')).json.sessions;
   assert.equal(sessions.filter((row) => row.sessionId === input.sessionId).length, 1);
 });
+
+test('family corrections and replays return durable references to the original reservation and session', async () => {
+  const { id, tvdbId } = game;
+  const endpoint = '/api/games/' + tvdbId;
+  await call('PUT', endpoint + '/play-plan', { plan: { start: '2031-04-04T20:00:00Z', minutes: 45 } });
+  const first = (await call('GET', endpoint + '/reservation')).json.reservation;
+  const original = { uri: 'hoard://gamerhoard/plan/' + id, locator: first.key, revision: first.revision };
+  const origin = { uri: 'hoard://people/reminder/fictional', locator: 'start', revision: '2' };
+  const project = { uri: 'hoard://atlas/project/fictional', revision: '1' };
+  const args = { v: 1, request_id: 'incoming-plan', flow_id: 'fictional-game', origin, scope: { sphere: 'personal' }, project,
+    payload: { start: '2031-04-05T20:00:00Z', state: 'planned', key: first.key, original } };
+  const invoke = async (name, args) => (await call('POST', '/api/agent/call', { name, arguments: args })).json;
+  const changed = await invoke('agenda_apply_change', args);
+  assert.equal(changed.status, 'done');
+  assert.equal(changed.result.uri, original.uri);
+  assert.equal(changed.result.locator, original.locator);
+  assert.notEqual(changed.result.revision, original.revision);
+  assert.deepEqual(await callMcp('agenda_apply_change', args), changed);
+  assert.deepEqual(await invoke('family_delivery_get', { request_id: args.request_id }), changed);
+  assert.equal((await invoke('agenda_apply_change', { ...args, payload: { ...args.payload, state: 'cancelled' } })).code, 'request_mismatch');
+  await call('POST', endpoint + '/sessions', { sessionId: 'replay-plan-test', planKey: first.key, minutes: 40, playedAt: '2031-04-05T20:10:00Z' });
+  const played = (await call('GET', endpoint + '/reservation')).json.played;
+  const session = { uri: played.uri, locator: 'turns', revision: 'before' };
+  const replay = { uri: 'hoard://silver/battle/fictional', locator: 'replay', revision: '1' };
+  const turns = [{ index: 3, at_ms: 4200, source: { ...replay, locator: 'turn:3' } }];
+  const attached = await callMcp('attach_game_replay', { ...args, request_id: 'incoming-replay', origin: replay, payload: { session, replay, turns } });
+  assert.equal(attached.status, 'done');
+  assert.equal(attached.result.uri, session.uri);
+  assert.equal(attached.result.locator, session.locator);
+  assert.notEqual(attached.result.revision, session.revision);
+  assert.deepEqual((await call('GET', endpoint + '/reservation')).json.played.replay.turns, turns);
+  assert.deepEqual(await invoke('family_delivery_get', { request_id: 'incoming-replay' }), attached);
+});

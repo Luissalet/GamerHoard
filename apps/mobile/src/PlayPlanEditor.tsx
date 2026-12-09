@@ -7,6 +7,7 @@ import type { PlayPlan } from './db/types';
 import { localDay, localHm } from './dates';
 import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';
+import { ReplayLinks } from './ReplayLinks';
 
 export function PlayPlanEditor({ gameId }: { gameId: number }) {
   const { t, i18n } = useTranslation();
@@ -49,7 +50,7 @@ export function PlayPlanEditor({ gameId }: { gameId: number }) {
   const format = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
   const start = new Date(when);
   const minutes = Number(duration);
-  const canSave = Number.isFinite(start.getTime()) && Number.isFinite(minutes) && minutes >= 1;
+  const canSave = Number.isFinite(start.getTime()) && Number.isFinite(minutes) && minutes > 0;
   return (
     <View style={s.card} testID="play-plan">
       <Text accessibilityRole="header" style={font.h2}>{t('playPlan.title')}</Text>
@@ -103,6 +104,7 @@ export function PlayPlanEditor({ gameId }: { gameId: number }) {
             onPress={() => router.push({ pathname: '/journal', params: { game: played.gameId, session: played.sessionId } })}>
             <Text style={s.link}>{t('playPlan.openPlayed')}</Text>
           </Pressable>
+          {played.replay ? <ReplayLinks replay={played.replay} /> : null}
         </View>
       ) : null}
       {status ? <Text accessibilityLiveRegion="polite" style={status === 'saveError' ? s.error : font.muted}>{t('playPlan.' + status)}</Text> : null}

@@ -9,6 +9,7 @@ import { localDay, localHm } from '../src/dates';
 import { familyWeb } from '../src/FamilyRelated';
 import { colors, font, radius, space } from '../src/theme';
 import { useQuery } from '../src/useData';
+import { ReplayLinks } from '../src/ReplayLinks';
 import { MemoryPublication } from '../src/MemoryPublication';
 
 const PAGE_SIZE = 20;
@@ -120,6 +121,7 @@ function JournalEntry({ session }: { session: JournalSession }) {
       </Pressable>
       <Text style={font.muted}>{localDay(session.playedAt)} · {localHm(session.playedAt)} · {t('sessions.min', { n: session.minutes })}</Text>
       {session.notes ? <Text style={font.body}>{session.notes}</Text> : null}
+      {session.replay ? <ReplayLinks replay={session.replay} /> : null}
       <MemoryPublication kind="journal" publish={(language, requestId) => publishJournalEntry(session.gameId, session.sessionId, language, requestId)} />
     </View>
   );

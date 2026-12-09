@@ -2,8 +2,8 @@ import { mkdir, open, readdir, rename, rm, rmdir, writeFile } from 'node:fs/prom
 import { setTimeout as delay } from 'node:timers/promises';
 import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
-import { randomInt, randomUUID } from 'node:crypto';
-import { sessionUri } from './session-ref.mjs';
+import { createHash, randomInt, randomUUID } from 'node:crypto';
+import { planGame, planUri, sessionTarget, sessionUri } from './session-ref.mjs';
 
 export const DATA_PATH = process.env.GAMERHOARD_DATA_FILE || join(homedir(), '.gamerhoard', 'library.json');
 export const MAX_IMPORT_BYTES = 25 * 1024 * 1024;
@@ -51,6 +51,17 @@ export function reservationView(game) {
     played: played ? { gameId: game.id, sessionId: played.sessionId, playedAt: played.playedAt, minutes: played.minutes, uri: sessionUri(game.id, played.sessionId), replay: played.replay } : null,
   };
 }
+
+export function familyFingerprint(value) {
+  const canonical = (item) => {
+    if (Array.isArray(item)) return item.map(canonical);
+    if (!item || typeof item !== 'object') return item;
+    return Object.fromEntries(Object.keys(item).sort().map((key) => [key, canonical(item[key])]));
+  };
+  return createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
+}
+const deliveryFailed = (request_id, code, retryable = false) => ({ status: 'failed', request_id, code, retryable });
+const refValid = (ref) => Boolean(str(ref?.uri) && str(ref?.revision));
 
 function sessionTotal(game) { return (Array.isArray(game.sessions) ? game.sessions : []).reduce((sum, s) => sum + s.minutes, 0); }
 
@@ -235,6 +246,63 @@ export class Library {
     return saved;
   }
 
+  async familyDelivery(requestId) {
+    if (!str(requestId)) return { status: 'missing', request_id: requestId };
+    const db = await this.load();
+    return db.familyDeliveries?.[familyFingerprint(requestId)]?.response ?? { status: 'missing', request_id: requestId };
+  }
+
+  async receiveFamilyChange(operation, input) {
+    const { v, request_id, flow_id, origin, project, scope, payload } = input ?? {};
+    if (v !== 1 || !str(request_id) || !str(flow_id) || !refValid(origin) || !refValid(project) || !str(scope?.sphere) || !payload) {
+      return deliveryFailed(request_id, 'invalid_arguments');
+    }
+    const key = familyFingerprint(request_id);
+    const signature = familyFingerprint([operation, input]);
+    return this.#write((draft) => {
+      const deliveries = draft.db.familyDeliveries ?? (draft.db.familyDeliveries = {});
+      const prior = deliveries[key];
+      if (prior) return signature === prior.signature ? prior.response : deliveryFailed(request_id, 'request_mismatch');
+      const result = operation === 'agenda_apply_change'
+        ? this.#applyAgendaChange(draft, payload) : this.#attachReplay(draft, payload, origin);
+      if (typeof result === 'string') return deliveryFailed(request_id, result);
+      const response = { status: 'done', request_id, result, outputs: [], details: {} };
+      deliveries[key] = { signature, response, origin, project, scope, flow_id };
+      draft.changed = true;
+      return response;
+    });
+  }
+
+  #applyAgendaChange(draft, payload) {
+    const { original, key, start, end, state } = payload;
+    const gameId = planGame(original?.uri);
+    if (!gameId || !refValid(original) || !['planned', 'done', 'cancelled'].includes(state)) return 'invalid_arguments';
+    const game = draft.db.games.find((row) => row.id === gameId);
+    const previous = game ? reservationOf(game) : null;
+    if (!previous || previous.key !== key) return 'reservation_missing';
+    let schedule;
+    try {
+      const from = sessionDate(start, 'start');
+      const minutes = end == null ? previous.minutes : (Date.parse(sessionDate(end, 'end')) - Date.parse(from)) / 60_000;
+      if (minutes <= 0) return 'invalid_arguments';
+      schedule = { start: from, minutes };
+    } catch { return 'invalid_arguments'; }
+    const saved = this.#setReservation(draft, game, schedule, state, key, previous.sessionId);
+    return { uri: planUri(game.id), ...(original.locator ? { locator: original.locator } : {}), revision: saved.revision };
+  }
+
+  #attachReplay(draft, payload, origin) {
+    const { session, replay, turns } = payload;
+    const target = sessionTarget(session?.uri);
+    if (!target || !refValid(session) || !refValid(replay) || !Array.isArray(turns)
+      || !turns.every((turn) => Number.isSafeInteger(turn?.index) && turn.index >= 0 && refValid(turn.source))) return 'invalid_arguments';
+    const game = draft.db.games.find((row) => row.id === target.game);
+    const played = game?.sessions?.find((row) => row.sessionId === target.session);
+    if (!played) return 'session_missing';
+    played.replay = { ref: replay, turns, origin };
+    return { uri: sessionUri(game.id, played.sessionId), ...(session.locator ? { locator: session.locator } : {}), revision: familyFingerprint(played) };
+  }
+
   async scheduledGames() {
     return (await this.games()).filter((game) => game.playPlan)
       .sort((a, b) => a.playPlan.start.localeCompare(b.playPlan.start));
@@ -263,7 +331,7 @@ export class Library {
       }
     } else {
       const start = sessionDate(input.start, 'start');
-      const minutes = finite(input.minutes, 'minutes', 1) ?? 60;
+      const minutes = finite(input.minutes, 'minutes', Number.EPSILON) ?? 60;
       if (!Number.isFinite(new Date(Date.parse(start) + minutes * 60_000).getTime())) throw new Error('La duración no corresponde a una fecha válida');
       if (game.playPlan?.start !== start || game.playPlan?.minutes !== minutes) {
         this.#setReservation(draft, game, { start, minutes }, 'planned', game.playPlan ? reservationOf(game).key : randomUUID());

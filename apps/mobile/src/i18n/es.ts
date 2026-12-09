@@ -548,6 +548,7 @@ const es: Dict = {
     agenda: 'Partidas programadas', empty: 'Programa una partida desde la ficha de un juego para verla aquí.',
     openPlan: 'Abrir reserva de {{title}}', openTimer: 'Abrir cronómetro de {{title}}', timer: 'Abrir cronómetro',
     summary: '{{date}} · {{minutes}} min',
+    replay: 'Abrir repetición', turn: 'Turno {{number}}', openError: 'No se ha podido abrir el enlace de familia.',
     logReserved: 'Registrar esta partida reservada', logging: 'Esta partida quedará vinculada a la reserva.',
     expected: 'Prevista: {{date}} · {{minutes}} min', actual: 'Jugada: {{date}} · {{minutes}} min', openPlayed: 'Abrir partida jugada',
     title: 'Programar partida', when: 'Fecha y hora', minutes: 'Minutos', save: 'Guardar reserva',

@@ -12,6 +12,7 @@ import { publishCollection } from '../server/collection-memory.mjs';
 import { publishGameSession, readGameSession } from '../server/session-memory.mjs';
 import { publishPlayActivity } from '../server/activity-memory.mjs';
 import { configure } from '../server/hoard-link.js';
+import { deliveryTools, isDeliveryTool, runDeliveryTool } from './family-delivery.mjs';
 
 const db = new Library();
 configure({ app: 'gamerhoard', dataDir: dirname(DATA_PATH) });
@@ -77,6 +78,8 @@ const tools = [
 ].map(([name, description, inputSchema]) => ({ name, description, inputSchema,
   annotations: { readOnlyHint: ['gamer_list', 'gamer_get', 'gamer_achievements', 'gamer_search_catalog', 'gamer_session', 'gamer_sessions', 'gamer_stats', 'gamer_activity', 'gamer_collections', 'gamer_collection', 'gamer_reservation', 'gamer_play_plan', 'gamer_wishlist', 'gamer_wish_news', 'gamer_search_resources', 'gamer_resources', 'gamer_goals', 'gamer_search_saved_guides', 'gamer_play_queue', 'gamer_memory', 'gamer_guides', 'gamer_backlog'].includes(name) } }));
 
+tools.push(...deliveryTools);
+
 // Skills: procedures from the family's library copied beside the data (the hub keeps the copy). HOARD_SKILLS=0 turns them off.
 let shelf = { shelfSkills: () => [], readSkill: () => { throw new Error('No hay skills.'); }, skillsInstructions: (dir, text) => text };
 try { shelf = await import('../server/hoard-commons/express.js'); } catch { /* without the shared code there are none */ }
@@ -101,6 +104,7 @@ function compactGame(game) {
   return { ...game, familyUri, steamAchievements: summary };
 }
 export async function call(name, a = {}) {
+  if (isDeliveryTool(name)) return runDeliveryTool(db, name, a);
   switch (name) {
     case 'gamer_list': { const result = await db.list(a); return { ...result, games: result.games.map(compactGame) }; }
     case 'gamer_get': return compactGame(await db.find(a.id));

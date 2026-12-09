@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Library, DATA_PATH, MAX_IMPORT_BYTES, reservationView } from '../mcp/library.mjs';
+import { deliveryTools, isDeliveryTool, runDeliveryTool } from '../mcp/family-delivery.mjs';
 import { searchCatalog, addFromCatalog, steamImport, steamAchievements, resolveSteamId } from '../mcp/integrations.mjs';
 import * as family from './hoard-link.js';
 import { createGuard, installSpa, installErrorHandlers } from './hoard-commons/express.js';
@@ -82,6 +83,13 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
   app.use(createGuard({ port, allowedHosts: allowedHosts ?? config.allowedHosts }));
   app.use(express.json({ limit: MAX_IMPORT_BYTES }));
   const api = express.Router();
+  api.get('/agent/tools', (req, res) => res.json({ app: 'gamerhoard', tools: deliveryTools }));
+  api.post('/agent/call', route(async (req, res) => {
+    const { name, tool, arguments: args } = req.body ?? {};
+    const operation = name ?? tool;
+    if (!isDeliveryTool(operation)) return res.status(404).json({ code: 'unknown_tool' });
+    return res.json(await runDeliveryTool(library, operation, args));
+  }));
 
   api.get('/health', route(async (req, res) => {
     res.json({ ok: true, service: 'gamerhoard', app: 'gamerhoard', version: VERSION, games: (await library.games()).length, dataFile: libraryPath, rawg: Boolean(rawgKey()) });
