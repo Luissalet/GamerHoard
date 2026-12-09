@@ -633,7 +633,8 @@ test('family corrections and replays return durable references to the original r
 });
 
 test('recording play after an incoming appointment closure keeps the reservation without echoing the closure', async () => {
-  const { id, tvdbId } = game;
+  const added = await call('POST', '/api/games', { title: 'Fictional Early Closing Game' });
+  const { id, tvdbId } = added.json.game;
   const endpoint = '/api/games/' + tvdbId;
   const start = '2031-07-04T20:00:00Z';
   const end = '2031-07-04T20:45:00Z';

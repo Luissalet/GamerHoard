@@ -69,7 +69,7 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
     setDuration(String(plan?.minutes ?? 60));
   };
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<'saved' | 'cancelled' | 'saveError'>();
+  const [status, setStatus] = useState<'saved' | 'postponed' | 'cancelled' | 'saveError'>();
   const pending = useRef(false);
   const [agendaQueued, setAgendaQueued] = useState(false);
   const [starting, setStarting] = useState(false);
@@ -90,7 +90,7 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
     setDuration(String(plan?.minutes ?? 60));
   }, [plan?.start, plan?.minutes]);
 
-  const save = async (value: PlayPlan | null) => {
+  const save = async (value: PlayPlan | null, notice: 'saved' | 'postponed' | 'cancelled' = value ? 'saved' : 'cancelled') => {
     if (pending.current) return;
     pending.current = true;
     setBusy(true);
@@ -101,7 +101,7 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
       if (!adding) setSaved(result.plan);
       else cancelNew();
       setAttempt((n) => n + 1);
-      setStatus(value ? 'saved' : 'cancelled');
+      setStatus(notice);
       setAgendaQueued(Boolean(result.agendaQueued));
     } catch { setStatus('saveError'); }
     finally {
@@ -121,6 +121,11 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
   const start = new Date(when);
   const minutes = Number(duration);
   const canSave = Number.isFinite(start.getTime()) && Number.isFinite(minutes) && minutes > 0;
+  const postpone = () => {
+    const tomorrow = new Date(start);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    void save({ start: tomorrow.toISOString(), minutes }, 'postponed');
+  };
   const reservationStatus = (entry: Reservation) => t(needsSession(entry) ? 'playPlan.state_unlogged' : 'playPlan.state_' + entry.state);
   const recordReserved = (key: string) => router.setParams({ section: 'sessions', plan: key });
   return (
@@ -194,6 +199,9 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
                 <Pressable accessibilityRole="link" style={s.action}
                   onPress={() => recordReserved(reservation.key)}>
                   <Text style={s.link}>{t('playPlan.logReserved')}</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" disabled={!canSave || busy} style={s.action} onPress={postpone}>
+                  <Text style={s.link}>{t('playPlan.postponeDay')}</Text>
                 </Pressable>
               </>
             ) : null}

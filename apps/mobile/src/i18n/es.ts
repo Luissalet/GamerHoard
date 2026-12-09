@@ -576,6 +576,7 @@ const es: Dict = {
     history: 'Historial de reservas', reservationTitle: 'Reserva de juego', backToPlans: 'Volver a las reservas',
     missing: 'No se ha encontrado esta reserva.', state_planned: 'Programada', state_done: 'Jugada', state_cancelled: 'Cancelada',
     state_unlogged: 'Cita cerrada · partida pendiente de registrar',
+    postponeDay: 'Posponer un día', postponed: 'Reserva pospuesta un día.',
     agenda: 'Partidas programadas', empty: 'Programa una partida desde la ficha de un juego para verla aquí.',
     openPlan: 'Abrir reserva de {{title}}', openTimer: 'Abrir cronómetro de {{title}}', timer: 'Abrir cronómetro',
     summary: '{{date}} · {{minutes}} min',
