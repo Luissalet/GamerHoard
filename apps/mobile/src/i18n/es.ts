@@ -487,6 +487,12 @@ const es: Dict = {
     errServer: 'No se alcanza el servidor local. ¿Está GamerHoard en marcha?',
     errGeneric: 'La importación falló. Inténtalo de nuevo.',
   },
+  queue: {
+    title: 'Próximas partidas', add: 'Añadir a próximas partidas', remove: 'Quitar de próximas partidas', start: 'Empezar el siguiente juego',
+    upNamed: 'Subir {{title}}', downNamed: 'Bajar {{title}}', removeNamed: 'Quitar {{title}} de la cola',
+    loading: 'Cargando próximas partidas…', empty: 'Añade juegos desde su ficha para preparar las próximas partidas.',
+    retry: 'Reintentar cargar las próximas partidas', loadError: 'No se han podido cargar las próximas partidas.', saveError: 'No se ha podido cambiar la cola. Inténtalo de nuevo.',
+  },
   sessions: {
     title: 'Sesiones de juego',
     minutes: 'Minutos jugados',

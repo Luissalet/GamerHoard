@@ -31,6 +31,11 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return json as T;
 }
 
+export type QueueAction = 'add' | 'remove' | 'up' | 'down' | 'start';
+export const loadPlayQueue = () => request<{ queue: ApiGame[] }>('GET', '/api/play-queue');
+export const changePlayQueue = (id: number, action: QueueAction) =>
+  request<{ queue: ApiGame[]; game: ApiGame }>('POST', '/api/play-queue/' + id, { action });
+
 export type GameGuide = { uri: string; title: string };
 export function gameGuides(gameId: number) {
   return request<{ ok: true; guides: GameGuide[] } | { ok: false }>('GET', '/api/games/' + gameId + '/guides');

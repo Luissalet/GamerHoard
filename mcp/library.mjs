@@ -128,6 +128,11 @@ async function finishLock(dir, owner) {
   }
 }
 
+function queuedGames(db) {
+  const games = new Map(db.games.map((game) => [game.id, game]));
+  return unique(db.playQueue).map((id) => games.get(id)).filter(Boolean);
+}
+
 export class Library {
   #snapshot = null;
   constructor(path = DATA_PATH) { this.path = path; }
@@ -172,11 +177,40 @@ export class Library {
   async load() { return this.#read(true); }
   async games() { return (await this.load()).games; }
   async find(id) { return findGame(await this.games(), id); }
+  async playQueue() { return queuedGames(await this.load()); }
+  async changeQueue(id, action) {
+    return this.#write((draft) => {
+      const game = findGame(draft.db.games, id);
+      const queue = queuedGames(draft.db);
+      const position = queue.indexOf(game);
+      if (action === 'add' && position === -1) queue.push(game);
+      else if (action === 'remove' && position !== -1) queue.splice(position, 1);
+      else if (action === 'start') {
+        if (position !== -1) queue.splice(position, 1);
+        if (game.state !== 'playing') this.#update(draft, game.id, { state: 'playing' });
+      } else if (action === 'up' || action === 'down') {
+        const next = position + (action === 'up' ? -1 : 1);
+        if (position !== -1 && next >= 0 && next < queue.length) {
+          queue.splice(position, 1);
+          queue.splice(next, 0, game);
+        }
+      } else if (action !== 'add' && action !== 'remove') {
+        throw new Error('Acción de cola desconocida');
+      }
+      const ids = queue.map((item) => item.id);
+      if (JSON.stringify(ids) !== JSON.stringify(draft.db.playQueue ?? [])) {
+        draft.db.playQueue = ids;
+        draft.changed = true;
+      }
+      return { queue, game };
+    });
+  }
   async remove(id) {
     return this.#write(draft => {
       const { games } = draft.db;
       const game = findGame(games, id);
       games.splice(games.indexOf(game), 1);
+      if (Array.isArray(draft.db.playQueue)) draft.db.playQueue = draft.db.playQueue.filter((queued) => queued !== game.id);
       draft.changed = true;
       return { removed: true, gameId: game.id, title: game.title };
     });
@@ -424,6 +458,7 @@ export class Library {
       }
     }
     let added = 0, skipped = 0;
+    const importedIds = new Map();
     for (const row of rows) {
       if (!str(row.title)) { skipped++; continue; }
       const sessions = Array.isArray(row.sessions) ? row.sessions : [];
@@ -431,6 +466,7 @@ export class Library {
       const importedPlaytime = finite(row.playtimeMinutes, 'playtimeMinutes') || 0;
       if (sessionMinutes > importedPlaytime) throw new Error('El tiempo total importado no puede ser menor que la suma de sus sesiones');
       const outcome = this.#add(draft, { ...row, playtimeBaseMinutes: importedPlaytime - sessionMinutes, ownedPlatforms: typeof row.ownedPlatforms === 'string' ? parseArray(row.ownedPlatforms) : row.ownedPlatforms, platforms: typeof row.platforms === 'string' ? parseArray(row.platforms) : row.platforms, genres: typeof row.genres === 'string' ? parseArray(row.genres) : row.genres });
+      if (typeof row.id === 'string') importedIds.set(row.id, outcome.game.id);
       if (!outcome.added) skipped++;
       const patch = { favorite: !!row.favorite, rating: row.rating == null ? null : Number(row.rating), notes: row.notes || '', progressPercent: row.progressPercent || 0, tags: row.tags || [] };
       if (outcome.added) {
@@ -444,6 +480,14 @@ export class Library {
         if (existingSessionIds.has(sessionId)) continue;
         this.#logSession(draft, outcome.game.id, session);
         existingSessionIds.add(sessionId);
+      }
+    }
+    if (Array.isArray(imported.playQueue)) {
+      const existing = queuedGames(draft.db).map((game) => game.id);
+      const ids = [...new Set([...existing, ...imported.playQueue.map((id) => importedIds.get(id)).filter(Boolean)])];
+      if (ids.length > existing.length) {
+        draft.db.playQueue = ids;
+        draft.changed = true;
       }
     }
     return { added, skipped, total: rows.length };

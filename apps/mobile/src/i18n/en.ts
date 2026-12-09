@@ -485,6 +485,12 @@ const en = {
     errServer: "The local server isn't reachable. Is GamerHoard running?",
     errGeneric: 'Import failed. Please try again.',
   },
+  queue: {
+    title: 'Up next', add: 'Add to play queue', remove: 'Remove from play queue', start: 'Start next game',
+    upNamed: 'Move {{title}} up', downNamed: 'Move {{title}} down', removeNamed: 'Remove {{title}} from queue',
+    loading: 'Loading play queue…', empty: 'Add games from their details to plan what to play next.',
+    retry: 'Retry loading play queue', loadError: 'The play queue could not be loaded.', saveError: 'Could not change the queue. Try again.',
+  },
   sessions: {
     title: 'Play sessions',
     minutes: 'Minutes played',

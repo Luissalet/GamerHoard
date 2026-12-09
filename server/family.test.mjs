@@ -317,3 +317,20 @@ test('publish and read a game through REST and MCP with catalogue metadata only'
   assert.equal(writes[0].arguments.idempotency_key, writes[1].arguments.idempotency_key);
   assert.deepEqual(item, { uri: key, kind: 'game', title: game.title, scope: { sphere: 'personal' }, meta: {} });
 });
+
+test('the play queue preserves order through REST, MCP and a library backup', async () => {
+  const second = (await call('POST', '/api/games', { title: 'Fictional Queue Game' })).json.game;
+  const endpoint = '/api/play-queue';
+  await call('POST', endpoint + '/' + game.tvdbId, { action: 'add' });
+  await callMcp('gamer_change_queue', { id: second.id, action: 'add' });
+  await call('POST', endpoint + '/' + second.tvdbId, { action: 'up' });
+  const queued = await callMcp('gamer_play_queue', {});
+  assert.deepEqual(queued.queue.map((item) => item.id), [second.id, game.id]);
+  const { Library } = await import('../mcp/library.mjs');
+  const backup = new Library(path.join(root, 'restored', 'library.json'));
+  await backup.importData((await call('GET', '/api/export')).json);
+  assert.deepEqual((await backup.playQueue()).map((item) => item.id), [second.id, game.id]);
+  const started = (await call('POST', endpoint + '/' + second.tvdbId, { action: 'start' })).json;
+  assert.equal(started.game.state, 'playing');
+  assert.deepEqual(started.queue.map((item) => item.id), [game.id]);
+});

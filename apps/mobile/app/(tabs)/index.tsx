@@ -1,4 +1,5 @@
-import { FamilyNotice } from '../../src/FamilyRelated';
+import { familyWeb, FamilyNotice } from '../../src/FamilyRelated';
+import { PlayQueue } from '../../src/PlayQueue';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { View, Text, Pressable, StyleSheet, useWindowDimensions, TextInput, Platform, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -234,6 +235,7 @@ export default function GamesScreen() {
               </Section>
             )}
 
+            {familyWeb ? <PlayQueue /> : null}
             {backlogCount > 0 && (
               <Pressable style={s.pickCard} onPress={() => setPickerOpen(true)}>
                 <View style={s.pickIcon}><Ionicons name="dice" size={24} color={colors.accentInk} /></View>

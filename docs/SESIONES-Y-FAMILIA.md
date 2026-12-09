@@ -1,4 +1,4 @@
-﻿# Sesiones de juego y conexiones con la familia
+# Sesiones de juego y conexiones con la familia
 
 En la ficha de un juego, **Sesiones de juego** permite anotar los minutos o usar el cronómetro. El cronómetro de cada juego se conserva en el navegador. Al pausar, el intervalo de pausa queda fuera del total. Al guardar, se registra la fecha de inicio y se usan las notas del formulario.
 

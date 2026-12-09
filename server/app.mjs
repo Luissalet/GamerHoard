@@ -85,6 +85,15 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     res.json({ backend: 'localapi', version: VERSION, dataFile: libraryPath, rawg: Boolean(rawgKey()), steam: 'per-call-key' });
   }));
 
+  api.get('/play-queue', route(async (req, res) => {
+    res.json({ queue: (await library.playQueue()).map((game) => view(game, { withSessions: false })) });
+  }));
+  api.post('/play-queue/:id', route(async (req, res) => {
+    const { id } = await gameById(req.params.id);
+    const { queue, game } = await library.changeQueue(id, req.body?.action);
+    res.json({ queue: queue.map((item) => view(item, { withSessions: false })), game: view(game) });
+  }));
+
   api.get('/games', route(async (req, res) => {
     const { query, state, favorite, platform, limit, offset } = req.query;
     const found = await library.list({ query, state, favorite: bool(favorite), platform, limit: limit ?? 500, offset });

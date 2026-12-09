@@ -14,6 +14,7 @@ import { showDetails, movieDetails, seasonEpisodes, gameImg, type Details, type 
 import { isSteamId, steamStoreUrl } from '../../src/steam';
 import { Genres, Meta, WherePlay, PlatformOwnership, StudioRow, SagaRow, Trailer, AlsoPlayed, Screenshots, Scores, PosterPickerModal, RatingStars, NotesCard } from '../../src/detail';
 import { SessionsCard } from '../../src/SessionsCard';
+import { PlayQueueToggle } from '../../src/PlayQueue';
 import { GameGuides } from '../../src/GameGuides';
 import { GameMemory } from '../../src/GameMemory';
 import { SteamAchievementsCard } from '../../src/SteamAchievementsCard';
@@ -251,6 +252,7 @@ function GameScreen({ id, family, section }: { id: string; family?: string; sect
                   <Text style={s.shortcutText}>{t('sessions.title')}</Text>
                 </Pressable> : null}
                 <RelatedJump count={relatedCount} panel={relatedPanel} />
+                {familyWeb ? <PlayQueueToggle id={game.tvdb_id} /> : null}
               </View>
             ) : null}
           </View>

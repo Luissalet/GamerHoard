@@ -27,6 +27,9 @@ const tools = [
   ['gamer_save_guide', 'Guardar la URL de una gu?a en el gestor de enlaces y vincularla al juego.', object({ id: S, url: S }, ['id', 'url'])],
   ['gamer_memory', 'Consultar la ficha de este juego en la memoria central.', object({ id: S }, ['id'])],
   ['gamer_publish_game', 'Publicar el t?tulo y los metadatos de cat?logo de un juego en la memoria central.', object({ id: S }, ['id'])],
+  ['gamer_play_queue', 'Consultar la cola ordenada de próximas partidas.', object({})],
+  ['gamer_change_queue', 'Añadir, quitar, mover o iniciar un juego de la cola de próximas partidas.',
+    object({ id: S, action: { type: 'string', enum: ['add', 'remove', 'up', 'down', 'start'] } }, ['id', 'action'])],
   ['gamer_stats', 'Estadísticas de la biblioteca local.', object({})],
   ['gamer_activity', 'Resumen de actividad o replay por período: minutos y sesiones por juego y día UTC. Solo sesiones fechadas; excluye horas históricas importadas. limit recorta juegos, nunca totales ni días.', object({ from: { type: 'string', description: 'Inicio inclusivo: día UTC YYYY-MM-DD o ISO 8601 con zona horaria.' }, to: { type: 'string', description: 'Fin inclusivo: día UTC completo o ISO 8601 con zona horaria.' }, limit: { type: 'integer', minimum: 1, maximum: 100, description: 'Máximo de juegos en el ranking; por defecto 10.' } })],
   ['gamer_backlog', 'Sugerir juegos pendientes o pausados de la propia biblioteca.', object({ genre: S, platform: S, includePaused: B, limit: N })],
@@ -36,7 +39,7 @@ const tools = [
   ['gamer_import_json', 'Importar una exportación GamerHoard o una exportación web antigua (hasta 25 MiB). Conserva los juegos existentes y aplica el fichero entero si es válido.', object({ path: S }, ['path'])],
   ['gamer_export_json', 'Crear una copia JSON completa en una ruta nueva. Nunca sobrescribe.', object({ path: S }, ['path'])],
 ].map(([name, description, inputSchema]) => ({ name, description, inputSchema,
-  annotations: { readOnlyHint: ['gamer_list', 'gamer_get', 'gamer_achievements', 'gamer_search_catalog', 'gamer_sessions', 'gamer_stats', 'gamer_activity', 'gamer_memory', 'gamer_guides', 'gamer_backlog'].includes(name) } }));
+  annotations: { readOnlyHint: ['gamer_list', 'gamer_get', 'gamer_achievements', 'gamer_search_catalog', 'gamer_sessions', 'gamer_stats', 'gamer_activity', 'gamer_play_queue', 'gamer_memory', 'gamer_guides', 'gamer_backlog'].includes(name) } }));
 
 // Skills: procedures from the family's library copied beside the data (the hub keeps the copy). HOARD_SKILLS=0 turns them off.
 let shelf = { shelfSkills: () => [], readSkill: () => { throw new Error('No hay skills.'); }, skillsInstructions: (dir, text) => text };
@@ -77,6 +80,11 @@ export async function call(name, a = {}) {
     case 'gamer_save_guide': return saveGameGuide(await db.find(a.id), a.url);
     case 'gamer_memory': return readGameMemory(await db.find(a.id));
     case 'gamer_publish_game': return publishGameMemory(await db.find(a.id));
+    case 'gamer_play_queue': return { queue: (await db.playQueue()).map(compactGame) };
+    case 'gamer_change_queue': {
+      const { queue, game } = await db.changeQueue(a.id, a.action);
+      return { queue: queue.map(compactGame), game: compactGame(game) };
+    }
     case 'gamer_stats': return db.stats();
     case 'gamer_activity': return db.activity(a);
     case 'gamer_backlog': return (await db.recommend(a)).map(compactGame);
