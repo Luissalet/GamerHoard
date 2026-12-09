@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
@@ -64,7 +64,7 @@ export function GameGoals({ gameId }: { gameId: number }) {
       ) : !loading && goals.length === 0 ? <Text style={font.muted}>{t('goals.empty')}</Text> : null}
       {goals.map((goal) => (
         <View key={goal.id} style={s.row} testID="goal-row">
-          <Pressable accessibilityRole="checkbox" accessibilityLabel={goal.title} accessibilityState={{ checked: goal.completed }}
+          <Pressable accessibilityRole="checkbox" accessibilityLabel={goal.title} accessibilityState={{ checked: goal.completed }} aria-checked={goal.completed}
             disabled={saving} onPress={() => perform(() => saveGameGoal(gameId, goal.id, { completed: !goal.completed }))} style={s.check}>
             <Ionicons name={goal.completed ? 'checkbox-outline' : 'square-outline'} size={22} color={colors.accent} />
             <Text style={[font.body, s.label, goal.completed && s.done]}>{goal.title}</Text>
