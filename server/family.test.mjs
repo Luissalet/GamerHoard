@@ -1023,6 +1023,35 @@ test('linking a previously recorded session preserves the playtime and completes
   assert.ok(writes.every((row) => row.payload.key === key && row.origin.uri === writes[0].origin.uri));
 });
 
+test('filtering by replays counts matching sessions before paginating the diary', async () => {
+  const added = await call('POST', '/api/games', { title: 'Fictional Replay Filter Game' });
+  const { id, tvdbId } = added.json.game;
+  for (const [index, day] of [1, 2, 3].entries()) {
+    const sessionId = 'filter-replay-' + day;
+    await call('POST', '/api/games/' + tvdbId + '/sessions', {
+      sessionId, minutes: day * 10, notes: 'Invented derby session', playedAt: '2039-10-0' + day + 'T20:00:00Z',
+    });
+    if (index === 2) continue;
+    const { json: session } = await call('GET', '/api/sessions/entry?' + new URLSearchParams({ game: id, session: sessionId }));
+    const replay = { uri: 'hoard://silver/battle/invented-derby-' + day, locator: 'replay', revision: '1' };
+    const response = await call('POST', '/api/agent/call', { name: 'attach_game_replay', arguments: {
+      v: 1, request_id: sessionId, flow_id: sessionId, origin: replay, scope: { sphere: 'personal' },
+      project: { uri: 'hoard://atlas/project/fictional', revision: '1' },
+      payload: { session: { uri: session.familyUri, revision: 'before' }, replay, turns: [] },
+    } });
+    assert.equal(response.json.status, 'done');
+  }
+  const params = new URLSearchParams({ game: id, q: 'derby', withReplay: '1', offset: '0', limit: '1' });
+  const { json: filtered } = await call('GET', '/api/sessions?' + params);
+  assert.equal(filtered.total, 2);
+  assert.equal(filtered.minutes, 30);
+  assert.equal(filtered.nextOffset, 1);
+  assert.deepEqual(filtered.sessions.map((session) => session.sessionId), ['filter-replay-2']);
+  const recent = await callMcp('gamer_sessions', { id, query: 'derby', withReplay: true, from: '2039-10-02' });
+  assert.equal(recent.total, 1);
+  assert.equal(recent.sessions[0].sessionId, 'filter-replay-2');
+});
+
 test('recording a reserved session completes its confirmed family appointment once', async () => {
   const { id, tvdbId } = game;
   const endpoint = '/api/games/' + tvdbId;

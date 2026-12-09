@@ -40,12 +40,13 @@ export default function JournalScreen() {
   const { game, session } = useLocalSearchParams<{ game?: string; session?: string }>();
   const [draft, setDraft] = useState(EMPTY);
   const [applied, setApplied] = useState(EMPTY);
+  const [withReplay, setWithReplay] = useState(false);
   const [offset, setOffset] = useState(0);
   useEffect(() => { setOffset(0); }, [game]);
   const apply = () => { setApplied({ ...draft, q: draft.q.trim() }); setOffset(0); };
-  const clear = () => { setDraft(EMPTY); setApplied(EMPTY); setOffset(0); };
+  const clear = () => { setDraft(EMPTY); setApplied(EMPTY); setWithReplay(false); setOffset(0); };
   const back = () => router.canGoBack() ? router.back() : router.replace('/history');
-  const filters = { q: applied.q, game, from: localBoundary(applied.from), to: localBoundary(applied.to, true), offset, limit: PAGE_SIZE };
+  const filters = { q: applied.q, game, from: localBoundary(applied.from), to: localBoundary(applied.to, true), withReplay, offset, limit: PAGE_SIZE };
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
@@ -68,8 +69,14 @@ export default function JournalScreen() {
               <DateField label={t('journal.to')} value={draft.to} onChange={(to) => setDraft((d) => ({ ...d, to }))} />
             </View>
             <View style={s.actions}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: space(1), minHeight: 44 }}>
+                <input type="checkbox" checked={withReplay}
+                  onChange={(event) => { setWithReplay(event.target.checked); setOffset(0); }}
+                  style={{ accentColor: colors.accent, width: 18, height: 18 }} />
+                <Text style={font.body}>{t('journal.withReplay')}</Text>
+              </label>
               <Pressable accessibilityRole="button" onPress={apply} style={s.action}><Text style={s.link}>{t('journal.apply')}</Text></Pressable>
-              {(draft.q || draft.from || draft.to) ? (
+              {(draft.q || draft.from || draft.to || withReplay) ? (
                 <Pressable accessibilityRole="button" onPress={clear} style={s.action}><Text style={font.body}>{t('journal.clear')}</Text></Pressable>
               ) : null}
               {game ? (

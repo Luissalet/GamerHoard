@@ -479,6 +479,7 @@ const es: Dict = {
   journal: {
     title: 'Diario de partidas', shortTitle: 'Diario', gameDiary: 'Diario del juego', back: 'Volver',
     query: 'Buscar títulos y notas', from: 'Desde', to: 'Hasta', apply: 'Aplicar filtros', clear: 'Limpiar filtros',
+    withReplay: 'Solo con repetición',
     allGames: 'Todos los juegos', empty: 'Ninguna sesión coincide con estos filtros.', range: '{{from}}–{{to}} de {{total}} sesiones',
     publish: 'Publicar partida', republish: 'Actualizar publicación', publishing: 'Publicando partida…',
     published: 'Publicada en la memoria central.', pending: 'La publicación está pendiente. Vuelve a publicar para reintentar.',

@@ -716,7 +716,7 @@ export class Library {
     draft.changed = true;
     return { gameId: game.id, session: updated, created: !previous, playtimeMinutes: game.playtimeMinutes };
   }
-  async sessions(id, { from, to, query, offset, limit = 50 } = {}) {
+  async sessions(id, { from, to, query, withReplay = false, offset, limit = 50 } = {}) {
     const fromDate = from === undefined ? undefined : filterDate(from, 'from');
     const toDate = to === undefined ? undefined : filterDate(to, 'to', true);
     if (fromDate && toDate && fromDate > toDate) throw new Error('from no puede ser posterior a to');
@@ -726,7 +726,8 @@ export class Library {
     const term = normalize(query);
     const games = id === undefined ? await this.games() : [await this.find(id)];
     const items = games.flatMap(game => (Array.isArray(game.sessions) ? game.sessions : []).map(session => ({ ...session, gameId: game.id, title: game.title })))
-      .filter(s => (!fromDate || s.playedAt >= fromDate) && (!toDate || s.playedAt <= toDate) &&
+      .filter(s => (!withReplay || s.replays?.length || s.replay?.ref) &&
+        (!fromDate || s.playedAt >= fromDate) && (!toDate || s.playedAt <= toDate) &&
         (!term || normalize(s.title).includes(term) || normalize(s.notes).includes(term)))
       .sort((a, b) => b.playedAt.localeCompare(a.playedAt));
     return {

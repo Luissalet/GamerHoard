@@ -122,13 +122,14 @@ export const loadWishNews = (gameId: number) =>
   request<{ ok: true; items: WishNewsItem[] } | { ok: false }>('GET', '/api/games/' + gameId + '/wish/news');
 
 export type JournalSession = GameSession & { gameId: string; title: string; tvdbId: number | null; familyUri?: string };
-export type JournalFilters = { q?: string; game?: string; from?: string; to?: string; offset: number; limit: number };
-export const loadJournal = ({ q, from, to, game, offset, limit }: JournalFilters) => {
+export type JournalFilters = { q?: string; game?: string; from?: string; to?: string; withReplay?: boolean; offset: number; limit: number };
+export const loadJournal = ({ q, from, to, game, withReplay, offset, limit }: JournalFilters) => {
   const params = new URLSearchParams({ offset: String(offset), limit: String(limit) });
   if (q) params.set('q', q);
   if (from) params.set('from', from);
   if (to) params.set('to', to);
   if (game) params.set('game', game);
+  if (withReplay) params.set('withReplay', '1');
   return request<{ sessions: JournalSession[]; total: number; minutes: number; nextOffset: number | null }>('GET', '/api/sessions?' + params);
 };
 
