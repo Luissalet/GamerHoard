@@ -1,0 +1,15 @@
+﻿import test from 'node:test';
+import assert from 'node:assert/strict';
+import { elapsedMs, pauseTimer, timerSession, formatElapsed } from './sessionTimer.ts';
+
+test('a reloaded timer retains its id and excludes paused time when saved', () => {
+  const start = Date.UTC(2026, 0, 1, 12);
+  const running = { sessionId: 'timer-fiction', startedAt: start, elapsedMs: 0, runningSince: start };
+  const paused = JSON.parse(JSON.stringify(pauseTimer(running, start + 70_000)));
+  assert.equal(formatElapsed(elapsedMs(paused, start + 180_000)), '00:01:10');
+  const resumed = { ...paused, runningSince: start + 180_000 };
+  const finished = pauseTimer(resumed, start + 240_000);
+  assert.deepEqual(timerSession(finished, '  Invented note  '), {
+    sessionId: 'timer-fiction', minutes: 2, playedAt: new Date(start).toISOString(), notes: 'Invented note',
+  });
+});

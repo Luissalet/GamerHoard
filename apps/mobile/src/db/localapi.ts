@@ -92,7 +92,7 @@ export class LocalApiSource extends MemorySource implements DataSource {
     for (const [key, value] of Object.entries(filters)) if (value !== undefined) params.set(key, String(value));
     return request('GET', `/api/games/${tvdbId}/achievements?${params}`);
   }
-  async logSession(tvdbId: number, s: { minutes: number; playedAt?: string; notes?: string }) {
+  async logSession(tvdbId: number, s: { minutes: number; playedAt?: string; notes?: string; sessionId?: string }) {
     await request('POST', `/api/games/${tvdbId}/sessions`, s);
     await this.getShowById(tvdbId);
   }

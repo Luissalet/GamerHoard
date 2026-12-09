@@ -5,6 +5,7 @@ import { colors, space, font, radius } from './theme';
 import { data, type GameSession } from './db';
 import { localDay } from './dates';
 import { useCopilotView } from './copilotRegistry';
+import { SessionTimerControls } from './SessionTimerControls';
 
 /** Play-session log for a game in the library (shared with the MCP library: minutes and notes per session). */
 export function SessionsCard({ gameId, onLogged }: { gameId: number; onLogged?: () => void }) {
@@ -25,14 +26,18 @@ export function SessionsCard({ gameId, onLogged }: { gameId: number; onLogged?: 
   if (!supported) return null;
   const n = Math.round(Number(minutes));
   const valid = Number.isFinite(n) && n > 0;
+  const save = async (session: { minutes: number; notes?: string; playedAt?: string; sessionId?: string }) => {
+    await data.logSession!(gameId, session);
+    setMinutes('');
+    setNotes('');
+    await load();
+    onLogged?.();
+  };
   const log = async () => {
     if (!valid || busy) return;
     setBusy(true);
     try {
-      await data.logSession!(gameId, { minutes: n, notes: notes.trim() || undefined });
-      setMinutes(''); setNotes('');
-      await load();
-      onLogged?.();
+      await save({ minutes: n, notes: notes.trim() || undefined });
     } finally { setBusy(false); }
   };
 
@@ -46,6 +51,7 @@ export function SessionsCard({ gameId, onLogged }: { gameId: number; onLogged?: 
       <Pressable style={[s.btn, !valid && { opacity: 0.5 }]} onPress={log} disabled={!valid || busy}>
         <Text style={s.btnText}>{t('sessions.log')}</Text>
       </Pressable>
+      <SessionTimerControls key={gameId} gameId={gameId} notes={notes} onSave={save} />
       {sessions.length === 0 ? <Text style={font.muted}>{t('sessions.none')}</Text> : sessions.slice(0, 8).map((x) => (
         <View key={x.sessionId} style={s.row}>
           <Text style={[font.muted, { width: 92 }]}>{localDay(x.playedAt)}</Text>
