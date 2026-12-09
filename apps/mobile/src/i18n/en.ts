@@ -59,6 +59,8 @@ const en = {
     allGames: 'All',
     playing: 'Playing',
     homeTab: 'Home',
+    addByTitle: 'Add game by title', manualTitle: 'Game title', manualSave: 'Add game',
+    manualAdding: 'Adding…', manualError: 'The game could not be added. Try again.',
     playingNow: 'Playing now',
     recentlyAdded: 'Recently added',
     almostDone: 'Almost done',

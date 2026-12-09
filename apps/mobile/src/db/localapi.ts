@@ -31,6 +31,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return json as T;
 }
 
+export const addGameByTitle = (title: string) => request<{ game: ApiGame }>('POST', '/api/games', { title });
+
 export type GameWish = { targetPrice: number | null; currency: string; url: string; watchId?: string };
 export type WishItem = { gameId: string; tvdbId: number; title: string; coverUrl: string | null; wish: GameWish };
 export const loadWishlist = () => request<{ items: WishItem[] }>('GET', '/api/wishlist');

@@ -61,6 +61,8 @@ const es: Dict = {
     allGames: 'Todos',
     playing: 'Jugando',
     homeTab: 'Inicio',
+    addByTitle: 'Añadir juego por título', manualTitle: 'Título del juego', manualSave: 'Añadir juego',
+    manualAdding: 'Añadiendo…', manualError: 'No se ha podido añadir el juego. Inténtalo de nuevo.',
     playingNow: 'Jugando ahora',
     recentlyAdded: 'Añadidos recientes',
     almostDone: 'A punto de acabar',

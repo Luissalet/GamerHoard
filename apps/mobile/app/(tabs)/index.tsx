@@ -14,6 +14,7 @@ import { NotificationBell } from '../../src/NotificationBell';
 import { DragScrollView } from '../../src/DragScrollView';
 import { useQuery } from '../../src/useData';
 import { data, type ShowRow } from '../../src/db';
+import { addGameByTitle } from '../../src/db/localapi';
 import { posterFor } from '../../src/img';
 import { useCopilotView } from '../../src/copilotRegistry';
 import { categoryOf, CATEGORIES, progress, type Category } from '../../src/categories';
@@ -111,6 +112,10 @@ export default function GamesScreen() {
   const [nonce, setNonce] = useState(0);
   const [actionsFor, setActionsFor] = useState<ShowRow | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [manualOpen, setManualOpen] = useState(false);
+  const [manualTitle, setManualTitle] = useState('');
+  const [manualError, setManualError] = useState(false);
+  const [addingGame, setAddingGame] = useState(false);
   const searchRef = useRef<TextInput>(null);
   const { loading: lAll, data: all, error: libraryError } = useQuery((d) => d.getShows(), [nonce]);
   const { fav, ts, family, browse, q: openedQuery, status, genre, sort: openedSort } = useLocalSearchParams<{
@@ -225,6 +230,20 @@ export default function GamesScreen() {
       : items.flatMap((i: any) => (i.kind === 'row' ? i.games.map((g: ShowRow) => g.tvdb_id) : [])),
   }, [items, screen, filter, genreFilter, favOnly, sort, q, playing, recentlyAdded]);
 
+  const addManualGame = async () => {
+    const title = manualTitle.trim();
+    if (!title || addingGame) return;
+    setAddingGame(true);
+    setManualError(false);
+    try {
+      const { game } = await addGameByTitle(title);
+      setManualOpen(false);
+      setManualTitle('');
+      router.push(`/show/${game.tvdbId}`);
+    } catch { setManualError(true); }
+    finally { setAddingGame(false); }
+  };
+
   const openGame = (g: ShowRow) => router.push(`/show/${g.tvdb_id}`);
   const sortIcon: Record<SortMode, keyof typeof Ionicons.glyphMap> = { recent: 'time-outline', az: 'text-outline', hours: 'hourglass-outline' };
   const sortLabel: Record<SortMode, string> = { recent: t('games.sortRecent'), az: 'A-Z', hours: t('games.sortHours') };
@@ -292,11 +311,32 @@ export default function GamesScreen() {
         </View>
       ) : null}
       {familyWeb && screen === 'home' ? (
-        <View style={s.homeActions}>
-          <Pressable accessibilityRole="link" style={s.homeAction} onPress={() => router.push('/wishlist')}>
-            <Text style={s.retryText}>{t('wish.title')}</Text>
-          </Pressable>
-        </View>
+        <>
+          <View style={s.homeActions}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('games.addByTitle')}
+              accessibilityState={{ expanded: manualOpen }} style={s.homeAction}
+              onPress={() => setManualOpen((open) => !open)}>
+              <Ionicons name="add" size={18} color={colors.accent} />
+              <Text style={s.retryText}>{t('games.addByTitle')}</Text>
+            </Pressable>
+            <Pressable accessibilityRole="link" style={s.homeAction} onPress={() => router.push('/wishlist')}>
+              <Text style={s.retryText}>{t('wish.title')}</Text>
+            </Pressable>
+          </View>
+          {manualOpen ? (
+            <View style={s.manualEntry}>
+              <View style={s.manualRow}>
+                <TextInput autoFocus value={manualTitle} onChangeText={setManualTitle} editable={!addingGame}
+                  accessibilityLabel={t('games.manualTitle')} placeholder={t('games.manualTitle')}
+                  placeholderTextColor={colors.textMuted} style={s.manualInput} returnKeyType="done" onSubmitEditing={addManualGame} />
+                <Pressable accessibilityRole="button" style={s.homeAction} disabled={addingGame || !manualTitle.trim()} onPress={addManualGame}>
+                  <Text style={s.retryText}>{t(addingGame ? 'games.manualAdding' : 'games.manualSave')}</Text>
+                </Pressable>
+              </View>
+              {manualError ? <Text accessibilityRole="alert" style={font.body}>{t('games.manualError')}</Text> : null}
+            </View>
+          ) : null}
+        </>
       ) : null}
       {libraryError ? (
         <View style={s.loadNotice}>
@@ -450,7 +490,10 @@ const s = StyleSheet.create({
   clearSearch: { minWidth: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   shareNotice: { marginHorizontal: space(3), paddingHorizontal: space(3), paddingBottom: space(2), gap: space(1) },
   homeActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space(3), marginHorizontal: space(4), alignItems: 'center' },
-  homeAction: { minHeight: 44, justifyContent: 'center' },
+  homeAction: { minHeight: 44, flexDirection: 'row', gap: space(1), alignItems: 'center', justifyContent: 'center' },
+  manualEntry: { marginHorizontal: space(4), marginBottom: space(3), padding: space(2), gap: space(1), backgroundColor: colors.surface, borderRadius: radius.md },
+  manualRow: { flexDirection: 'row', alignItems: 'center', gap: space(3) },
+  manualInput: { ...font.body, flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: space(2), backgroundColor: colors.surfaceAlt, borderRadius: radius.sm },
   loadNotice: { marginHorizontal: space(4), flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space(3) },
   retryText: { ...font.body, color: colors.accent, fontWeight: '700' },
   sortBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceAlt, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5 },
