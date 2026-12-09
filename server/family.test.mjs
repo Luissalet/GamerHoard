@@ -334,3 +334,16 @@ test('the play queue preserves order through REST, MCP and a library backup', as
   assert.equal(started.game.state, 'playing');
   assert.deepEqual(started.queue.map((item) => item.id), [game.id]);
 });
+
+test('a saved link found in the other app can be attached without saving it again', async () => {
+  hub.tools.search_links = () => ({ items: [{ id: 'existing', title: 'Saved walkthrough', site: 'guide.example.test' }] });
+  const result = await callMcp('gamer_search_saved_guides', { query: 'walkthrough' });
+  assert.deepEqual(result.results, [{ id: 'existing', title: 'Saved walkthrough', site: 'guide.example.test' }]);
+  assert.equal(hub.calls[0].arguments.q, 'walkthrough');
+  const { id, title } = result.results[0];
+  const endpoint = '/api/games/' + game.tvdbId + '/guides';
+  const attached = (await call('PUT', endpoint + '/' + id, { title })).json;
+  assert.equal(attached.guide.uri, 'hoard://links/link/existing');
+  assert.deepEqual((await call('GET', endpoint)).json.guides, [attached.guide]);
+  assert.deepEqual(hub.calls.map((entry) => entry.tool), ['search_links']);
+});

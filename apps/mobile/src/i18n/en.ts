@@ -485,6 +485,7 @@ const en = {
     errServer: "The local server isn't reachable. Is GamerHoard running?",
     errGeneric: 'Import failed. Please try again.',
   },
+  guides: { attach: 'Link' },
   queue: {
     title: 'Up next', add: 'Add to play queue', remove: 'Remove from play queue', start: 'Start next game',
     upNamed: 'Move {{title}} up', downNamed: 'Move {{title}} down', removeNamed: 'Remove {{title}} from queue',

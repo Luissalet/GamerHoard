@@ -37,6 +37,13 @@ export const changePlayQueue = (id: number, action: QueueAction) =>
   request<{ queue: ApiGame[]; game: ApiGame }>('POST', '/api/play-queue/' + id, { action });
 
 export type GameGuide = { uri: string; title: string };
+export type SavedGuide = { id: string; title: string; site: string };
+export const searchSavedGuides = (query: string) => request<{ ok: true; results: SavedGuide[] } | { ok: false }>(
+  'GET', '/api/saved-guides?' + new URLSearchParams({ q: query }),
+);
+export const attachSavedGuide = (gameId: number, guide: SavedGuide) =>
+  request<{ ok: true; guide: GameGuide } | { ok: false }>('PUT',
+    '/api/games/' + gameId + '/guides/' + encodeURIComponent(guide.id), { title: guide.title });
 export function gameGuides(gameId: number) {
   return request<{ ok: true; guides: GameGuide[] } | { ok: false }>('GET', '/api/games/' + gameId + '/guides');
 }

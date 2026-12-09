@@ -487,6 +487,7 @@ const es: Dict = {
     errServer: 'No se alcanza el servidor local. ¿Está GamerHoard en marcha?',
     errGeneric: 'La importación falló. Inténtalo de nuevo.',
   },
+  guides: { attach: 'Vincular' },
   queue: {
     title: 'Próximas partidas', add: 'Añadir a próximas partidas', remove: 'Quitar de próximas partidas', start: 'Empezar el siguiente juego',
     upNamed: 'Subir {{title}}', downNamed: 'Bajar {{title}}', removeNamed: 'Quitar {{title}} de la cola',

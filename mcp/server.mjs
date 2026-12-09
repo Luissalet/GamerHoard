@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { Library, DATA_PATH, gameUri } from './library.mjs';
 import { searchCatalog, addFromCatalog, steamImport, steamAchievements } from './integrations.mjs';
 
-import { listGameGuides, saveGameGuide } from '../server/game-guides.mjs';
+import { attachGameGuide, listGameGuides, saveGameGuide, searchSavedGuides } from '../server/game-guides.mjs';
 import { readGameMemory, publishGameMemory } from '../server/game-memory.mjs';
 import { configure } from '../server/hoard-link.js';
 
@@ -25,6 +25,8 @@ const tools = [
   ['gamer_sessions', 'Ver sesiones y total de minutos filtrado de un juego o de toda la biblioteca si se omite id.', object({ id: S, from: { type: 'string', description: 'Inicio inclusivo: día UTC YYYY-MM-DD o fecha/hora ISO 8601 con zona horaria.' }, to: { type: 'string', description: 'Fin inclusivo: día UTC YYYY-MM-DD completo o fecha/hora ISO 8601 con zona horaria.' }, limit: N })],
   ['gamer_guides', 'Ver las gu?as vinculadas al juego en la familia.', object({ id: S }, ['id'])],
   ['gamer_save_guide', 'Guardar la URL de una gu?a en el gestor de enlaces y vincularla al juego.', object({ id: S, url: S }, ['id', 'url'])],
+  ['gamer_search_saved_guides', 'Buscar enlaces guardados para vincularlos como guías. Si omites la consulta, devuelve los más recientes.', object({ query: S })],
+  ['gamer_attach_guide', 'Vincular al juego un enlace ya guardado. Usa el identificador de gamer_search_saved_guides.', object({ id: S, linkId: S, title: S }, ['id', 'linkId'])],
   ['gamer_memory', 'Consultar la ficha de este juego en la memoria central.', object({ id: S }, ['id'])],
   ['gamer_publish_game', 'Publicar el t?tulo y los metadatos de cat?logo de un juego en la memoria central.', object({ id: S }, ['id'])],
   ['gamer_play_queue', 'Consultar la cola ordenada de próximas partidas.', object({})],
@@ -39,7 +41,7 @@ const tools = [
   ['gamer_import_json', 'Importar una exportación GamerHoard o una exportación web antigua (hasta 25 MiB). Conserva los juegos existentes y aplica el fichero entero si es válido.', object({ path: S }, ['path'])],
   ['gamer_export_json', 'Crear una copia JSON completa en una ruta nueva. Nunca sobrescribe.', object({ path: S }, ['path'])],
 ].map(([name, description, inputSchema]) => ({ name, description, inputSchema,
-  annotations: { readOnlyHint: ['gamer_list', 'gamer_get', 'gamer_achievements', 'gamer_search_catalog', 'gamer_sessions', 'gamer_stats', 'gamer_activity', 'gamer_play_queue', 'gamer_memory', 'gamer_guides', 'gamer_backlog'].includes(name) } }));
+  annotations: { readOnlyHint: ['gamer_list', 'gamer_get', 'gamer_achievements', 'gamer_search_catalog', 'gamer_sessions', 'gamer_stats', 'gamer_activity', 'gamer_search_saved_guides', 'gamer_play_queue', 'gamer_memory', 'gamer_guides', 'gamer_backlog'].includes(name) } }));
 
 // Skills: procedures from the family's library copied beside the data (the hub keeps the copy). HOARD_SKILLS=0 turns them off.
 let shelf = { shelfSkills: () => [], readSkill: () => { throw new Error('No hay skills.'); }, skillsInstructions: (dir, text) => text };
@@ -78,6 +80,8 @@ export async function call(name, a = {}) {
     case 'gamer_sessions': { const { id, ...filters } = a; return db.sessions(id, filters); }
     case 'gamer_guides': return listGameGuides(await db.find(a.id));
     case 'gamer_save_guide': return saveGameGuide(await db.find(a.id), a.url);
+    case 'gamer_search_saved_guides': return searchSavedGuides(String(a.query ?? '').trim());
+    case 'gamer_attach_guide': return attachGameGuide(await db.find(a.id), a.linkId, a.title);
     case 'gamer_memory': return readGameMemory(await db.find(a.id));
     case 'gamer_publish_game': return publishGameMemory(await db.find(a.id));
     case 'gamer_play_queue': return { queue: (await db.playQueue()).map(compactGame) };

@@ -11,7 +11,7 @@ import * as family from './hoard-link.js';
 import { createGuard, installSpa, installErrorHandlers } from './hoard-commons/express.js';
 import { findGame, view, tvdbIdOf } from './mapping.mjs';
 import { installGameFamily } from './family.mjs';
-import { listGameGuides, saveGameGuide } from './game-guides.mjs';
+import { attachGameGuide, listGameGuides, saveGameGuide, searchSavedGuides } from './game-guides.mjs';
 import { readGameMemory, publishGameMemory } from './game-memory.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -131,6 +131,14 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
   }));
   api.get('/games/:id/guides', async (req, res, next) => {
     try { res.json(await listGameGuides(await gameById(req.params.id))); }
+    catch (error) { next(toHttp(error)); }
+  });
+  api.get('/saved-guides', async (req, res, next) => {
+    try { res.json(await searchSavedGuides(String(req.query.q ?? '').trim())); }
+    catch (error) { next(toHttp(error)); }
+  });
+  api.put('/games/:id/guides/:linkId', async (req, res, next) => {
+    try { res.json(await attachGameGuide(await gameById(req.params.id), req.params.linkId, req.body?.title)); }
     catch (error) { next(toHttp(error)); }
   });
   api.post('/games/:id/guides', async (req, res, next) => {
