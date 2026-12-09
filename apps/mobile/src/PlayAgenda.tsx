@@ -10,22 +10,27 @@ export function PlayAgenda({ games }: { games: ShowRow[] }) {
   const router = useRouter();
   const now = Date.now();
   const format = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
-  const upcoming = games.flatMap(({ playPlan, title, tvdb_id }) =>
-    playPlan && Date.parse(playPlan.start) + playPlan.minutes * 60_000 > now
-      ? [{ ...playPlan, title, id: String(tvdb_id) }] : [],
+  const upcoming = games.flatMap(({ scheduledPlans = [], title, tvdb_id }) =>
+    scheduledPlans.filter(({ start, minutes }) => Date.parse(start) + minutes * 60_000 > now)
+      .map((plan) => ({ ...plan, title, id: String(tvdb_id) })),
   ).sort((a, b) => a.start.localeCompare(b.start));
+  const counts = new Map<string, number>();
+  for (const { id } of upcoming) counts.set(id, (counts.get(id) ?? 0) + 1);
+  const label = (id: string, title: string, start: string) => (counts.get(id) ?? 0) > 1
+    ? title + ' · ' + format.format(new Date(start)) : title;
   return (
     <View style={s.card} testID="play-agenda">
       <Text accessibilityRole="header" style={font.h2}>{t('playPlan.agenda')}</Text>
-      {upcoming.length ? upcoming.map(({ title, id, start, minutes }) => (
-        <View key={id} style={s.row}>
-          <Pressable accessibilityRole="link" accessibilityLabel={t('playPlan.openPlan', { title })}
-            onPress={() => router.push({ pathname: '/show/[id]', params: { id, section: 'plan' } })} style={s.summary}>
+      {upcoming.length ? upcoming.map(({ title, id, start, minutes, key, sessionId }) => (
+        <View key={id + ':' + key} style={s.row}>
+          <Pressable accessibilityRole="link" accessibilityLabel={t('playPlan.openPlan', { title: label(id, title, start) })}
+            onPress={() => router.push({ pathname: '/show/[id]', params: { id, section: 'plan', reservation: key } })} style={s.summary}>
             <Text style={s.link}>{title}</Text>
             <Text style={font.muted}>{t('playPlan.summary', { date: format.format(new Date(start)), minutes })}</Text>
           </Pressable>
-          <Pressable accessibilityRole="link" accessibilityLabel={t('playPlan.openTimer', { title })}
-            onPress={() => router.push({ pathname: '/show/[id]', params: { id, section: 'sessions' } })} style={s.action}>
+          <Pressable accessibilityRole="link" accessibilityLabel={t('playPlan.openTimer', { title: label(id, title, start) })}
+            onPress={() => router.push({ pathname: '/show/[id]',
+              params: { id, section: 'sessions', reservation: key, ...(sessionId ? {} : { plan: key }) } })} style={s.action}>
             <Text style={s.link}>{t('playPlan.timer')}</Text>
           </Pressable>
         </View>

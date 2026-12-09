@@ -40,7 +40,7 @@ Abre **Colecciones** desde Inicio para ver las colecciones compartidas o crear u
 
 En la ficha, **Programar partida** reserva la próxima sesión del juego. Indica la fecha, la hora local y la duración prevista. Puedes cambiar la reserva o cancelarla en la misma ficha. La reserva se incluye en la copia de la biblioteca. Las horas jugadas se registran desde **Sesiones de juego**.
 
-**Partidas programadas** en Inicio muestra las reservas por orden de fecha. El título abre la reserva. **Abrir cronómetro** lleva a **Sesiones de juego** para que registres el tiempo cuando empieces a jugar.
+**Partidas programadas** en Inicio muestra las reservas por orden de fecha. El título abre la reserva. **Abrir cronómetro** lleva a **Sesiones de juego** con la reserva seleccionada. Registra el tiempo y podrás volver a esa reserva desde el diario con **Abrir reserva**.
 
 La agenda de la familia recoge las reservas de Gamer Hoard mientras la aplicación está en marcha. Cada entrada incluye el juego, la hora y la duración prevista. Al abrir la entrada llegas a **Programar partida** en su ficha.
 

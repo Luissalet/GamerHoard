@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { loadJournal, loadJournalEntry, LocalApiError, publishJournalEntry, type JournalFilters, type JournalSession } from '../src/db/localapi';
 import { localDay, localHm } from '../src/dates';
-import { familyWeb } from '../src/FamilyRelated';
+import { familyWeb, focusSection } from '../src/FamilyRelated';
 import { colors, font, radius, space } from '../src/theme';
 import { useQuery } from '../src/useData';
 import { ReplayLinks } from '../src/ReplayLinks';
@@ -93,6 +93,10 @@ function JournalExact({ game, session }: { game: string; session: string }) {
   const [attempt, setAttempt] = useState(0);
   const { loading, error, data } = useQuery(() => loadJournalEntry(game, session), [attempt]);
   const missing = error instanceof LocalApiError && error.status === 404;
+  const entry = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (data?.sessionId && entry.current) focusSection(entry.current);
+  }, [data?.sessionId]);
   return (
     <View style={s.results} testID="journal-exact">
       {loading ? <ActivityIndicator accessibilityLabel={t('history.loading')} color={colors.accent} /> : null}
@@ -102,7 +106,8 @@ function JournalExact({ game, session }: { game: string; session: string }) {
           <Text style={s.link}>{t('common.retry')}</Text>
         </Pressable>
       ) : null}
-      {data && <JournalEntry session={data} />}
+      {data && React.createElement('div', { ref: entry, tabIndex: -1, 'data-testid': 'journal-exact-target' },
+        <JournalEntry session={data} />)}
       <Pressable accessibilityRole="link" style={s.action} onPress={() => router.replace({ pathname: '/journal', params: { game } })}>
         <Text style={s.link}>{t('journal.gameDiary')}</Text>
       </Pressable>
@@ -121,6 +126,14 @@ function JournalEntry({ session }: { session: JournalSession }) {
       </Pressable>
       <Text style={font.muted}>{localDay(session.playedAt)} · {localHm(session.playedAt)} · {t('sessions.min', { n: session.minutes })}</Text>
       {session.notes ? <Text style={font.body}>{session.notes}</Text> : null}
+      {session.planned?.key && session.tvdbId ? (
+        <Pressable accessibilityRole="link" style={s.action}
+          onPress={() => router.push({ pathname: '/show/[id]', params: {
+            id: String(session.tvdbId), section: 'plan', reservation: session.planned?.key,
+          } })}>
+          <Text style={s.link}>{t('playPlan.openReservation')}</Text>
+        </Pressable>
+      ) : null}
       {session.replay ? <ReplayLinks replay={session.replay} /> : null}
       <MemoryPublication kind="journal" publish={(language, requestId) => publishJournalEntry(session.gameId, session.sessionId, language, requestId)} />
     </View>

@@ -3,9 +3,10 @@ export interface Profile {
   movies: number; shows_added: number; following: number; lists: number; badges: number; reactions: number; comments: number; character_votes: number;
 }
 export type PlayPlan = { start: string; minutes: number };
+export type PlannedSession = PlayPlan & { key: string };
 
 export interface ShowRow {
-  playPlan?: PlayPlan;
+  scheduledPlans?: (PlayPlan & { key: string; sessionId?: string })[];
   // NOTE: GamerHoard tracks GAMES. The shows/tvdb_id/watched_episodes names are inherited
   // from Watch Hoard and kept to minimise churn: a "show" is a game, an "episode" is a
   // DLC/expansion, and network holds the studio/publisher.
@@ -31,7 +32,7 @@ export interface RecentRow { id: number; kind: string; title: string; season: nu
 /** One logged play session (shared library only). */
 export type FamilyRef = { uri: string; locator?: string; revision: string };
 export type SessionReplay = { ref: FamilyRef; turns: { index: number; source: FamilyRef; at_ms?: number }[] };
-export interface GameSession { sessionId: string; minutes: number; playedAt: string; notes?: string; replay?: SessionReplay }
+export interface GameSession { sessionId: string; minutes: number; playedAt: string; notes?: string; planned?: PlannedSession; replay?: SessionReplay }
 export interface SteamAchievement { apiName: string; name?: string; description?: string; unlocked: boolean; unlockedAt?: string | null }
 export interface SteamAchievements {
   gameId: string; title: string; syncedAt: string | null; available: boolean;

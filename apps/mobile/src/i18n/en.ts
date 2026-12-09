@@ -553,6 +553,7 @@ const en = {
     open_agenda: 'Open appointment', open_prepare: 'Open playable session', open_purchase: 'Open tracked order',
   },
   playPlan: {
+    openReservation: 'Open reservation',
     copyLink: 'Copy reservation link', linkCopied: 'Reservation link copied.',
     history: 'Reservation history', reservationTitle: 'Play reservation', backToPlans: 'Back to plans',
     missing: 'This reservation could not be found.', state_planned: 'Planned', state_done: 'Played', state_cancelled: 'Cancelled',

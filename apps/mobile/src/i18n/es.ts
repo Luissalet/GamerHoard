@@ -555,6 +555,7 @@ const es: Dict = {
     open_agenda: 'Abrir cita', open_prepare: 'Abrir partida jugable', open_purchase: 'Abrir pedido en seguimiento',
   },
   playPlan: {
+    openReservation: 'Abrir reserva',
     copyLink: 'Copiar enlace de la reserva', linkCopied: 'Enlace de la reserva copiado.',
     history: 'Historial de reservas', reservationTitle: 'Reserva de juego', backToPlans: 'Volver a las reservas',
     missing: 'No se ha encontrado esta reserva.', state_planned: 'Programada', state_done: 'Jugada', state_cancelled: 'Cancelada',
