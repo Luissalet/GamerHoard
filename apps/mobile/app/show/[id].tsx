@@ -322,7 +322,7 @@ function GameScreen({ id, family, section, planKey, reservationKey, deliveryId }
                   : <SessionsCard gameId={game.tvdb_id} onLogged={refreshGame} />
               ) : null}
               {inLibrary && familyWeb ? React.createElement('div', { ref: planPanel, tabIndex: -1, 'data-testid': 'play-plan-section' },
-                <PlayPlanEditor key={game.tvdb_id + ":" + (reservationKey ?? "")} gameId={game.tvdb_id} selectedKey={reservationKey} deliveryId={deliveryId} />) : null}
+                <PlayPlanEditor key={game.tvdb_id + ":" + (reservationKey ?? "")} gameId={game.tvdb_id} selectedKey={reservationKey} deliveryId={deliveryId} focusPurchase={section === 'purchase'} />) : null}
               {inLibrary && familyWeb ? <GameGoals gameId={game.tvdb_id} /> : null}
               {inLibrary && familyWeb ? <GameGuides gameId={game.tvdb_id} /> : null}
               {inLibrary && familyWeb ? <GameMemory gameId={game.tvdb_id} uri={game.family_uri} /> : null}

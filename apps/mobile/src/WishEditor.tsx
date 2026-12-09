@@ -1,6 +1,7 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useRouter } from 'expo-router';
 import { changeGameWish, loadGameWish, loadWishNews, watchGameWish, type GameWish } from './db/localapi';
 import { openFamilyItem } from './familyOpen';
 import { colors, font, radius, space } from './theme';
@@ -8,6 +9,7 @@ import { useQuery } from './useData';
 
 export function WishEditor({ gameId }: { gameId: number }) {
   const { t } = useTranslation();
+  const router = useRouter();
   const [attempt, setAttempt] = useState(0);
   const { data, loading, error } = useQuery(() => loadGameWish(gameId), [gameId, attempt]);
   const [latest, setLatest] = useState<GameWish | null>();
@@ -80,6 +82,10 @@ export function WishEditor({ gameId }: { gameId: number }) {
                 <Text style={s.link}>{t('wish.open')}</Text>
               </Pressable>
             ) : null}
+            <Pressable accessibilityRole="link" style={s.action}
+              onPress={() => router.setParams({ section: 'purchase', reservation: '', delivery: '' })}>
+              <Text style={s.link}>{t('handoffs.fromWish')}</Text>
+            </Pressable>
             <Pressable accessibilityRole="button" onPress={() => save(null)} disabled={busy} style={s.action}>
               <Text style={font.muted}>{t('wish.remove')}</Text>
             </Pressable>

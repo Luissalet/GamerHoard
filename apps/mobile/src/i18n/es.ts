@@ -556,6 +556,7 @@ const es: Dict = {
     checkPurchase: 'Consultar unidades recibidas', checkingPurchase: 'Consultando recepción…', refreshPurchase: 'Actualizar unidades recibidas',
     receivedUnits: 'Recibidas: {{quantity}}', pendingUnits: 'Pendientes: {{quantity}}',
     noPurchaseLines: 'Este envío no tiene líneas de este juego.', purchaseError: 'No se han podido consultar las unidades recibidas.',
+    fromWish: 'Ir al seguimiento del pedido',
     quantity: 'Unidades', ordered: 'Pedidas: {{quantity}}',
     order: 'Referencia del pedido', currency: 'Moneda', sending: 'Enviando…',
     done: 'Enviado. El enlace está disponible.', pending: 'El destino sigue trabajando. Reintenta para consultar el resultado.',

@@ -8,11 +8,11 @@ import { PurchaseProgress } from './PurchaseProgress';
 import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';
 
-export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId }: {
-  gameId: number; reservation?: Reservation | null; selectedKey?: string; deliveryId?: string;
+export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, focusPurchase }: {
+  gameId: number; reservation?: Reservation | null; selectedKey?: string; deliveryId?: string; focusPurchase?: boolean;
 }) {
   const { t, i18n } = useTranslation();
-  const [visible, setVisible] = useState(Boolean(deliveryId));
+  const [visible, setVisible] = useState(Boolean(deliveryId || focusPurchase));
   useEffect(() => { if (deliveryId) setVisible(true); }, [deliveryId]);
   const [attempt, setAttempt] = useState(0);
   const [outputVersion, setOutputVersion] = useState(0);
@@ -23,6 +23,10 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId }: {
   const [projectUri, setProjectUri] = useState('');
   const [format, setFormat] = useState('');
   const [orderRef, setOrderRef] = useState('');
+  const orderInput = useRef<TextInput>(null);
+  useEffect(() => {
+    if (showForm && focusPurchase) orderInput.current?.focus();
+  }, [showForm, focusPurchase]);
   const [currency, setCurrency] = useState('');
   const [units, setUnits] = useState('1');
   const quantity = Number(units.trim().replace(',', '.'));
@@ -90,7 +94,7 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId }: {
                 </View>
               ) : null}
               {selectedKey ? null : <View style={s.row}>
-                <TextInput value={orderRef} onChangeText={setOrderRef} style={s.input} accessibilityLabel={t('handoffs.order')}
+                <TextInput ref={orderInput} value={orderRef} onChangeText={setOrderRef} style={s.input} accessibilityLabel={t('handoffs.order')}
                   placeholder={t('handoffs.order')} placeholderTextColor={colors.textMuted} />
                 <TextInput value={currency} onChangeText={setCurrency} style={s.currency} accessibilityLabel={t('handoffs.currency')}
                   placeholder={t('handoffs.currency')} placeholderTextColor={colors.textMuted} autoCapitalize="characters" />

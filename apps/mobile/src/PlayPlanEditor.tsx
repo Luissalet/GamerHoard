@@ -10,8 +10,8 @@ import { useQuery } from './useData';
 import { ReplayLinks } from './ReplayLinks';
 import { GameHandoffs } from './GameHandoffs';
 
-export function PlayPlanEditor({ gameId, selectedKey, deliveryId }: {
-  gameId: number; selectedKey?: string; deliveryId?: string;
+export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase }: {
+  gameId: number; selectedKey?: string; deliveryId?: string; focusPurchase?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -158,7 +158,7 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId }: {
           ))}
         </View>
       ) : null}
-      {!archived || reservation || deliveryId ? <GameHandoffs gameId={gameId} reservation={reservation} selectedKey={archived ? selectedKey : undefined} deliveryId={deliveryId} /> : null}
+      {!archived || reservation || deliveryId ? <GameHandoffs key={focusPurchase ? 'purchase' : 'default'} focusPurchase={focusPurchase} gameId={gameId} reservation={reservation} selectedKey={archived ? selectedKey : undefined} deliveryId={deliveryId} /> : null}
       {status ? <Text accessibilityLiveRegion="polite" style={status === 'saveError' ? s.error : font.muted}>{t('playPlan.' + status)}</Text> : null}
     </View>
   );
