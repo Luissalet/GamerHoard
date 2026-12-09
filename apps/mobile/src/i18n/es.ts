@@ -553,6 +553,7 @@ const es: Dict = {
     title: 'Acciones de familia', project: 'Proyecto de Atlas', projectError: 'No se han podido cargar los proyectos.',
     loadingProjects: 'Cargando proyectos…', noProjects: 'No hay proyectos activos disponibles en Atlas.',
     agenda: 'Enviar a la agenda', prepare: 'Preparar partida jugable', purchase: 'Seguir pedido', format: 'Formato de partida',
+    quantity: 'Unidades', ordered: 'Pedidas: {{quantity}}',
     order: 'Referencia del pedido', currency: 'Moneda', sending: 'Enviando…',
     done: 'Enviado. El enlace está disponible.', pending: 'El destino sigue trabajando. Reintenta para consultar el resultado.',
     unavailable: 'El destino todavía no ofrece esta acción.', failed: 'No se ha podido completar la acción. Inténtalo de nuevo.',

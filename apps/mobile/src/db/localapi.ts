@@ -82,7 +82,7 @@ export type PlayProject = { name: string; ref: FamilyRef; scope: { sphere: strin
 export type GameDelivery = {
   action: GameHandoff; requestId: string; updatedAt: string; status: 'pending' | 'done' | 'failed';
   reservationKey?: string; start?: string; orderRef?: string; format?: string; retryable?: boolean;
-  code?: string; jobId?: string; result?: FamilyRef;
+  code?: string; jobId?: string; result?: FamilyRef; quantity?: number;
 };
 export const loadPendingFamilySends = () =>
   request<{ deliveries: (GameDelivery & { gameId: string; title: string; tvdbId: number })[] }>('GET', '/api/family-actions/pending');
@@ -94,7 +94,7 @@ export const resumeGameAction = (gameId: number, requestId: string) =>
   request<{ status: GameDelivery['status']; code?: string }>(
     'POST', '/api/games/' + gameId + '/family-actions/' + encodeURIComponent(requestId) + '/resume', {},
   );
-export const sendGameAction = (gameId: number, action: GameHandoff, project: PlayProject, fields: { format: string; orderRef: string; currency: string; reservationKey?: string }) =>
+export const sendGameAction = (gameId: number, action: GameHandoff, project: PlayProject, fields: { format: string; orderRef: string; currency: string; quantity?: number; reservationKey?: string }) =>
   request<{ status: 'done' | 'pending' | 'failed'; code?: string }>('POST', '/api/games/' + gameId + '/family-actions',
     { action, project: project.ref, scope: project.scope, ...fields });
 

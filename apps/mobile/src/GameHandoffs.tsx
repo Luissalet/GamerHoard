@@ -23,6 +23,8 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId }: {
   const [format, setFormat] = useState('');
   const [orderRef, setOrderRef] = useState('');
   const [currency, setCurrency] = useState('');
+  const [units, setUnits] = useState('1');
+  const quantity = Number(units.trim().replace(',', '.'));
   const [busy, setBusy] = useState<GameHandoff>();
   const pending = useRef(false);
   const [status, setStatus] = useState<'done' | 'pending' | 'failed' | 'unavailable' | 'openError' | 'lookup_unavailable'>();
@@ -37,7 +39,7 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId }: {
     setBusy(action);
     setStatus(undefined);
     try {
-      const result = await sendGameAction(gameId, action, project, { format, orderRef, currency, reservationKey: selectedKey });
+      const result = await sendGameAction(gameId, action, project, { format, orderRef, currency, quantity, reservationKey: selectedKey });
       setStatus(result.code === 'lookup_unavailable' ? 'lookup_unavailable'
         : result.code === 'tool_missing' || result.code === 'app_missing' ? 'unavailable' : result.status);
     } catch { setStatus('failed'); }
@@ -91,7 +93,9 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId }: {
                   placeholder={t('handoffs.order')} placeholderTextColor={colors.textMuted} />
                 <TextInput value={currency} onChangeText={setCurrency} style={s.currency} accessibilityLabel={t('handoffs.currency')}
                   placeholder={t('handoffs.currency')} placeholderTextColor={colors.textMuted} autoCapitalize="characters" />
-                {action('purchase', Boolean(orderRef.trim() && currency.trim()))}
+                <TextInput value={units} onChangeText={setUnits} style={s.currency} accessibilityLabel={t('handoffs.quantity')}
+                  placeholder={t('handoffs.quantity')} placeholderTextColor={colors.textMuted} inputMode="decimal" />
+                {action('purchase', Boolean(orderRef.trim() && currency.trim() && Number.isFinite(quantity) && quantity > 0))}
               </View>}
             </>
           ) : (

@@ -50,7 +50,7 @@ La agenda de la familia recoge las reservas de Gamer Hoard mientras la aplicaci�
 
 Los cambios de agenda del gestor de personas se aplican por clave a su reserva, aunque ya haya otra programada. **Copiar enlace de la reserva** incluye el localizador que abre precisamente esa entrada. Si llega una repetición desde la aplicación de partidas, se abre desde la reserva jugada o desde el diario. Los turnos destacados abren su posición en la repetición.
 
-En **Acciones de familia**, elige el proyecto de Atlas. **Enviar a la agenda** envía la reserva al gestor de personas y actualiza la misma cita si repites el envío tras un cambio. **Preparar partida jugable** envía la reserva y el formato al juego de la familia. **Seguir pedido** envía la referencia y la moneda de un pedido existente al gestor de envíos. La ficha conserva los enlaces que devuelve cada aplicación.
+En **Acciones de familia**, elige el proyecto de Atlas. **Enviar a la agenda** envía la reserva al gestor de personas y actualiza la misma cita si repites el envío tras un cambio. **Preparar partida jugable** envía la reserva y el formato al juego de la familia. **Seguir pedido** envía la referencia, la moneda y las unidades del juego en un pedido existente al gestor de envíos. La ficha conserva los enlaces que devuelve cada aplicación.
 
 El **Historial de envíos** de la ficha conserva las peticiones y sus estados aunque cierres la página. Pulsa **Consultar envío** para recuperar el estado desde el destino. Si el destino indica que todavía no lo recibió, Gamer Hoard reanuda el envío con los datos guardados. Los resultados confirmados se abren desde su fila. La copia de biblioteca conserva el historial.
 

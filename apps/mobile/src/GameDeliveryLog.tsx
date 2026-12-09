@@ -47,6 +47,7 @@ function DeliveryRow({ gameId, entry, focused, onResume }: {
   return React.createElement('div', { tabIndex: -1, ref: target, 'data-testid': 'family-delivery' },
     <View style={s.row}>
       <Text style={font.body}>{t('handoffs.' + entry.action)} · {entry.orderRef ?? entry.format ?? date.format(new Date(entry.start ?? entry.updatedAt))}</Text>
+      {entry.quantity !== undefined ? <Text style={font.muted}>{t('handoffs.ordered', { quantity: entry.quantity })}</Text> : null}
       <Text accessibilityLiveRegion="polite" style={font.muted}>{t('handoffs.state_' + entry.status)}</Text>
       {entry.status === 'pending' || (entry.status === 'failed' && entry.retryable) ? (
         <Pressable accessibilityRole="button" disabled={checking} style={s.action} onPress={() => void resume()}>

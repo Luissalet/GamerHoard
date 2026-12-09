@@ -551,6 +551,7 @@ const en = {
     title: 'Family actions', project: 'Atlas project', projectError: 'The projects could not be loaded.',
     loadingProjects: 'Loading projects…', noProjects: 'No active projects available in Atlas.',
     agenda: 'Send to agenda', prepare: 'Prepare playable session', purchase: 'Track order', format: 'Game format',
+    quantity: 'Quantity', ordered: 'Ordered: {{quantity}}',
     order: 'Order reference', currency: 'Currency', sending: 'Sending…',
     done: 'Sent. The link is ready.', pending: 'The destination is working. Retry to check the result.',
     unavailable: 'The destination does not offer this action yet.', failed: 'The action could not be completed. Try again.',

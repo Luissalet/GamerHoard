@@ -59,7 +59,7 @@ const tools = [
     id: S, action: { enum: ['agenda', 'prepare', 'purchase'] },
     project: object({ uri: S, revision: S, locator: S }, ['uri', 'revision']),
     scope: object({ sphere: S, project: S, world: S }, ['sphere']),
-    format: S, orderRef: S, currency: S, reservationKey: S,
+    format: S, orderRef: S, currency: S, quantity: N, reservationKey: S,
   }, ['id', 'action', 'project', 'scope'])],
   ['gamer_reservation', 'Consultar la reserva actual o una anterior por su clave, con su horario y la sesión jugada vinculada.', object({ id: S, key: S }, ['id'])],
   ['gamer_play_plan', 'Consultar la próxima partida reservada para un juego.', object({ id: S }, ['id'])],

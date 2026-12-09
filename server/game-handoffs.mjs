@@ -14,6 +14,7 @@ function deliveryView(entry) {
     action, orderRef, start, updatedAt, requestId: args.request_id, reservationKey: action === 'purchase' ? undefined : args.origin.locator,
     status: response?.status ?? 'pending', retryable: response?.retryable,
     code: response?.code, jobId: response?.job_id, result: response?.result, format: args.payload.format,
+    quantity: action === 'purchase' ? args.payload.lines[0]?.quantity : undefined,
   };
 }
 
@@ -57,8 +58,10 @@ export async function sendGameHandoff(library, game, input = {}) {
     const order_ref = String(input.orderRef ?? '').trim();
     const currency = String(input.currency ?? '').trim().toUpperCase();
     if (!order_ref || !currency) return fail('missing_order');
+    const quantity = Number(input.quantity ?? 1);
+    if (!Number.isFinite(quantity) || quantity <= 0) return fail('invalid_quantity');
     key = 'purchase:' + currency + ':' + order_ref;
-    payload = { order_ref, currency, lines: [{ line_id: game.id, item: gameRef, quantity: 1, unit: 'unit' }] };
+    payload = { order_ref, currency, lines: [{ line_id: game.id, item: gameRef, quantity, unit: 'unit' }] };
   } else {
     if (!reservation || (action === 'prepare' && reservation.state !== 'planned')) return fail('reservation_missing');
     origin = { uri: planUri(game.id), locator: reservation.key, revision: reservation.revision };

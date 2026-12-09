@@ -791,3 +791,23 @@ test('delivery recovery reads the destination before resending an unchanged requ
   const deliveries = (await call('GET', endpoint)).json.deliveries;
   assert.deepEqual(deliveries.find((row) => row.requestId === lost.request_id).result, recovered.result);
 });
+
+test('changing order quantity keeps the purchase line and destination identity', async () => {
+  const { id, tvdbId } = game;
+  const endpoint = '/api/games/' + tvdbId + '/family-actions';
+  const ref = { uri: 'hoard://hermes/shipment/quantity-fiction', locator: 'purchase-lines', revision: '1' };
+  hub.tools.track_purchase_lines = (args) => ({ status: 'done', request_id: args.request_id, result: ref, outputs: [], details: {} });
+  const input = {
+    action: 'purchase', currency: 'EUR', orderRef: 'fictional-quantity-order',
+    project: { uri: 'hoard://atlas/project/fictional', revision: '1' }, scope: { sphere: 'personal' },
+  };
+  const first = (await call('POST', endpoint, { ...input, quantity: 3 })).json;
+  const second = await callMcp('gamer_send_family_action', { id, ...input, quantity: 5 });
+  assert.deepEqual(first.result, second.result);
+  assert.notEqual(first.request_id, second.request_id);
+  const calls = hub.calls.filter((row) => row.tool === 'track_purchase_lines');
+  assert.deepEqual(calls.map((row) => row.arguments.payload.lines[0].line_id), [id, id]);
+  assert.deepEqual(calls.map((row) => row.arguments.payload.lines[0].quantity), [3, 5]);
+  const { deliveries } = (await call('GET', endpoint)).json;
+  assert.equal(deliveries.find((row) => row.requestId === second.request_id).quantity, 5);
+});
