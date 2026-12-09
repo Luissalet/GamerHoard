@@ -38,6 +38,10 @@ By default, the web app in shared mode and the MCP server read and write the sam
 
 Faustus loads [`faustus-plugin.json`](faustus-plugin.json) with `GAMERHOARD_DIR` pointing to this repository. It declares the stdio MCP server (`mcp/server.mjs`), the web app (port 5207, health at `GET /api/health`, launched with `node server/index.mjs`) and the copilot. To configure a manual MCP client, use `node` with the absolute path to `mcp/server.mjs` as its argument. From the repository, `npm start` starts the same stdio server. The manifest's `APP_URL` sets the web URL Faustus uses.
 
+### Family
+
+A library game has the address `hoard://gamerhoard/game/<id>`, with the library id. The manifest's `x-family.open` maps it to `/open/game/<id>`, and the server redirects that to the game page (`/show/<number>`), so the Hub and the other apps open the game itself. A game that is no longer in the library opens the library. With the shared library on the web, the game page shows **Related across the family**: what other apps keep about that game, such as saved links and discoveries. The server builds the question from the stored game and sends only the title, always in the personal sphere. Notes, sessions, playtime, rating, state and achievements stay in the app, and anything else the page sends is ignored. Routes: `GET /open/game/:id`, `GET /api/family/related`, `GET /api/family/related/open` and `GET /api/family/related.js`. Without the Hub or the family memory the block says so and the page keeps working. The code is in `server/family.mjs` and `apps/mobile/src/FamilyRelated.tsx`.
+
 ### Faustus copilot
 
 The server adds the Faustus button to the web app's HTML by default. The button opens a side panel. With each message, `window.hoardCopilot.context` includes the selected data source in `view.backend` and the context of the current view.

@@ -38,6 +38,10 @@ Por defecto, la app web en modo compartido y el servidor MCP leen y escriben el 
 
 Faustus carga [`faustus-plugin.json`](faustus-plugin.json) con `GAMERHOARD_DIR` apuntando a este repositorio. Declara el servidor MCP por stdio (`mcp/server.mjs`), la app web (puerto 5207, salud en `GET /api/health`, arranque con `node server/index.mjs`) y el copiloto. Para configurar un cliente MCP manualmente, usa `node` con la ruta absoluta a `mcp/server.mjs` como argumento. Desde el repositorio, `npm start` inicia el mismo servidor por stdio. El campo `APP_URL` del manifiesto indica la URL que usa Faustus para la web.
 
+### Familia
+
+Cada juego de la biblioteca tiene la dirección `hoard://gamerhoard/game/<id>`, con el identificador de la biblioteca. El bloque `x-family.open` del manifiesto la traduce a `/open/game/<id>` y el servidor redirige a la página del juego (`/show/<número>`), de modo que el Hub y las demás apps abren el juego concreto. Si el juego ya no está en la biblioteca, se abre la biblioteca. En la web con la biblioteca compartida, la página del juego muestra **Relacionado en la familia**: lo que otras apps guardan sobre ese juego, como enlaces guardados y descubrimientos. El servidor construye la consulta a partir del juego guardado y solo envía el título, siempre en el ámbito personal. Las notas, las sesiones, el tiempo jugado, la valoración, el estado y los logros no salen de la app, y se ignora cualquier otra cosa que envíe la página. Rutas: `GET /open/game/:id`, `GET /api/family/related`, `GET /api/family/related/open` y `GET /api/family/related.js`. Sin el Hub o sin la memoria de la familia, el bloque lo indica y la página sigue funcionando. El código está en `server/family.mjs` y `apps/mobile/src/FamilyRelated.tsx`.
+
 ### Copiloto de Faustus
 
 El servidor añade por defecto el botón de Faustus al HTML de la app web. El botón abre un panel lateral. Con cada mensaje, `window.hoardCopilot.context` incluye la fuente de datos seleccionada en `view.backend` y el contexto de la vista actual.

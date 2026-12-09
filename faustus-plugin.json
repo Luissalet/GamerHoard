@@ -73,6 +73,12 @@
     ]
   },
   "x-family": {
+    "open": [
+      {
+        "uri": "hoard://gamerhoard/game/{id}",
+        "path": "/open/game/{id}"
+      }
+    ],
     "isolated_instance": {
       "data_env": "GAMERHOARD_DATA_DIR",
       "port_env": "GAMERHOARD_PORT",

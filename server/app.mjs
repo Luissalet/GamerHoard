@@ -10,6 +10,7 @@ import { searchCatalog, addFromCatalog, steamImport, steamAchievements, resolveS
 import * as family from './hoard-link.js';
 import { createGuard, installSpa, installErrorHandlers } from './hoard-commons/express.js';
 import { findGame, view, tvdbIdOf } from './mapping.mjs';
+import { installGameFamily } from './family.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.join(HERE, '..');
@@ -182,6 +183,8 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
   }));
 
   app.use('/api', api);
+  // Open by URI (/open/game/<id> -> the game page) and «Related across the family» on a game (title only). Before the SPA.
+  installGameFamily(app, { library });
   if (serveStatic && fs.existsSync(distDir)) installSpa(app, distDir, { express });
   else app.all(/^\/api(\/.*)?$/, (req, res) => res.status(404).json({ error: 'Not found.', code: 'not_found' }));
   // Expected failures (a missing key, a bad request) carry expose=true and are not logged as crashes.
