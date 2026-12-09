@@ -619,6 +619,7 @@ const es: Dict = {
     notes: 'Notas (opcional)',
     log: 'Registrar sesión',
     openInDiary: 'Abrir en el diario',
+    linkToReservation: 'Vincular a esta reserva', linkedToReservation: 'Sesión vinculada a la reserva.',
     none: 'Aún no hay sesiones.',
     min: '{{n}} min',
   },

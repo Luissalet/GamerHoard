@@ -226,7 +226,7 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     const game = await gameById(req.params.id);
     const body = { ...(req.body || {}) };
     if (!body.sessionId) body.sessionId = `web-${randomUUID()}`;
-    if (!body.playedAt) body.playedAt = new Date().toISOString();
+    if (!body.playedAt && (!body.planKey || body.minutes !== undefined)) body.playedAt = new Date().toISOString();
     res.status(201).json(await logSessionWithAgenda(library, game.id, body));
   }));
   api.get('/games/:id/guides', async (req, res, next) => {

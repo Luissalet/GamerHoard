@@ -9,6 +9,7 @@ import { localDay, localHm } from './dates';
 import { useCopilotView } from './copilotRegistry';
 import { refreshAllQueries } from './useData';
 import { SessionTimerControls } from './SessionTimerControls';
+import { linkSessionToReservation } from './db/localapi';
 
 const copy = {
   en: {
@@ -24,6 +25,7 @@ const copy = {
 };
 
 type SessionInput = { minutes: number; notes?: string; playedAt?: string; sessionId?: string; planKey?: string };
+type ReservationLink = { sessionId: string; planKey: string };
 
 function SessionFields({ minutes, notes, onMinutes, onNotes }: {
   minutes: string;
@@ -52,6 +54,7 @@ export function SessionsCard({ gameId, planKey, timerRefresh, onLogged }: {
   const [loadError, setLoadError] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [agendaQueued, setAgendaQueued] = useState(false);
+  const [linked, setLinked] = useState(false);
   const [minutes, setMinutes] = useState('');
   const [playedWhen, setPlayedWhen] = useState('');
   const [notes, setNotes] = useState('');
@@ -91,23 +94,24 @@ export function SessionsCard({ gameId, planKey, timerRefresh, onLogged }: {
   const editMinutes = Number(edit?.minutes.trim().replace(',', '.'));
   const validEdit = Boolean(edit?.minutes.trim()) && Number.isFinite(editMinutes) && editMinutes >= 0;
 
-  const save = async (session: SessionInput) => {
+  const save = async (session: SessionInput | ReservationLink) => {
     setAgendaQueued(false);
-    const result = await data.logSession!(gameId, session);
+    setLinked(false);
+    const result = 'minutes' in session ? await data.logSession!(gameId, session) : await linkSessionToReservation(gameId, session);
     setAgendaQueued(Boolean(result?.agendaQueued));
     await load();
     onLogged?.();
-  };
-  const saveNew = async (session: SessionInput) => {
-    await save(session);
     if (session.planKey) {
       if (session.planKey === planKey) router.setParams({ plan: '' });
       refreshAllQueries();
     }
+  };
+  const saveNew = async (session: SessionInput) => {
+    await save(session);
     setMinutes('');
     setNotes('');
   };
-  const submit = async (kind: 'new' | 'edit') => {
+  const submit = async (kind: 'new' | 'edit' | 'link', row?: GameSession) => {
     if (pending.current) return;
     pending.current = true;
     setBusy(true);
@@ -117,6 +121,9 @@ export function SessionsCard({ gameId, planKey, timerRefresh, onLogged }: {
         const { sessionId, playedAt } = edit.row;
         await save({ sessionId, playedAt, minutes: editMinutes, notes: edit.notes.trim() });
         setEdit(undefined);
+      } else if (kind === 'link' && row && planKey) {
+        await save({ sessionId: row.sessionId, planKey });
+        setLinked(true);
       } else if (kind === 'new' && valid) {
         manual.current ??= {
           sessionId: 'manual-' + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2)),
@@ -161,6 +168,7 @@ export function SessionsCard({ gameId, planKey, timerRefresh, onLogged }: {
       {planKey ? <Text style={font.muted}>{t('playPlan.logging')}</Text> : null}
       <SessionTimerControls key={gameId} gameId={gameId} notes={notes} planKey={planKey} refresh={timerRefresh} onSave={saveNew} />
       {agendaQueued ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('playPlan.agendaQueued')}</Text> : null}
+      {linked ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('sessions.linkedToReservation')}</Text> : null}
       {saveError ? <Text accessibilityRole="alert" style={s.error}>{labels.saveError}</Text> : null}
       {loadError ? (
         <View style={s.row}>
@@ -191,6 +199,11 @@ export function SessionsCard({ gameId, planKey, timerRefresh, onLogged }: {
             </View>
           </View>
           {row.notes ? <Text style={font.body}>{row.notes}</Text> : null}
+          {familyWeb && planKey && !row.planned ? (
+            <Pressable accessibilityRole="button" disabled={busy} style={s.action} onPress={() => void submit('link', row)}>
+              <Text style={s.actionText}>{t('sessions.linkToReservation')}</Text>
+            </Pressable>
+          ) : null}
           {edit?.row.sessionId === row.sessionId ? (
             <View style={s.editor}>
               <SessionFields minutes={edit.minutes} notes={edit.notes}

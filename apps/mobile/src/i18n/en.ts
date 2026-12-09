@@ -617,6 +617,7 @@ const en = {
     notes: 'Notes (optional)',
     log: 'Log session',
     openInDiary: 'Open in diary',
+    linkToReservation: 'Link to this reservation', linkedToReservation: 'Session linked to the reservation.',
     none: 'No sessions logged yet.',
     min: '{{n}} min',
   },

@@ -982,6 +982,47 @@ test('linked agenda updates queue alongside plan edits and reuse the confirmed a
   assert.equal(writes.length, 3);
 });
 
+test('linking a previously recorded session preserves the playtime and completes its reservation once', async () => {
+  const added = await call('POST', '/api/games', { title: 'Fictional Linked Session' });
+  const { id, tvdbId } = added.json.game;
+  const endpoint = '/api/games/' + tvdbId;
+  const original = { sessionId: 'logged-before-linking', minutes: 32, notes: 'Invented finishing notes', playedAt: '2039-10-25T18:12:00.000Z' };
+  await call('POST', endpoint + '/sessions', original);
+  const start = '2039-10-25T18:00:00.000Z';
+  await call('PUT', endpoint + '/play-plan', { plan: { start, minutes: 50 } });
+  const { key } = (await call('GET', endpoint + '/reservation')).json.reservation;
+  const ref = { uri: 'hoard://people/reminder/fictional-linked-session', locator: 'start', revision: '1' };
+  const writes = [];
+  hub.tools.agenda_put_milestone = (args) => {
+    writes.push(args);
+    return { status: 'done', request_id: args.request_id, result: ref };
+  };
+  await call('POST', endpoint + '/family-actions', {
+    action: 'agenda', reservationKey: key,
+    project: { uri: 'hoard://atlas/project/fictional', revision: '1' }, scope: { sphere: 'personal' },
+  });
+  const input = { sessionId: original.sessionId, planKey: key };
+  const res = await call('POST', endpoint + '/sessions', input);
+  assert.equal(res.status, 201, res.text);
+  const linked = res.json;
+  assert.equal(linked.created, false);
+  assert.equal(linked.agendaQueued, true);
+  assert.equal(linked.playtimeMinutes, 32);
+  assert.deepEqual(linked.session, { ...original, planned: { key, start, minutes: 50 } });
+  const retried = await callMcp('gamer_log_session', { id, ...input });
+  assert.deepEqual(retried.session, linked.session);
+  assert.equal(retried.agendaQueued, undefined);
+  const saved = (await call('GET', endpoint + '/reservation?key=' + key)).json;
+  assert.equal(saved.reservation.sessionId, original.sessionId);
+  assert.equal(saved.played.minutes, 32);
+  assert.equal((await call('GET', endpoint + '/sessions')).json.total, 1);
+  for (let attempt = 0; attempt < 30 && writes.length < 2; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+  assert.deepEqual(writes.map((row) => row.payload.state), ['planned', 'done']);
+  assert.ok(writes.every((row) => row.payload.key === key && row.origin.uri === writes[0].origin.uri));
+});
+
 test('recording a reserved session completes its confirmed family appointment once', async () => {
   const { id, tvdbId } = game;
   const endpoint = '/api/games/' + tvdbId;

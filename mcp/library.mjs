@@ -682,15 +682,19 @@ export class Library {
 
   async logSession(id, input) { return this.#write(draft => this.#logSession(draft, id, input)); }
   #logSession(draft, id, { sessionId, minutes, playedAt, notes, planKey } = {}) {
-    // Validate the complete input before looking up or changing any stored object.
     sessionId = str(sessionId);
     if (!sessionId) throw new Error('Falta sessionId estable');
-    minutes = finite(minutes, 'minutes');
-    if (minutes === undefined) throw new Error('Falta minutes');
-    playedAt = sessionDate(playedAt, 'playedAt');
     const game = findGame(draft.db.games, id);
     const sessions = Array.isArray(game.sessions) ? game.sessions : [];
     const previous = sessions.find(s => s.sessionId === sessionId);
+    if (planKey && minutes === undefined && playedAt === undefined) {
+      if (!previous) throw new Error('Partida no encontrada');
+      if (previous.planned?.key && previous.planned.key !== planKey) throw new Error('La partida ya tiene una reserva');
+      ({ minutes, playedAt } = previous);
+    }
+    minutes = finite(minutes, 'minutes');
+    if (minutes === undefined) throw new Error('Falta minutes');
+    playedAt = sessionDate(playedAt, 'playedAt');
     const base = Number.isFinite(game.playtimeBaseMinutes) ? game.playtimeBaseMinutes : Math.max(0, (Number(game.playtimeMinutes) || 0) - sessionTotal(game));
     const updated = { ...previous, sessionId, minutes, playedAt, notes: notes === undefined ? (previous?.notes || '') : str(notes) };
     if (planKey && previous?.planned?.key !== planKey) {
