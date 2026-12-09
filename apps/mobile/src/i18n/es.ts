@@ -494,6 +494,14 @@ const es: Dict = {
     errGeneric: 'La importación falló. Inténtalo de nuevo.',
   },
   guides: { attach: 'Vincular' },
+  resources: {
+    title: 'Recursos de la familia', loading: 'Cargando recursos vinculados…', loadError: 'No se han podido cargar los recursos vinculados.',
+    empty: 'Este juego aún no tiene recursos de la familia vinculados.', query: 'Tema o dirección de familia', search: 'Buscar en la memoria',
+    working: 'Buscando en la memoria…', noMatches: 'La búsqueda no coincide con ningún recurso de la familia.', searchError: 'La memoria central no ha podido contestar. Inténtalo de nuevo.',
+    openError: 'No se ha podido abrir el recurso.', saveError: 'No se ha podido cambiar el vínculo. Inténtalo de nuevo.',
+    open: 'Abrir', openNamed: 'Abrir {{title}}', link: 'Vincular al juego', linkNamed: 'Vincular {{title}} al juego', linked: 'Vinculado',
+    unlink: 'Desvincular', unlinkNamed: 'Desvincular {{title}}',
+  },
   goals: {
     title: 'Objetivos del juego', progress: '{{completed}} de {{total}} completados', loading: 'Cargando objetivos…', empty: 'Este juego aún no tiene objetivos.',
     loadError: 'No se han podido cargar los objetivos.', saveError: 'No se ha podido cambiar el objetivo. Inténtalo de nuevo.',

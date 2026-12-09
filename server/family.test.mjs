@@ -22,6 +22,11 @@ const hubServer = http.createServer((req, res) => {
   req.on('end', () => {
     const send = (status, payload) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(payload)); };
     if (req.url.startsWith('/api/open?') && hub.target) return send(200, hub.target);
+    if (req.url === '/api/refs/remove') {
+      const match = JSON.parse(raw);
+      hub.edges = hub.edges.filter((edge) => edge.from !== match.from || edge.to !== match.to || edge.rel !== match.rel);
+      return send(200, { ok: true });
+    }
     if (new URL(req.url, 'http://hub').pathname === '/api/refs') {
       if (req.method === 'POST') {
         const edge = JSON.parse(raw);
@@ -363,4 +368,23 @@ test('game goals retain distinct ids and completion across REST, MCP and a backu
   await call('PUT', endpoint + '/target-two', { completed: false });
   await callMcp('gamer_remove_goal', { id: game.id, goalId: first.id });
   assert.deepEqual((await call('GET', endpoint)).json.goals, [{ ...first, id: 'target-two' }]);
+});
+
+test('family search returns a reusable reference and preserves its site in the document', async () => {
+  const uri = 'hoard://kafka/document/fiction';
+  hub.tools.mopple_recall = () => ({ hits: [
+    { ...hit(uri, 'Invented exploration notes'), locator: 'page:2' }, hit(uri, 'Repeated entry'), hit(gameUri(game.id), game.title),
+  ] });
+  hub.tools.mopple_get = () => ({ items: [{ uri, title: 'Invented exploration notes' }] });
+  const result = await callMcp('gamer_search_resources', { query: 'exploration' });
+  assert.equal(result.results.length, 1);
+  assert.equal(result.results[0].locator, 'page:2');
+  const lookup = (await call('GET', '/api/family-resources?q=' + encodeURIComponent(uri + '#page:2'))).json;
+  assert.equal(lookup.results[0].title, 'Invented exploration notes');
+  const endpoint = '/api/games/' + game.tvdbId + '/resources';
+  await call('PUT', endpoint, result.results[0]);
+  const refs = await callMcp('gamer_resources', { id: game.id });
+  assert.deepEqual(refs.references, [{ uri, title: 'Invented exploration notes', app: 'kafka', locator: 'page:2' }]);
+  assert.deepEqual(await callMcp('gamer_detach_resource', { id: game.id, uri }), { ok: true });
+  assert.deepEqual((await call('GET', endpoint)).json, { ok: true, references: [] });
 });

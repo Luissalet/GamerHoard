@@ -59,6 +59,19 @@ export function saveGuide(gameId: number, url: string) {
   return request<{ ok: true; guide: GameGuide } | { ok: false; stage: 'save' | 'link' }>('POST', '/api/games/' + gameId + '/guides', { url });
 }
 
+export type FamilyResource = { uri: string; title: string; app: string; locator?: string | null; snippet?: string };
+export const searchFamilyResources = (query: string) => request<{ ok: true; results: FamilyResource[] } | { ok: false }>(
+  'GET', '/api/family-resources?' + new URLSearchParams({ q: query }),
+);
+const resourcePath = (gameId: number) => '/api/games/' + gameId + '/resources';
+export const loadGameResources = (gameId: number) =>
+  request<{ ok: true; references: FamilyResource[] } | { ok: false }>('GET', resourcePath(gameId));
+export const attachGameResource = (gameId: number, resource: FamilyResource) =>
+  request<{ ok: true; reference: FamilyResource } | { ok: false }>('PUT', resourcePath(gameId),
+    { uri: resource.uri, title: resource.title, locator: resource.locator ?? undefined });
+export const detachGameResource = (gameId: number, uri: string) =>
+  request<{ ok: boolean }>('DELETE', resourcePath(gameId), { uri });
+
 export type GameMemoryEntry = { uri: string; title: string };
 export function gameMemory(gameId: number) {
   return request<{ ok: true; entry: GameMemoryEntry | null; cached: boolean } | { ok: false }>('GET', '/api/games/' + gameId + '/memory');

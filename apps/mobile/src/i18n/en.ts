@@ -492,6 +492,14 @@ const en = {
     errGeneric: 'Import failed. Please try again.',
   },
   guides: { attach: 'Link' },
+  resources: {
+    title: 'Family resources', loading: 'Loading linked resources…', loadError: 'The linked resources could not be loaded.',
+    empty: 'No family resources linked to this game.', query: 'Topic or family address', search: 'Search family memory',
+    working: 'Searching family memory…', noMatches: 'No family resources match this search.', searchError: 'The central memory could not answer. Try again.',
+    openError: 'The resource could not be opened.', saveError: 'The resource link could not be changed. Try again.',
+    open: 'Open', openNamed: 'Open {{title}}', link: 'Link to game', linkNamed: 'Link {{title}} to game', linked: 'Linked',
+    unlink: 'Unlink', unlinkNamed: 'Unlink {{title}}',
+  },
   goals: {
     title: 'Game goals', progress: '{{completed}} of {{total}} done', loading: 'Loading goals…', empty: 'No goals for this game yet.',
     loadError: 'The goals could not be loaded.', saveError: 'The goal could not be changed. Try again.',

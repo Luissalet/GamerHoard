@@ -10,6 +10,10 @@ En **Memoria central**, **Publicar juego** comparte el título, el estudio, la f
 
 Las direcciones de familia llevan directamente al juego, al juego del catálogo, al estudio o a la lista. **Relacionado en la familia** muestra resultados de la memoria central y abre su destino a través del Hub.
 
+## Recursos de otras aplicaciones
+
+Desde **Recursos de la familia**, busca un tema en la memoria central o pega una dirección de familia. Puedes abrir el resultado, vincularlo al juego y encontrarlo de nuevo en su ficha. Si la dirección identifica una parte del documento, el vínculo conserva esa posición.
+
 ## Objetivos por juego
 
 En **Objetivos del juego**, añade tus propias metas. Puedes marcarlas como completadas, reabrirlas, cambiar su título y quitarlas desde la ficha. Las metas se incluyen en la exportación de la biblioteca.
@@ -24,6 +28,10 @@ Añade juegos con **Añadir a próximas partidas** en sus fichas. En **Inicio** 
 
 | Operación | REST | MCP |
 | --- | --- | --- |
+| Buscar recursos | `GET /api/family-resources?q={consulta}` | `gamer_search_resources` |
+| Consultar vínculos | `GET /api/games/{id}/resources` | `gamer_resources` |
+| Vincular un recurso | `PUT /api/games/{id}/resources` | `gamer_attach_resource` |
+| Quitar un vínculo | `DELETE /api/games/{id}/resources` | `gamer_detach_resource` |
 | Consultar objetivos | `GET /api/games/{id}/goals` | `gamer_goals` |
 | Cambiar un objetivo | `PUT /api/games/{id}/goals/{goalId}` | `gamer_save_goal` |
 | Quitar un objetivo | `DELETE /api/games/{id}/goals/{goalId}` | `gamer_remove_goal` |

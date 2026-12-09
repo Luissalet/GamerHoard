@@ -15,6 +15,7 @@ import { isSteamId, steamStoreUrl } from '../../src/steam';
 import { Genres, Meta, WherePlay, PlatformOwnership, StudioRow, SagaRow, Trailer, AlsoPlayed, Screenshots, Scores, PosterPickerModal, RatingStars, NotesCard } from '../../src/detail';
 import { SessionsCard } from '../../src/SessionsCard';
 import { GameGoals } from '../../src/GameGoals';
+import { GameResources } from '../../src/GameResources';
 import { PlayQueueToggle } from '../../src/PlayQueue';
 import { GameGuides } from '../../src/GameGuides';
 import { GameMemory } from '../../src/GameMemory';
@@ -320,6 +321,7 @@ function GameScreen({ id, family, section }: { id: string; family?: string; sect
               <Screenshots gameId={det?.tmdbId} />
               <AlsoPlayed items={det?.recommendations} />
               <Scores metacritic={det?.metacritic} rating={det?.rating} title={game.title} website={det?.website} />
+              {inLibrary && familyWeb ? <GameResources gameId={game.tvdb_id} /> : null}
               {inLibrary ? <FamilyRelated uri={game.family_uri ?? gameUri(game.tvdb_id)} panel={relatedPanel} onCount={setRelatedCount} /> : null}
             </>
           ) : (

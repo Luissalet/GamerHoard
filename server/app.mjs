@@ -12,6 +12,7 @@ import { createGuard, installSpa, installErrorHandlers } from './hoard-commons/e
 import { findGame, view, tvdbIdOf } from './mapping.mjs';
 import { installGameFamily } from './family.mjs';
 import { attachGameGuide, listGameGuides, saveGameGuide, searchSavedGuides } from './game-guides.mjs';
+import { attachGameResource, detachGameResource, listGameResources, searchFamilyResources } from './game-resources.mjs';
 import { readGameMemory, publishGameMemory } from './game-memory.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -143,6 +144,22 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
   });
   api.post('/games/:id/guides', async (req, res, next) => {
     try { res.json(await saveGameGuide(await gameById(req.params.id), req.body?.url)); }
+    catch (error) { next(toHttp(error)); }
+  });
+  api.get('/family-resources', async (req, res, next) => {
+    try { res.json(await searchFamilyResources(String(req.query.q ?? '').trim())); }
+    catch (error) { next(toHttp(error)); }
+  });
+  api.get('/games/:id/resources', async (req, res, next) => {
+    try { res.json(await listGameResources(await gameById(req.params.id))); }
+    catch (error) { next(toHttp(error)); }
+  });
+  api.put('/games/:id/resources', async (req, res, next) => {
+    try { res.json(await attachGameResource(await gameById(req.params.id), req.body ?? {})); }
+    catch (error) { next(toHttp(error)); }
+  });
+  api.delete('/games/:id/resources', async (req, res, next) => {
+    try { res.json(await detachGameResource(await gameById(req.params.id), req.body?.uri)); }
     catch (error) { next(toHttp(error)); }
   });
   api.get('/games/:id/memory', async (req, res, next) => {

@@ -1,21 +1,17 @@
 import { gameUri } from '../mcp/library.mjs';
-import { refsAround, refsLink } from './hoard-link.js';
+import { refsLink } from './hoard-link.js';
+import { referencesByRelation } from './game-resources.mjs';
 import { callTool } from './hoard-commons/fam-services.js';
 
 const LINK_PREFIX = 'hoard://links/link/';
 const RELATION = 'guide';
 
 export async function listGameGuides(game) {
-  const uri = gameUri(game.id);
-  const graph = await refsAround(uri);
-  if (!graph.ok) return { ok: false };
-  const root = graph.uri ?? uri;
-  const linked = new Set((graph.edges ?? []).filter((edge) => edge.rel === RELATION).map((edge) =>
-    edge.from === root ? edge.to : edge.to === root ? edge.from : null));
+  const references = await referencesByRelation(game, RELATION);
+  if (!references) return { ok: false };
   return {
     ok: true,
-    guides: (graph.nodes ?? []).filter((node) => linked.has(node.uri) && node.uri.startsWith(LINK_PREFIX))
-      .map((node) => ({ uri: node.uri, title: node.label || node.uri.split('/').at(-1) })),
+    guides: references.filter((item) => item.uri.startsWith(LINK_PREFIX)).map(({ uri, title }) => ({ uri, title })),
   };
 }
 
