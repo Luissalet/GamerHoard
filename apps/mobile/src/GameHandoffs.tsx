@@ -3,6 +3,7 @@ import { Pressable, Text, TextInput, View, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { loadGameOutputs, loadPlayProjects, sendGameAction, type GameHandoff, type Reservation } from './db/localapi';
 import { openFamilyItem } from './familyOpen';
+import { GameDeliveryLog } from './GameDeliveryLog';
 import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';
 
@@ -33,11 +34,12 @@ export function GameHandoffs({ gameId, reservation, selectedKey }: { gameId: num
     try {
       const result = await sendGameAction(gameId, action, project, { format, orderRef, currency, reservationKey: selectedKey });
       setStatus(result.code === 'tool_missing' || result.code === 'app_missing' ? 'unavailable' : result.status);
-      if (result.status === 'done') setOutputVersion((value) => value + 1);
+
     } catch { setStatus('failed'); }
     finally {
       pending.current = false;
       setBusy(undefined);
+      setOutputVersion((value) => value + 1);
     }
   };
 
@@ -96,6 +98,7 @@ export function GameHandoffs({ gameId, reservation, selectedKey }: { gameId: num
             </Pressable>
           ))}
           {status ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('handoffs.' + status)}</Text> : null}
+          <GameDeliveryLog deliveries={(outputsQuery.data?.deliveries ?? []).filter((row) => !selectedKey || row.reservationKey === selectedKey)} />
         </>
       ) : null}
     </View>

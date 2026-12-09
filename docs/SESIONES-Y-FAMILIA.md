@@ -52,6 +52,8 @@ Los cambios de agenda del gestor de personas se aplican por clave a su reserva, 
 
 En **Acciones de familia**, elige el proyecto de Atlas. **Enviar a la agenda** envía la reserva al gestor de personas y actualiza la misma cita si repites el envío tras un cambio. **Preparar partida jugable** envía la reserva y el formato al juego de la familia. **Seguir pedido** envía la referencia y la moneda de un pedido existente al gestor de envíos. La ficha conserva los enlaces que devuelve cada aplicación.
 
+El **Historial de envíos** de la ficha conserva las peticiones y sus estados aunque cierres la página. Los resultados confirmados se abren desde su fila. La copia de biblioteca conserva el historial.
+
 ## Lista de deseos
 
 Desde la ficha, añade un juego a **Lista de deseos**. Puedes guardar un precio objetivo, su moneda y la URL de la tienda. **Inicio** da acceso a la lista y cada entrada lleva a su ficha. La lista se guarda con la biblioteca y se incluye en su exportación.

@@ -79,10 +79,15 @@ export async function loadSharedList(id: number): Promise<{ list: ListRow | null
 
 export type GameHandoff = 'agenda' | 'prepare' | 'purchase';
 export type PlayProject = { name: string; ref: FamilyRef; scope: { sphere: string; project?: string } };
+export type GameDelivery = {
+  action: GameHandoff; requestId: string; updatedAt: string; status: 'pending' | 'done' | 'failed';
+  reservationKey?: string; start?: string; orderRef?: string; format?: string; retryable?: boolean;
+  code?: string; jobId?: string; result?: FamilyRef;
+};
 type GameOutput = { key: string; action: GameHandoff; result: FamilyRef; orderRef?: string; start?: string };
 export const loadPlayProjects = () => request<{ ok: true; projects: PlayProject[] } | { ok: false }>('GET', '/api/play-projects');
 export const loadGameOutputs = (gameId: number) =>
-  request<{ outputs: GameOutput[]; currency: string }>('GET', '/api/games/' + gameId + '/family-actions');
+  request<{ outputs: GameOutput[]; deliveries: GameDelivery[]; currency: string }>('GET', '/api/games/' + gameId + '/family-actions');
 export const sendGameAction = (gameId: number, action: GameHandoff, project: PlayProject, fields: { format: string; orderRef: string; currency: string; reservationKey?: string }) =>
   request<{ status: 'done' | 'pending' | 'failed'; code?: string }>('POST', '/api/games/' + gameId + '/family-actions',
     { action, project: project.ref, scope: project.scope, ...fields });

@@ -8,6 +8,19 @@ const tools = {
   purchase: ['hermes', 'track_purchase_lines'],
 };
 
+function deliveryView(entry) {
+  const { action, orderRef, start, args, response, updatedAt } = entry;
+  return {
+    action, orderRef, start, updatedAt, requestId: args.request_id, reservationKey: action === 'purchase' ? undefined : args.origin.locator,
+    status: response?.status ?? 'pending', retryable: response?.retryable,
+    code: response?.code, jobId: response?.job_id, result: response?.result, format: args.payload.format,
+  };
+}
+
+export function gameDeliveries(game) {
+  return (game.familySends ?? []).map(deliveryView).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
 export async function playProjects() {
   const found = await callTool('atlas', 'atlas_projects', { state: 'active' }, { timeoutS: 6 });
   if (!found.ok) return { ok: false };
@@ -57,14 +70,24 @@ export async function sendGameHandoff(library, game, input = {}) {
 
   const body = { v: 1, flow_id: 'gamer-' + familyFingerprint([origin.uri, key]), origin, scope, project, payload };
   const args = { ...body, request_id: 'gamer-' + familyFingerprint(body) };
-  const [app, operation] = tools[action];
-  const sent = await callTool(app, operation, args, { timeoutS: 12 });
-  if (!sent.ok) return { status: 'failed', request_id: args.request_id, code: sent.kind, retryable: true };
+  const { entry } = await library.beginFamilySend(game.id, {
+    key, action, args, orderRef: payload.order_ref, start: action === 'purchase' ? undefined : reservation.start,
+  });
+  return entry.response?.status === 'done' ? entry.response : submitHandoff(library, game.id, entry);
+}
+
+function asResponse(sent, requestId) {
   const response = sent.data;
-  if (response?.status === 'pending' || response?.status === 'failed') return response;
-  if (response?.status !== 'done' || response.request_id !== args.request_id || !response.result?.uri || !response.result.revision) {
-    return { status: 'failed', request_id: args.request_id, code: 'invalid_response', retryable: true };
-  }
-  await library.saveFamilyOutput(game.id, { key, action, result: response.result, orderRef: payload.order_ref, start: action === 'purchase' ? undefined : reservation.start });
-  return response;
+  if (!sent.ok) return { status: 'failed', request_id: requestId, code: sent.kind, retryable: true };
+  if (response?.request_id === requestId && (
+    ['pending', 'failed'].includes(response.status)
+      || (response.status === 'done' && response.result?.uri && response.result.revision)
+  )) return response;
+  return { status: 'failed', request_id: requestId, code: 'invalid_response', retryable: true };
+}
+
+async function submitHandoff(library, id, entry) {
+  const [app, operation] = tools[entry.action];
+  const sent = await callTool(app, operation, entry.args, { timeoutS: 12 });
+  return library.finishFamilySend(id, entry.args.request_id, asResponse(sent, entry.args.request_id));
 }

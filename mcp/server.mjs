@@ -9,7 +9,7 @@ import { attachGameResource, detachGameResource, listGameResources, searchFamily
 import { readGameMemory, publishGameMemory } from '../server/game-memory.mjs';
 import { watchWish, wishNews } from '../server/wish-watch.mjs';
 import { publishCollection } from '../server/collection-memory.mjs';
-import { playProjects, sendGameHandoff } from '../server/game-handoffs.mjs';
+import { gameDeliveries, playProjects, sendGameHandoff } from '../server/game-handoffs.mjs';
 import { publishGameSession, readGameSession } from '../server/session-memory.mjs';
 import { publishPlayActivity } from '../server/activity-memory.mjs';
 import { configure } from '../server/hoard-link.js';
@@ -49,6 +49,7 @@ const tools = [
   ['gamer_goals', 'Consultar los objetivos personales de un juego.', object({ id: S }, ['id'])],
   ['gamer_save_goal', 'Añadir, renombrar, completar o reabrir un objetivo. Usa goalId para editar o repetir un guardado.', object({ id: S, goalId: S, title: S, completed: B }, ['id'])],
   ['gamer_remove_goal', 'Quitar un objetivo de un juego.', object({ id: S, goalId: S }, ['id', 'goalId'])],
+  ['gamer_family_sends', 'Consultar los envíos de familia de un juego, sus estados y enlaces.', object({ id: S }, ['id'])],
   ['gamer_play_projects', 'Consultar los proyectos para enviar una reserva, una partida o un pedido.', object({})],
   ['gamer_send_family_action', 'Enviar una reserva a la agenda, preparar una partida o seguir un pedido. Conserva la dirección devuelta.', object({
     id: S, action: { enum: ['agenda', 'prepare', 'purchase'] },
@@ -84,7 +85,7 @@ const tools = [
   ['gamer_import_json', 'Importar una exportación GamerHoard o una exportación web antigua (hasta 25 MiB). Conserva los juegos existentes y aplica el fichero entero si es válido.', object({ path: S }, ['path'])],
   ['gamer_export_json', 'Crear una copia JSON completa en una ruta nueva. Nunca sobrescribe.', object({ path: S }, ['path'])],
 ].map(([name, description, inputSchema]) => ({ name, description, inputSchema,
-  annotations: { readOnlyHint: ['gamer_list', 'gamer_get', 'gamer_achievements', 'gamer_search_catalog', 'gamer_session', 'gamer_sessions', 'gamer_stats', 'gamer_activity', 'gamer_collections', 'gamer_collection', 'gamer_play_projects', 'gamer_reservation', 'gamer_play_plan', 'gamer_wishlist', 'gamer_wish_news', 'gamer_search_resources', 'gamer_resources', 'gamer_goals', 'gamer_search_saved_guides', 'gamer_play_queue', 'gamer_memory', 'gamer_guides', 'gamer_backlog'].includes(name) } }));
+  annotations: { readOnlyHint: ['gamer_list', 'gamer_get', 'gamer_achievements', 'gamer_search_catalog', 'gamer_session', 'gamer_sessions', 'gamer_stats', 'gamer_activity', 'gamer_collections', 'gamer_collection', 'gamer_family_sends', 'gamer_play_projects', 'gamer_reservation', 'gamer_play_plan', 'gamer_wishlist', 'gamer_wish_news', 'gamer_search_resources', 'gamer_resources', 'gamer_goals', 'gamer_search_saved_guides', 'gamer_play_queue', 'gamer_memory', 'gamer_guides', 'gamer_backlog'].includes(name) } }));
 
 tools.push(...deliveryTools);
 
@@ -144,6 +145,7 @@ export async function call(name, a = {}) {
     case 'gamer_goals': return { goals: await db.goals(a.id) };
     case 'gamer_save_goal': return db.saveGoal(a.id, a);
     case 'gamer_remove_goal': return db.removeGoal(a.id, a.goalId);
+    case 'gamer_family_sends': return { deliveries: gameDeliveries(await db.find(a.id)) };
     case 'gamer_play_projects': return playProjects();
     case 'gamer_send_family_action': return sendGameHandoff(db, await db.find(a.id), a);
     case 'gamer_reservation': return reservationView(await db.find(a.id), a.key);

@@ -545,6 +545,7 @@ const es: Dict = {
     loadError: 'No se han podido cargar las colecciones.', saveError: 'No se ha podido cambiar la colección. Inténtalo de nuevo.',
   },
   handoffs: {
+    log: 'Historial de envíos', state_pending: 'Pendiente', state_failed: 'Fallido', state_done: 'Confirmado', openResult: 'Abrir resultado',
     title: 'Acciones de familia', project: 'Proyecto de Atlas', projectError: 'No se han podido cargar los proyectos.',
     loadingProjects: 'Cargando proyectos…', noProjects: 'No hay proyectos activos disponibles en Atlas.',
     agenda: 'Enviar a la agenda', prepare: 'Preparar partida jugable', purchase: 'Seguir pedido', format: 'Formato de partida',

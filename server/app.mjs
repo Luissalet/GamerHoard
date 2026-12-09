@@ -19,7 +19,7 @@ import { attachGameResource, detachGameResource, listGameResources, searchFamily
 import { readGameMemory, publishGameMemory } from './game-memory.mjs';
 import { watchWish, wishNews } from './wish-watch.mjs';
 import { publishCollection } from './collection-memory.mjs';
-import { playProjects, sendGameHandoff } from './game-handoffs.mjs';
+import { gameDeliveries, playProjects, sendGameHandoff } from './game-handoffs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.join(HERE, '..');
@@ -147,7 +147,7 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
   });
   api.get('/games/:id/family-actions', route(async (req, res) => {
     const game = await gameById(req.params.id);
-    res.json({ outputs: game.familyOutputs ?? [], currency: game.wish?.currency ?? 'EUR' });
+    res.json({ outputs: game.familyOutputs ?? [], deliveries: gameDeliveries(game), currency: game.wish?.currency ?? 'EUR' });
   }));
   api.post('/games/:id/family-actions', async (req, res, next) => {
     try { res.json(await sendGameHandoff(library, await gameById(req.params.id), req.body)); }

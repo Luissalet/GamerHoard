@@ -51,7 +51,7 @@ function summary(game) {
 /** A game as the web app receives it: the library fields plus tvdbId and lastPlayedAt. */
 export function view(game, { withSessions = true } = {}) {
   const sessions = Array.isArray(game.sessions) ? game.sessions : [];
-  const { sessions: _sessions, goals = [], ...rest } = game;
+  const { sessions: _sessions, familySends: _familySends, goals = [], ...rest } = game;
   return {
     ...rest,
     steamAchievements: summary(game),

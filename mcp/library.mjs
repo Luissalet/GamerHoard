@@ -270,12 +270,36 @@ export class Library {
     return saved;
   }
 
-  async saveFamilyOutput(id, output) {
+  async beginFamilySend(id, dispatch) {
     return this.#write((draft) => {
       const game = findGame(draft.db.games, id);
-      game.familyOutputs = (game.familyOutputs ?? []).filter((row) => row.key !== output.key).concat(output);
+      const sends = game.familySends ?? (game.familySends = []);
+      const existing = sends.find((row) => row.args.request_id === dispatch.args.request_id);
+      if (existing) return { entry: existing, created: false };
+      const entry = { ...dispatch, response: null, updatedAt: now() };
+      sends.push(entry);
       draft.changed = true;
-      return output;
+      return { entry, created: true };
+    });
+  }
+
+  async finishFamilySend(id, requestId, response) {
+    return this.#write((draft) => {
+      const game = findGame(draft.db.games, id);
+      const sends = game.familySends ?? [];
+      const index = sends.findIndex((row) => row.args.request_id === requestId);
+      if (index < 0) throw new Error('Envío no encontrado');
+      const entry = sends[index];
+      if (entry.response?.status === 'done') return entry.response;
+      entry.response = response;
+      entry.updatedAt = now();
+      if (response.status === 'done' && !sends.slice(index + 1).some((row) => row.key === entry.key && row.response?.status === 'done')) {
+        const { key, action, orderRef, start } = entry;
+        game.familyOutputs = (game.familyOutputs ?? []).filter((row) => row.key !== key)
+          .concat({ key, action, result: response.result, orderRef, start });
+      }
+      draft.changed = true;
+      return response;
     });
   }
 
@@ -791,6 +815,18 @@ export class Library {
           if (!reservation?.key || !reservation.start || existing.has(reservation.key)) continue;
           this.#storeArchivedReservation(draft, game, reservation);
           existing.add(reservation.key);
+        }
+      }
+      if (Array.isArray(row.familySends)) {
+        const game = findGame(draft.db.games, outcome.game.id);
+        const sends = game.familySends ?? (game.familySends = []);
+        const currentIds = new Set(sends.map((entry) => entry.args.request_id));
+        for (const entry of row.familySends) {
+          const requestId = entry?.args?.request_id;
+          if (!requestId || currentIds.has(requestId)) continue;
+          sends.push(entry);
+          currentIds.add(requestId);
+          draft.changed = true;
         }
       }
       if (outcome.added && Array.isArray(row.familyOutputs)) {

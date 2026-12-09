@@ -731,3 +731,27 @@ test('a late family edit and an exact link target the archived reservation', asy
   assert.equal((await call('GET', endpoint + '/reservation?key=' + first.key)).json.played.sessionId, 'historical-reopened-test');
   assert.deepEqual((await call('GET', endpoint + '/reservation')).json.reservation, next);
 });
+
+test('a pending family send keeps its request and state in the game and library backup', async () => {
+  const { id, tvdbId } = game;
+  const endpoint = '/api/games/' + tvdbId;
+  await call('PUT', endpoint + '/play-plan', { plan: { start: '2034-05-04T20:00:00Z', minutes: 45 } });
+  hub.tools.prepare_game_session = (args) => ({ status: 'pending', request_id: args.request_id, job_id: 'invented-game' });
+  const input = {
+    action: 'prepare', format: 'fictional-two-player',
+    project: { uri: 'hoard://atlas/project/fictional', revision: '1' }, scope: { sphere: 'personal' },
+  };
+  const sent = (await call('POST', endpoint + '/family-actions', input)).json;
+  assert.equal(sent.status, 'pending');
+  const output = (await callMcp('gamer_family_sends', { id })).deliveries.find((row) => row.requestId === sent.request_id);
+  assert.equal(output.status, 'pending');
+  assert.equal(output.format, input.format);
+  assert.equal(output.jobId, 'invented-game');
+  assert.deepEqual((await call('GET', endpoint + '/family-actions')).json.deliveries.find((row) => row.requestId === sent.request_id), output);
+  const { Library } = await import('../mcp/library.mjs');
+  const backup = new Library(path.join(root, 'family-delivery-backup', 'library.json'));
+  await backup.importData((await call('GET', '/api/export')).json);
+  const restored = (await backup.find(id)).familySends.find((entry) => entry.args.request_id === sent.request_id);
+  assert.deepEqual(restored.args, hub.calls[0].arguments);
+  assert.deepEqual(restored.response, sent);
+});
