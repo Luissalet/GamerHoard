@@ -7,6 +7,7 @@ import { colors, space, font, radius } from './theme';
 import { data, type GameSession } from './db';
 import { localDay, localHm } from './dates';
 import { useCopilotView } from './copilotRegistry';
+import { refreshAllQueries } from './useData';
 import { SessionTimerControls } from './SessionTimerControls';
 
 const copy = {
@@ -22,7 +23,7 @@ const copy = {
   },
 };
 
-type SessionInput = { minutes: number; notes?: string; playedAt?: string; sessionId?: string };
+type SessionInput = { minutes: number; notes?: string; playedAt?: string; sessionId?: string; planKey?: string };
 
 function SessionFields({ minutes, notes, onMinutes, onNotes }: {
   minutes: string;
@@ -41,7 +42,7 @@ function SessionFields({ minutes, notes, onMinutes, onNotes }: {
   );
 }
 
-export function SessionsCard({ gameId, onLogged }: { gameId: number; onLogged?: () => void }) {
+export function SessionsCard({ gameId, planKey, onLogged }: { gameId: number; planKey?: string; onLogged?: () => void }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const labels = copy[i18n.language.startsWith('es') ? 'es' : 'en'];
@@ -93,7 +94,11 @@ export function SessionsCard({ gameId, onLogged }: { gameId: number; onLogged?: 
     onLogged?.();
   };
   const saveNew = async (session: SessionInput) => {
-    await save(session);
+    await save({ ...session, planKey });
+    if (planKey) {
+      router.setParams({ plan: '' });
+      refreshAllQueries();
+    }
     setMinutes('');
     setNotes('');
   };
@@ -148,6 +153,7 @@ export function SessionsCard({ gameId, onLogged }: { gameId: number; onLogged?: 
       <Pressable accessibilityRole="button" style={[s.btn, !valid && s.disabled]} onPress={() => submit('new')} disabled={!valid || busy}>
         <Text style={s.btnText}>{t('sessions.log')}</Text>
       </Pressable>
+      {planKey ? <Text style={font.muted}>{t('playPlan.logging')}</Text> : null}
       <SessionTimerControls key={gameId} gameId={gameId} notes={notes} onSave={saveNew} />
       {saveError ? <Text accessibilityRole="alert" style={s.error}>{labels.saveError}</Text> : null}
       {loadError ? (

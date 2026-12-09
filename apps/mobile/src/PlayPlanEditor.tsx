@@ -1,16 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { changePlayPlan, loadPlayPlan } from './db/localapi';
+import { useRouter } from 'expo-router';
+import { changePlayPlan, loadReservation } from './db/localapi';
 import type { PlayPlan } from './db/types';
 import { localDay, localHm } from './dates';
 import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';
 
 export function PlayPlanEditor({ gameId }: { gameId: number }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const router = useRouter();
   const [attempt, setAttempt] = useState(0);
-  const { data, loading, error } = useQuery(() => loadPlayPlan(gameId), [gameId, attempt]);
+  const { data, loading, error } = useQuery(() => loadReservation(gameId), [gameId, attempt]);
   const [saved, setSaved] = useState<PlayPlan | null>();
   const plan = saved === undefined ? data?.plan : saved;
   const [when, setWhen] = useState('');
@@ -33,6 +35,7 @@ export function PlayPlanEditor({ gameId }: { gameId: number }) {
     try {
       const result = await changePlayPlan(gameId, value);
       setSaved(result.plan);
+      setAttempt((n) => n + 1);
       setStatus(value ? 'saved' : 'cancelled');
     } catch { setStatus('saveError'); }
     finally {
@@ -41,6 +44,9 @@ export function PlayPlanEditor({ gameId }: { gameId: number }) {
     }
   };
 
+  const reservation = data?.reservation;
+  const played = data?.played;
+  const format = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
   const start = new Date(when);
   const minutes = Number(duration);
   const canSave = Number.isFinite(start.getTime()) && Number.isFinite(minutes) && minutes >= 1;
@@ -75,6 +81,12 @@ export function PlayPlanEditor({ gameId }: { gameId: number }) {
               onPress={() => save({ start: start.toISOString(), minutes })}>
               <Text style={s.link}>{t(busy ? 'playPlan.saving' : 'playPlan.save')}</Text>
             </Pressable>
+            {plan && reservation?.state === 'planned' ? (
+              <Pressable accessibilityRole="link" style={s.action}
+                onPress={() => router.setParams({ section: 'sessions', plan: reservation.key })}>
+                <Text style={s.link}>{t('playPlan.logReserved')}</Text>
+              </Pressable>
+            ) : null}
             {plan ? (
               <Pressable accessibilityRole="button" style={s.action} disabled={busy} onPress={() => save(null)}>
                 <Text style={font.muted}>{t('playPlan.remove')}</Text>
@@ -82,6 +94,16 @@ export function PlayPlanEditor({ gameId }: { gameId: number }) {
             ) : null}
           </View>
         </>
+      ) : null}
+      {reservation && played ? (
+        <View testID="play-reservation-session">
+          <Text style={font.body}>{t('playPlan.expected', { date: format.format(new Date(reservation.start)), minutes: reservation.minutes })}</Text>
+          <Text style={font.body}>{t('playPlan.actual', { date: format.format(new Date(played.playedAt)), minutes: played.minutes })}</Text>
+          <Pressable accessibilityRole="link" style={s.action}
+            onPress={() => router.push({ pathname: '/journal', params: { game: played.gameId, session: played.sessionId } })}>
+            <Text style={s.link}>{t('playPlan.openPlayed')}</Text>
+          </Pressable>
+        </View>
       ) : null}
       {status ? <Text accessibilityLiveRegion="polite" style={status === 'saveError' ? s.error : font.muted}>{t('playPlan.' + status)}</Text> : null}
     </View>

@@ -572,3 +572,25 @@ test('a collection publication preserves its family address when its contents ar
   assert.equal(payloads[1].uri, payloads[0].uri);
   await call('DELETE', endpoint);
 });
+
+test('a moved reservation links to one played session and keeps its planned time', async () => {
+  const { id, tvdbId } = game;
+  const endpoint = '/api/games/' + tvdbId;
+  await call('PUT', endpoint + '/play-plan', { plan: { start: '2030-04-04T20:00:00Z', minutes: 45 } });
+  const first = (await call('GET', endpoint + '/reservation')).json.reservation;
+  const start = '2030-04-05T20:00:00.000Z';
+  await call('PUT', endpoint + '/play-plan', { plan: { start, minutes: 45 } });
+  const playedAt = '2030-04-05T20:12:00.000Z';
+  const input = { id, planKey: first.key, sessionId: 'planned-play-test', minutes: 37, playedAt };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await callMcp('gamer_log_session', input);
+  }
+  const view = (await call('GET', endpoint + '/reservation')).json;
+  assert.equal(view.plan, null);
+  assert.equal(view.reservation.key, first.key);
+  assert.equal(view.reservation.start, start);
+  assert.equal(view.played.playedAt, playedAt);
+  assert.equal(view.played.minutes, 37);
+  const sessions = (await call('GET', endpoint + '/sessions')).json.sessions;
+  assert.equal(sessions.filter((row) => row.sessionId === input.sessionId).length, 1);
+});

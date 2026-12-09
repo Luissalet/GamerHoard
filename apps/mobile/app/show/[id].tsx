@@ -44,11 +44,11 @@ const parseOwned = (json?: string | null): Set<string> => {
 };
 
 export default function GameDetail() {
-  const { id, family, section } = useLocalSearchParams<{ id: string; family?: string; section?: string }>();
-  return <GameScreen key={id} id={id} family={family} section={section} />;
+  const { id, family, section, plan } = useLocalSearchParams<{ id: string; family?: string; section?: string; plan?: string }>();
+  return <GameScreen key={id} id={id} family={family} section={section} planKey={plan} />;
 }
 
-function GameScreen({ id, family, section }: { id: string; family?: string; section?: string }) {
+function GameScreen({ id, family, section, planKey }: { id: string; family?: string; section?: string; planKey?: string }) {
   const router = useRouter();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -316,7 +316,7 @@ function GameScreen({ id, family, section }: { id: string; family?: string; sect
               <ListPickerModal visible={listPickerOpen} target={{ kind: 'series', tvdb: gameId }} onEnsure={ensureInLibrary} onClose={() => setListPickerOpen(false)} />
               {inLibrary ? (
                 familyWeb ? React.createElement('div', { ref: sessionsPanel, tabIndex: -1, 'data-testid': 'sessions-section' },
-                  <SessionsCard gameId={game.tvdb_id} onLogged={refreshGame} />)
+                  <SessionsCard gameId={game.tvdb_id} planKey={planKey} onLogged={refreshGame} />)
                   : <SessionsCard gameId={game.tvdb_id} onLogged={refreshGame} />
               ) : null}
               {inLibrary && familyWeb ? React.createElement('div', { ref: planPanel, tabIndex: -1, 'data-testid': 'play-plan-section' },

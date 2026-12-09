@@ -44,6 +44,8 @@ En la ficha, **Programar partida** reserva la próxima sesión del juego. Indica
 
 La agenda de la familia recoge las reservas de Gamer Hoard mientras la aplicación está en marcha. Cada entrada incluye el juego, la hora y la duración prevista. Al abrir la entrada llegas a **Programar partida** en su ficha.
 
+**Registrar esta partida reservada** abre las sesiones de juego. Guarda los minutos manualmente o con el cronómetro. La ficha muestra la hora prevista, la real y el enlace a la partida del diario.
+
 ## Lista de deseos
 
 Desde la ficha, añade un juego a **Lista de deseos**. Puedes guardar un precio objetivo, su moneda y la URL de la tienda. **Inicio** da acceso a la lista y cada entrada lleva a su ficha. La lista se guarda con la biblioteca y se incluye en su exportación.

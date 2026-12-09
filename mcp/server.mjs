@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Library, DATA_PATH, gameUri } from './library.mjs';
+import { Library, DATA_PATH, gameUri, reservationView } from './library.mjs';
 import { searchCatalog, addFromCatalog, steamImport, steamAchievements } from './integrations.mjs';
 
 import { attachGameGuide, listGameGuides, saveGameGuide, searchSavedGuides } from '../server/game-guides.mjs';
@@ -26,7 +26,7 @@ const tools = [
   ['gamer_add_from_catalog', 'Añadir por ID de RAWG con metadatos. Requiere RAWG_API_KEY y conexión.', object({ rawgId: N, state: S, ownedPlatforms: A }, ['rawgId'])],
   ['gamer_update', 'Actualizar estado, nota de 1 a 10, notas, favorito, plataformas, progreso, portada, estudio o total de DLC conocidos.', object({ id: S, state: S, rating: { type: ['number','null'] }, notes: S, favorite: B, progressPercent: N, playtimeMinutes: N, ownedPlatforms: A, platforms: A, genres: A, tags: A, coverUrl: S, studio: S, dlcTotal: { type: ['number','null'] } }, ['id'])],
   ['gamer_dlc', 'Crear o marcar un DLC o expansión.', object({ id: S, title: S, completed: B, notes: S }, ['id','title','completed'])],
-  ['gamer_log_session', 'Crear o corregir una sesión. Repetir sessionId no suma tiempo dos veces.', object({ id: S, sessionId: { type: 'string', description: 'Identificador estable y único de esta sesión dentro del juego.' }, minutes: { type: 'number', description: 'Duración absoluta de la sesión en minutos; al corregir, indica el nuevo total.' }, playedAt: { type: 'string', description: 'Fecha y hora ISO 8601 con zona horaria, por ejemplo 2026-09-28T12:00:00Z.' }, notes: S }, ['id','sessionId','minutes','playedAt'])],
+  ['gamer_log_session', 'Crear o corregir una sesión. Repetir sessionId no suma tiempo dos veces.', object({ id: S, sessionId: { type: 'string', description: 'Identificador estable y único de esta sesión dentro del juego.' }, minutes: { type: 'number', description: 'Duración absoluta de la sesión en minutos; al corregir, indica el nuevo total.' }, playedAt: { type: 'string', description: 'Fecha y hora ISO 8601 con zona horaria, por ejemplo 2026-09-28T12:00:00Z.' }, notes: S, planKey: S }, ['id','sessionId','minutes','playedAt'])],
   ['gamer_sessions', 'Buscar por título o notas, filtrar por fechas y paginar sesiones de un juego o de toda la biblioteca si se omite id.', object({ id: S, from: { type: 'string', description: 'Inicio inclusivo: día UTC YYYY-MM-DD o fecha/hora ISO 8601 con zona horaria.' }, to: { type: 'string', description: 'Fin inclusivo: día UTC YYYY-MM-DD completo o fecha/hora ISO 8601 con zona horaria.' }, limit: N, offset: N, query: S })],
   ['gamer_session', 'Abrir una sesión concreta del diario con su dirección de familia.', object({ id: S, sessionId: S }, ['id', 'sessionId'])],
   ['gamer_publish_session', 'Publicar una sesión concreta en la memoria central con la fecha, la duración y el juego.', object({ id: S, sessionId: S, language: S, requestId: S }, ['id', 'sessionId'])],
@@ -47,6 +47,7 @@ const tools = [
   ['gamer_goals', 'Consultar los objetivos personales de un juego.', object({ id: S }, ['id'])],
   ['gamer_save_goal', 'Añadir, renombrar, completar o reabrir un objetivo. Usa goalId para editar o repetir un guardado.', object({ id: S, goalId: S, title: S, completed: B }, ['id'])],
   ['gamer_remove_goal', 'Quitar un objetivo de un juego.', object({ id: S, goalId: S }, ['id', 'goalId'])],
+  ['gamer_reservation', 'Consultar la reserva, su horario y la sesión jugada vinculada.', object({ id: S }, ['id'])],
   ['gamer_play_plan', 'Consultar la próxima partida reservada para un juego.', object({ id: S }, ['id'])],
   ['gamer_change_play_plan', 'Reservar, cambiar o cancelar una partida. start es una fecha ISO 8601 con zona horaria. La duración prevista se indica en minutos.', object({
     id: S, start: S, minutes: N, remove: B,
@@ -74,7 +75,7 @@ const tools = [
   ['gamer_import_json', 'Importar una exportación GamerHoard o una exportación web antigua (hasta 25 MiB). Conserva los juegos existentes y aplica el fichero entero si es válido.', object({ path: S }, ['path'])],
   ['gamer_export_json', 'Crear una copia JSON completa en una ruta nueva. Nunca sobrescribe.', object({ path: S }, ['path'])],
 ].map(([name, description, inputSchema]) => ({ name, description, inputSchema,
-  annotations: { readOnlyHint: ['gamer_list', 'gamer_get', 'gamer_achievements', 'gamer_search_catalog', 'gamer_session', 'gamer_sessions', 'gamer_stats', 'gamer_activity', 'gamer_collections', 'gamer_collection', 'gamer_play_plan', 'gamer_wishlist', 'gamer_wish_news', 'gamer_search_resources', 'gamer_resources', 'gamer_goals', 'gamer_search_saved_guides', 'gamer_play_queue', 'gamer_memory', 'gamer_guides', 'gamer_backlog'].includes(name) } }));
+  annotations: { readOnlyHint: ['gamer_list', 'gamer_get', 'gamer_achievements', 'gamer_search_catalog', 'gamer_session', 'gamer_sessions', 'gamer_stats', 'gamer_activity', 'gamer_collections', 'gamer_collection', 'gamer_reservation', 'gamer_play_plan', 'gamer_wishlist', 'gamer_wish_news', 'gamer_search_resources', 'gamer_resources', 'gamer_goals', 'gamer_search_saved_guides', 'gamer_play_queue', 'gamer_memory', 'gamer_guides', 'gamer_backlog'].includes(name) } }));
 
 // Skills: procedures from the family's library copied beside the data (the hub keeps the copy). HOARD_SKILLS=0 turns them off.
 let shelf = { shelfSkills: () => [], readSkill: () => { throw new Error('No hay skills.'); }, skillsInstructions: (dir, text) => text };
@@ -131,6 +132,7 @@ export async function call(name, a = {}) {
     case 'gamer_goals': return { goals: await db.goals(a.id) };
     case 'gamer_save_goal': return db.saveGoal(a.id, a);
     case 'gamer_remove_goal': return db.removeGoal(a.id, a.goalId);
+    case 'gamer_reservation': return reservationView(await db.find(a.id));
     case 'gamer_play_plan': return { plan: (await db.find(a.id)).playPlan ?? null };
     case 'gamer_change_play_plan': return { plan: await db.changePlayPlan(a.id, a.remove ? null : a) };
     case 'gamer_collections': return { collections: await db.collections() };

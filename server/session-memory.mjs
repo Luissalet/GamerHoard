@@ -1,23 +1,14 @@
 ﻿import { gameUri } from '../mcp/library.mjs';
 import { knowRemember } from './hoard-commons/fam-services.js';
 
-const SESSION_URI = 'hoard://gamerhoard/session/';
-
-const itemId = (game, session) => Buffer.from(JSON.stringify([game, session])).toString('base64url');
-
-export function sessionAddress(id) {
-  try {
-    const pair = JSON.parse(Buffer.from(id, 'base64url').toString('utf8'));
-    if (!Array.isArray(pair) || pair.length !== 2 || !pair.every((part) => typeof part === 'string' && part)) return null;
-    return { game: pair[0], session: pair[1] };
-  } catch { return null; }
-}
+import { sessionUri } from '../mcp/session-ref.mjs';
+export { sessionAddress } from '../mcp/session-ref.mjs';
 
 export async function readGameSession(library, id, sessionId) {
   const game = await library.find(id);
   const session = (game.sessions ?? []).find((entry) => entry.sessionId === sessionId);
   if (!session) throw new Error('Partida no encontrada');
-  return { ...session, gameId: game.id, title: game.title, familyUri: SESSION_URI + itemId(game.id, sessionId) };
+  return { ...session, gameId: game.id, title: game.title, familyUri: sessionUri(game.id, sessionId) };
 }
 
 export async function publishGameSession(library, { id, sessionId, language, requestId } = {}) {

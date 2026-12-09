@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Library, DATA_PATH, MAX_IMPORT_BYTES } from '../mcp/library.mjs';
+import { Library, DATA_PATH, MAX_IMPORT_BYTES, reservationView } from '../mcp/library.mjs';
 import { searchCatalog, addFromCatalog, steamImport, steamAchievements, resolveSteamId } from '../mcp/integrations.mjs';
 import * as family from './hoard-link.js';
 import { createGuard, installSpa, installErrorHandlers } from './hoard-commons/express.js';
@@ -132,6 +132,7 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
       gameId: id, title, coverUrl, wish, tvdbId: tvdbIdOf({ ...game, id }),
     })) });
   }));
+  api.get('/games/:id/reservation', route(async (req, res) => res.json(reservationView(await gameById(req.params.id)))));
   api.get('/games/:id/play-plan', route(async (req, res) => {
     res.json({ plan: (await gameById(req.params.id)).playPlan ?? null });
   }));

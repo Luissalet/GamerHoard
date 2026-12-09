@@ -34,7 +34,14 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 export const addGameByTitle = (title: string) => request<{ game: ApiGame }>('POST', '/api/games', { title });
 
 const planPath = (gameId: number) => '/api/games/' + gameId + '/play-plan';
-export const loadPlayPlan = (gameId: number) => request<{ plan: PlayPlan | null }>('GET', planPath(gameId));
+export type Reservation = PlayPlan & { key: string; revision: string; state: 'planned' | 'done' | 'cancelled' };
+export type ReservationView = {
+  plan: PlayPlan | null;
+  reservation: Reservation | null;
+  played: { gameId: string; sessionId: string; playedAt: string; minutes: number; uri: string } | null;
+};
+export const loadReservation = (gameId: number) =>
+  request<ReservationView>('GET', '/api/games/' + gameId + '/reservation');
 export const changePlayPlan = (gameId: number, plan: PlayPlan | null) =>
   request<{ plan: PlayPlan | null }>('PUT', planPath(gameId), { plan });
 
@@ -224,7 +231,7 @@ export class LocalApiSource extends MemorySource implements DataSource {
     for (const [key, value] of Object.entries(filters)) if (value !== undefined) params.set(key, String(value));
     return request('GET', `/api/games/${tvdbId}/achievements?${params}`);
   }
-  async logSession(tvdbId: number, s: { minutes: number; playedAt?: string; notes?: string; sessionId?: string }) {
+  async logSession(tvdbId: number, s: { minutes: number; playedAt?: string; notes?: string; sessionId?: string; planKey?: string }) {
     await request('POST', `/api/games/${tvdbId}/sessions`, s);
     await this.getShowById(tvdbId);
   }

@@ -3,6 +3,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
 import { randomInt, randomUUID } from 'node:crypto';
+import { sessionUri } from './session-ref.mjs';
 
 export const DATA_PATH = process.env.GAMERHOARD_DATA_FILE || join(homedir(), '.gamerhoard', 'library.json');
 export const MAX_IMPORT_BYTES = 25 * 1024 * 1024;
@@ -36,6 +37,21 @@ function filterDate(value, name, endOfDay = false) {
   }
   return sessionDate(value, name);
 }
+export function reservationOf(game) {
+  if (game.reservation) return { ...game.playPlan, ...game.reservation };
+  if (!game.playPlan) return null;
+  return { ...game.playPlan, key: 'legacy', state: 'planned', revision: game.playPlan.start + '/' + game.playPlan.minutes };
+}
+
+export function reservationView(game) {
+  const reservation = reservationOf(game);
+  const played = reservation?.sessionId ? game.sessions?.find((row) => row.sessionId === reservation.sessionId) : null;
+  return {
+    plan: game.playPlan ?? null, reservation,
+    played: played ? { gameId: game.id, sessionId: played.sessionId, playedAt: played.playedAt, minutes: played.minutes, uri: sessionUri(game.id, played.sessionId), replay: played.replay } : null,
+  };
+}
+
 function sessionTotal(game) { return (Array.isArray(game.sessions) ? game.sessions : []).reduce((sum, s) => sum + s.minutes, 0); }
 
 
@@ -228,20 +244,29 @@ export class Library {
     return this.#write((draft) => this.#changePlayPlan(draft, id, input));
   }
 
+  #setReservation(draft, game, schedule, state, key, sessionId) {
+    game.reservation = { key, revision: randomUUID(), state };
+    if (state === 'planned') game.playPlan = schedule;
+    else {
+      delete game.playPlan;
+      Object.assign(game.reservation, schedule, sessionId ? { sessionId } : {});
+    }
+    draft.changed = true;
+    return reservationOf(game);
+  }
+
   #changePlayPlan(draft, id, input) {
     const game = findGame(draft.db.games, id);
     if (input === null) {
       if (game.playPlan) {
-        delete game.playPlan;
-        draft.changed = true;
+        this.#setReservation(draft, game, game.playPlan, 'cancelled', reservationOf(game).key);
       }
     } else {
       const start = sessionDate(input.start, 'start');
       const minutes = finite(input.minutes, 'minutes', 1) ?? 60;
       if (!Number.isFinite(new Date(Date.parse(start) + minutes * 60_000).getTime())) throw new Error('La duración no corresponde a una fecha válida');
       if (game.playPlan?.start !== start || game.playPlan?.minutes !== minutes) {
-        game.playPlan = { start, minutes };
-        draft.changed = true;
+        this.#setReservation(draft, game, { start, minutes }, 'planned', game.playPlan ? reservationOf(game).key : randomUUID());
       }
     }
     return game.playPlan ?? null;
@@ -477,7 +502,7 @@ export class Library {
     return { gameId: g.id, dlc: item };
   }
   async logSession(id, input) { return this.#write(draft => this.#logSession(draft, id, input)); }
-  #logSession(draft, id, { sessionId, minutes, playedAt, notes } = {}) {
+  #logSession(draft, id, { sessionId, minutes, playedAt, notes, planKey } = {}) {
     // Validate the complete input before looking up or changing any stored object.
     sessionId = str(sessionId);
     if (!sessionId) throw new Error('Falta sessionId estable');
@@ -488,7 +513,13 @@ export class Library {
     const sessions = Array.isArray(game.sessions) ? game.sessions : [];
     const previous = sessions.find(s => s.sessionId === sessionId);
     const base = Number.isFinite(game.playtimeBaseMinutes) ? game.playtimeBaseMinutes : Math.max(0, (Number(game.playtimeMinutes) || 0) - sessionTotal(game));
-    const updated = { sessionId, minutes, playedAt, notes: notes === undefined ? (previous?.notes || '') : str(notes) };
+    const updated = { ...previous, sessionId, minutes, playedAt, notes: notes === undefined ? (previous?.notes || '') : str(notes) };
+    if (planKey && previous?.planned?.key !== planKey) {
+      const plan = reservationOf(game);
+      if (plan?.key !== planKey || plan.state !== 'planned') throw new Error('Reserva no encontrada');
+      updated.planned = { key: planKey, start: plan.start, minutes: plan.minutes };
+      this.#setReservation(draft, game, game.playPlan, 'done', planKey, sessionId);
+    }
     const nextSessions = previous ? sessions.map(s => s.sessionId === sessionId ? updated : s) : [...sessions, updated];
     // Apply the difference to the preserved imported/manual baseline, so upserts never double-count.
     game.sessions = nextSessions;
@@ -627,6 +658,9 @@ export class Library {
       }
       if (!outcome.game.wish && row.wish && typeof row.wish === 'object') this.#changeWish(draft, outcome.game.id, row.wish);
       if (!outcome.game.playPlan && row.playPlan?.start) this.#changePlayPlan(draft, outcome.game.id, row.playPlan);
+      if (outcome.added && row.reservation?.key && row.reservation?.revision) {
+        (findGame(draft.db.games, outcome.game.id)).reservation = row.reservation;
+      }
       const existingGoalIds = new Set((outcome.game.goals ?? []).map((goal) => goal.id));
       for (const goal of Array.isArray(row.goals) ? row.goals : []) {
         const goalId = str(goal?.id);
@@ -638,7 +672,9 @@ export class Library {
       for (const session of sessions) {
         const sessionId = str(session.sessionId);
         if (existingSessionIds.has(sessionId)) continue;
-        this.#logSession(draft, outcome.game.id, session);
+        const importedSession = this.#logSession(draft, outcome.game.id, session).session;
+        if (session.planned?.key) importedSession.planned = session.planned;
+        if (session.replay?.ref?.uri) importedSession.replay = session.replay;
         existingSessionIds.add(sessionId);
       }
     }
