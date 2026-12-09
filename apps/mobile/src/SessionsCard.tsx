@@ -1,62 +1,157 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, space, font, radius } from './theme';
 import { data, type GameSession } from './db';
-import { localDay } from './dates';
+import { localDay, localHm } from './dates';
 import { useCopilotView } from './copilotRegistry';
 import { SessionTimerControls } from './SessionTimerControls';
 
-/** Play-session log for a game in the library (shared with the MCP library: minutes and notes per session). */
-export function SessionsCard({ gameId, onLogged }: { gameId: number; onLogged?: () => void }) {
+const copy = {
+  en: {
+    edit: 'Edit session', save: 'Save changes', cancel: 'Cancel',
+    loading: 'Loading sessions…', retry: 'Retry',
+    loadError: 'Could not load the sessions.', saveError: 'Could not save the session. Try again.',
+  },
+  es: {
+    edit: 'Editar sesión', save: 'Guardar cambios', cancel: 'Cancelar',
+    loading: 'Cargando sesiones…', retry: 'Reintentar',
+    loadError: 'No se han podido cargar las sesiones.', saveError: 'No se ha podido guardar la sesión. Inténtalo de nuevo.',
+  },
+};
+
+type SessionInput = { minutes: number; notes?: string; playedAt?: string; sessionId?: string };
+
+function SessionFields({ minutes, notes, onMinutes, onNotes }: {
+  minutes: string;
+  notes: string;
+  onMinutes: (value: string) => void;
+  onNotes: (value: string) => void;
+}) {
   const { t } = useTranslation();
-  const [sessions, setSessions] = useState<GameSession[]>([]);
+  return (
+    <View style={s.formRow}>
+      <TextInput value={minutes} onChangeText={onMinutes} accessibilityLabel={t('sessions.minutes')} placeholder={t('sessions.minutes')}
+        placeholderTextColor={colors.textMuted} keyboardType="numeric" style={[s.input, s.minutes]} />
+      <TextInput value={notes} onChangeText={onNotes} accessibilityLabel={t('sessions.notes')} placeholder={t('sessions.notes')}
+        placeholderTextColor={colors.textMuted} style={[s.input, s.notes]} />
+    </View>
+  );
+}
+
+export function SessionsCard({ gameId, onLogged }: { gameId: number; onLogged?: () => void }) {
+  const { t, i18n } = useTranslation();
+  const labels = copy[i18n.language.startsWith('es') ? 'es' : 'en'];
+  const [sessions, setSessions] = useState<GameSession[]>();
+  const [loadError, setLoadError] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   const [minutes, setMinutes] = useState('');
   const [notes, setNotes] = useState('');
+  const [edit, setEdit] = useState<{ row: GameSession; minutes: string; notes: string }>();
   const [busy, setBusy] = useState(false);
+  const pending = useRef(false);
+  const request = useRef(0);
   const supported = !!data.logSession && !!data.getSessions;
-  useCopilotView('session', { editor: { kind: 'game', fields: { session_minutes: minutes, session_notes: notes } } }, [minutes, notes]);
+  useCopilotView('session', { editor: { kind: 'game', fields: {
+    session_id: edit?.row.sessionId, session_minutes: edit?.minutes ?? minutes, session_notes: edit?.notes ?? notes,
+  } } }, [edit, minutes, notes]);
 
   const load = useCallback(async () => {
     if (!data.getSessions) return;
-    try { setSessions(await data.getSessions(gameId)); } catch { setSessions([]); }
+    const generation = ++request.current;
+    setLoadError(false);
+    try {
+      const result = await data.getSessions(gameId);
+      if (request.current === generation) setSessions(result);
+    } catch { if (request.current === generation) setLoadError(true); }
   }, [gameId]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    setSessions(undefined);
+    setEdit(undefined);
+    setSaveError(false);
+    void load();
+    return () => { request.current++; };
+  }, [load]);
 
   if (!supported) return null;
   const n = Math.round(Number(minutes));
   const valid = Number.isFinite(n) && n > 0;
-  const save = async (session: { minutes: number; notes?: string; playedAt?: string; sessionId?: string }) => {
+  const editMinutes = Number(edit?.minutes.trim().replace(',', '.'));
+  const validEdit = Boolean(edit?.minutes.trim()) && Number.isFinite(editMinutes) && editMinutes >= 0;
+
+  const save = async (session: SessionInput) => {
     await data.logSession!(gameId, session);
-    setMinutes('');
-    setNotes('');
     await load();
     onLogged?.();
   };
-  const log = async () => {
-    if (!valid || busy) return;
+  const saveNew = async (session: SessionInput) => {
+    await save(session);
+    setMinutes('');
+    setNotes('');
+  };
+  const submit = async (kind: 'new' | 'edit') => {
+    if (pending.current) return;
+    pending.current = true;
     setBusy(true);
+    setSaveError(false);
     try {
-      await save({ minutes: n, notes: notes.trim() || undefined });
-    } finally { setBusy(false); }
+      if (kind === 'edit' && edit && validEdit) {
+        const { sessionId, playedAt } = edit.row;
+        await save({ sessionId, playedAt, minutes: editMinutes, notes: edit.notes.trim() });
+        setEdit(undefined);
+      } else if (kind === 'new' && valid) {
+        await saveNew({ minutes: n, notes: notes.trim() || undefined });
+      }
+    } catch { setSaveError(true); }
+    finally {
+      pending.current = false;
+      setBusy(false);
+    }
   };
 
   return (
     <View style={s.card} testID="sessions-card">
       <Text style={font.h2}>{t('sessions.title')}</Text>
-      <View style={s.formRow}>
-        <TextInput value={minutes} onChangeText={setMinutes} placeholder={t('sessions.minutes')} placeholderTextColor={colors.textMuted} keyboardType="numeric" style={[s.input, { width: 130 }]} />
-        <TextInput value={notes} onChangeText={setNotes} placeholder={t('sessions.notes')} placeholderTextColor={colors.textMuted} style={[s.input, { flex: 1 }]} />
-      </View>
-      <Pressable style={[s.btn, !valid && { opacity: 0.5 }]} onPress={log} disabled={!valid || busy}>
+      <SessionFields minutes={minutes} notes={notes} onMinutes={setMinutes} onNotes={setNotes} />
+      <Pressable accessibilityRole="button" style={[s.btn, !valid && s.disabled]} onPress={() => submit('new')} disabled={!valid || busy}>
         <Text style={s.btnText}>{t('sessions.log')}</Text>
       </Pressable>
-      <SessionTimerControls key={gameId} gameId={gameId} notes={notes} onSave={save} />
-      {sessions.length === 0 ? <Text style={font.muted}>{t('sessions.none')}</Text> : sessions.slice(0, 8).map((x) => (
-        <View key={x.sessionId} style={s.row}>
-          <Text style={[font.muted, { width: 92 }]}>{localDay(x.playedAt)}</Text>
-          <Text style={{ color: colors.accent, fontWeight: '700', width: 70 }}>{t('sessions.min', { n: x.minutes })}</Text>
-          <Text style={[font.muted, { flex: 1 }]} numberOfLines={1}>{x.notes ?? ''}</Text>
+      <SessionTimerControls key={gameId} gameId={gameId} notes={notes} onSave={saveNew} />
+      {saveError ? <Text accessibilityRole="alert" style={s.error}>{labels.saveError}</Text> : null}
+      {loadError ? (
+        <View style={s.row}>
+          <Text accessibilityRole="alert" style={[s.error, s.notes]}>{labels.loadError}</Text>
+          <Pressable accessibilityRole="button" style={s.action} onPress={load}><Text style={s.actionText}>{labels.retry}</Text></Pressable>
+        </View>
+      ) : !sessions ? <Text accessibilityLiveRegion="polite" style={font.muted}>{labels.loading}</Text> : null}
+      {sessions?.length === 0 && !loadError ? <Text style={font.muted}>{t('sessions.none')}</Text> : null}
+      {sessions?.slice(0, 8).map((row) => (
+        <View key={row.sessionId} style={s.entry}>
+          <View style={s.row}>
+            <View style={s.notes}>
+              <Text style={font.muted}>{localDay(row.playedAt)} · {localHm(row.playedAt)}</Text>
+              <Text style={s.actionText}>{t('sessions.min', { n: row.minutes })}</Text>
+            </View>
+            <Pressable accessibilityRole="button" style={s.action} disabled={busy} onPress={() => {
+              setSaveError(false);
+              setEdit({ row, minutes: String(row.minutes), notes: row.notes ?? '' });
+            }}><Text style={s.actionText}>{labels.edit}</Text></Pressable>
+          </View>
+          {row.notes ? <Text style={font.body}>{row.notes}</Text> : null}
+          {edit?.row.sessionId === row.sessionId ? (
+            <View style={s.editor}>
+              <SessionFields minutes={edit.minutes} notes={edit.notes}
+                onMinutes={(value) => setEdit({ ...edit, minutes: value })} onNotes={(value) => setEdit({ ...edit, notes: value })} />
+              <View style={s.actions}>
+                <Pressable accessibilityRole="button" disabled={busy || !validEdit} style={[s.btn, !validEdit && s.disabled]}
+                  onPress={() => submit('edit')}><Text style={s.btnText}>{labels.save}</Text></Pressable>
+                <Pressable accessibilityRole="button" disabled={busy} style={s.action} onPress={() => {
+                  setEdit(undefined);
+                  setSaveError(false);
+                }}><Text style={s.actionText}>{labels.cancel}</Text></Pressable>
+              </View>
+            </View>
+          ) : null}
         </View>
       ))}
     </View>
@@ -66,8 +161,17 @@ export function SessionsCard({ gameId, onLogged }: { gameId: number; onLogged?: 
 const s = StyleSheet.create({
   card: { marginHorizontal: space(4), marginTop: space(4), padding: space(3), borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, gap: space(2) },
   formRow: { flexDirection: 'row', gap: space(2) },
-  input: { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: space(3), height: 42, color: colors.text, fontSize: 14, outlineStyle: 'none' } as any,
-  btn: { backgroundColor: colors.accent, borderRadius: radius.pill, paddingVertical: space(2.5), alignItems: 'center' },
+  input: { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: space(3), minHeight: 44, color: colors.text, fontSize: 14 },
+  minutes: { width: 104 },
+  notes: { flex: 1, minWidth: 0 },
+  btn: { backgroundColor: colors.accent, borderRadius: radius.md, minHeight: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: space(3) },
   btnText: { color: colors.accentInk, fontWeight: '800' },
-  row: { flexDirection: 'row', alignItems: 'center' },
+  disabled: { opacity: 0.5 },
+  entry: { borderTopWidth: 1, borderColor: colors.border, paddingVertical: space(2), gap: space(1) },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2) },
+  action: { minHeight: 44, paddingHorizontal: space(2), justifyContent: 'center' },
+  actionText: { color: colors.accent, fontWeight: '700' },
+  error: { ...font.body, color: colors.danger },
+  editor: { gap: space(2), paddingTop: space(2) },
 });
