@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { loadGameOutputs, loadPlayProjects, sendGameAction, type GameHandoff, type Reservation } from './db/localapi';
+import { loadGameOutputs, loadPlayProjects, sendGameAction, type GameHandoff, type GameOutput, type Reservation } from './db/localapi';
 import { openFamilyItem } from './familyOpen';
 import { GameDeliveryLog } from './GameDeliveryLog';
 import { PurchaseProgress } from './PurchaseProgress';
@@ -18,8 +18,9 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, foc
   const [outputVersion, setOutputVersion] = useState(0);
   const [compose, setCompose] = useState(false);
   const showForm = visible && (!deliveryId || compose);
+  const loadOutputs = visible || Boolean(reservation);
   const projectsQuery = useQuery(() => showForm ? loadPlayProjects() : Promise.resolve(null), [showForm, attempt]);
-  const outputsQuery = useQuery(() => visible ? loadGameOutputs(gameId) : Promise.resolve(null), [visible, gameId, outputVersion, refreshVersion]);
+  const outputsQuery = useQuery(() => loadOutputs ? loadGameOutputs(gameId) : Promise.resolve(null), [loadOutputs, gameId, outputVersion, refreshVersion]);
   const [projectUri, setProjectUri] = useState('');
   const [format, setFormat] = useState('');
   const [orderRef, setOrderRef] = useState('');
@@ -36,6 +37,11 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, foc
   const projects = projectsQuery.data?.ok ? projectsQuery.data.projects : undefined;
   const project = projects?.find((row) => row.ref.uri === projectUri) ?? (projects?.length === 1 ? projects[0] : undefined);
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+  const outputs = outputsQuery.data?.outputs ?? [];
+  const isReservationOutput = (output: GameOutput) => Boolean(reservation && output.action !== 'purchase'
+    && output.key === output.action + ':' + reservation.key);
+  const reservationOutputs = outputs.filter(isReservationOutput);
+  const otherOutputs = outputs.filter((row) => !isReservationOutput(row) && (!selectedKey || row.key === row.action + ':' + selectedKey));
   useEffect(() => { if (outputsQuery.data?.currency) setCurrency(outputsQuery.data.currency); }, [outputsQuery.data?.currency]);
 
   const send = async (action: GameHandoff) => {
@@ -61,8 +67,33 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, foc
     </Pressable>
   );
 
+  const outputLink = (output: GameOutput) => (
+    <Pressable key={output.key} accessibilityRole="link" style={s.button} onPress={async () => {
+      setStatus(undefined);
+      if (!await openFamilyItem(output.result.uri, output.result.locator)) setStatus('openError');
+    }}>
+      <Text style={s.action}>{t('handoffs.open_' + output.action)}
+        {output.orderRef ? ' · ' + output.orderRef : output.start ? ' · ' + date.format(new Date(output.start)) : ''}
+      </Text>
+    </Pressable>
+  );
+
   return (
     <View style={s.section} testID="game-handoffs">
+      {reservationOutputs.length ? (
+        <View style={s.row} testID="reservation-destinations">
+          {reservationOutputs.map(outputLink)}
+        </View>
+      ) : null}
+      {outputsQuery.error && loadOutputs ? (
+        <View style={s.row}>
+          <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.outputsError')}</Text>
+          <Pressable accessibilityRole="button" style={s.button} onPress={() => setOutputVersion((value) => value + 1)}>
+            <Text style={s.action}>{t('common.retry')}</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      {status === 'openError' ? <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.openError')}</Text> : null}
       <Pressable accessibilityRole="button" aria-expanded={visible} style={s.button} onPress={() => setVisible((open) => !open)}>
         <Text style={s.action}>{t('handoffs.title')}</Text>
       </Pressable>
@@ -111,21 +142,13 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, foc
           {deliveryId && !outputsQuery.data && !outputsQuery.error ? <Text style={font.muted}>{t('handoffs.loadingDelivery')}</Text> : null}
           {deliveryId && outputsQuery.data && !outputsQuery.data.deliveries.some((entry) => entry.requestId === deliveryId)
             ? <Text style={font.muted}>{t('handoffs.missingDelivery')}</Text> : null}
-          {outputsQuery.error ? <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.outputsError')}</Text> : null}
-          {outputsQuery.data?.outputs.filter((row) => !selectedKey || row.key === row.action + ':' + selectedKey).map((output) => (
+          {otherOutputs.map((output) => (
             <React.Fragment key={output.key}>
-              <Pressable accessibilityRole="link" style={s.button} onPress={async () => {
-                setStatus(undefined);
-                if (!await openFamilyItem(output.result.uri, output.result.locator)) setStatus('openError');
-              }}>
-                <Text style={s.action}>{t('handoffs.open_' + output.action)}
-                  {output.orderRef ? ' · ' + output.orderRef : output.start ? ' · ' + date.format(new Date(output.start)) : ''}
-                </Text>
-              </Pressable>
+              {outputLink(output)}
               {output.action === 'purchase' ? <PurchaseProgress gameId={gameId} shipment={output.result.uri} /> : null}
             </React.Fragment>
           ))}
-          {status ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('handoffs.' + status)}</Text> : null}
+          {status && status !== 'openError' ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('handoffs.' + status)}</Text> : null}
           <GameDeliveryLog gameId={gameId} deliveryId={deliveryId} onResume={() => setOutputVersion((value) => value + 1)}
             deliveries={(outputsQuery.data?.deliveries ?? []).filter((row) => !selectedKey || row.reservationKey === selectedKey || row.requestId === deliveryId)} />
         </>

@@ -204,6 +204,7 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
           ) : null}
         </View>
       ) : null}
+      {!archived || reservation || deliveryId ? <GameHandoffs key={focusPurchase ? 'purchase' : 'default'} focusPurchase={focusPurchase} refreshVersion={attempt} gameId={gameId} reservation={reservation} selectedKey={archived ? selectedKey : undefined} deliveryId={deliveryId} /> : null}
       {data?.scheduled.length && (data.scheduled.length > 1 || data.scheduled[0].key !== reservation?.key) ? (
         <View style={s.history} testID="scheduled-reservations">
           <Text accessibilityRole="header" style={font.h2}>{t('playPlan.agenda')}</Text>
@@ -227,7 +228,6 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
           ))}
         </View>
       ) : null}
-      {!archived || reservation || deliveryId ? <GameHandoffs key={focusPurchase ? 'purchase' : 'default'} focusPurchase={focusPurchase} refreshVersion={attempt} gameId={gameId} reservation={reservation} selectedKey={archived ? selectedKey : undefined} deliveryId={deliveryId} /> : null}
       {timerError ? <Text accessibilityRole="alert" style={s.error}>{t('playPlan.startTimerError')}</Text> : null}
       {agendaQueued ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('playPlan.agendaQueued')}</Text> : null}
       {status ? <Text accessibilityLiveRegion="polite" style={status === 'saveError' ? s.error : font.muted}>{t('playPlan.' + status)}</Text> : null}

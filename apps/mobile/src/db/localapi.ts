@@ -92,7 +92,7 @@ export const loadPurchaseProgress = (gameId: number, shipment: string) =>
   );
 export const loadPendingFamilySends = () =>
   request<{ deliveries: (GameDelivery & { gameId: string; title: string; tvdbId: number })[] }>('GET', '/api/family-actions/pending');
-type GameOutput = { key: string; action: GameHandoff; result: FamilyRef; orderRef?: string; start?: string };
+export type GameOutput = { key: string; action: GameHandoff; result: FamilyRef; orderRef?: string; start?: string };
 export const loadPlayProjects = () => request<{ ok: true; projects: PlayProject[] } | { ok: false }>('GET', '/api/play-projects');
 export const loadGameOutputs = (gameId: number) =>
   request<{ outputs: GameOutput[]; deliveries: GameDelivery[]; currency: string }>('GET', '/api/games/' + gameId + '/family-actions');
