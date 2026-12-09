@@ -347,3 +347,20 @@ test('a saved link found in the other app can be attached without saving it agai
   assert.deepEqual((await call('GET', endpoint)).json.guides, [attached.guide]);
   assert.deepEqual(hub.calls.map((entry) => entry.tool), ['search_links']);
 });
+
+test('game goals retain distinct ids and completion across REST, MCP and a backup', async () => {
+  const endpoint = '/api/games/' + game.tvdbId + '/goals';
+  const first = { id: 'target-one', title: 'Find the crystal', completed: false };
+  await call('PUT', endpoint + '/' + first.id, { title: first.title });
+  await call('PUT', endpoint + '/' + first.id, { title: first.title });
+  await callMcp('gamer_save_goal', { id: game.id, goalId: 'target-two', title: first.title, completed: true });
+  const result = await callMcp('gamer_goals', { id: game.id });
+  assert.deepEqual(result.goals, [first, { ...first, id: 'target-two', completed: true }]);
+  const { Library } = await import('../mcp/library.mjs');
+  const backup = new Library(path.join(root, 'goals-backup', 'library.json'));
+  await backup.importData((await call('GET', '/api/export')).json);
+  assert.deepEqual(await backup.goals(game.id), result.goals);
+  await call('PUT', endpoint + '/target-two', { completed: false });
+  await callMcp('gamer_remove_goal', { id: game.id, goalId: first.id });
+  assert.deepEqual((await call('GET', endpoint)).json.goals, [{ ...first, id: 'target-two' }]);
+});

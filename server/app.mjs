@@ -153,6 +153,18 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     try { res.json(await publishGameMemory(await gameById(req.params.id))); }
     catch (error) { next(toHttp(error)); }
   });
+  api.get('/games/:id/goals', route(async (req, res) => {
+    const { id } = await gameById(req.params.id);
+    res.json({ goals: await library.goals(id) });
+  }));
+  api.put('/games/:id/goals/:goalId', route(async (req, res) => {
+    const { id } = await gameById(req.params.id);
+    res.json(await library.saveGoal(id, { ...req.body, goalId: req.params.goalId }));
+  }));
+  api.delete('/games/:id/goals/:goalId', route(async (req, res) => {
+    const { id } = await gameById(req.params.id);
+    res.json(await library.removeGoal(id, req.params.goalId));
+  }));
   api.get('/games/:id/achievements', route(async (req, res) => {
     const game = await gameById(req.params.id);
     const { unlocked, query, offset, limit } = req.query;

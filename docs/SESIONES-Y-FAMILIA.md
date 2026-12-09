@@ -10,6 +10,10 @@ En **Memoria central**, **Publicar juego** comparte el título, el estudio, la f
 
 Las direcciones de familia llevan directamente al juego, al juego del catálogo, al estudio o a la lista. **Relacionado en la familia** muestra resultados de la memoria central y abre su destino a través del Hub.
 
+## Objetivos por juego
+
+En **Objetivos del juego**, añade tus propias metas. Puedes marcarlas como completadas, reabrirlas, cambiar su título y quitarlas desde la ficha. Las metas se incluyen en la exportación de la biblioteca.
+
 ## Buscar y preparar próximas partidas
 
 Busca por título desde **Inicio**. Los resultados aparecen en la misma pantalla. Al limpiar el campo recuperas Inicio.
@@ -20,6 +24,9 @@ Añade juegos con **Añadir a próximas partidas** en sus fichas. En **Inicio** 
 
 | Operación | REST | MCP |
 | --- | --- | --- |
+| Consultar objetivos | `GET /api/games/{id}/goals` | `gamer_goals` |
+| Cambiar un objetivo | `PUT /api/games/{id}/goals/{goalId}` | `gamer_save_goal` |
+| Quitar un objetivo | `DELETE /api/games/{id}/goals/{goalId}` | `gamer_remove_goal` |
 | Consultar la cola | `GET /api/play-queue` | `gamer_play_queue` |
 | Cambiar la cola | `POST /api/play-queue/{id}` con `action` | `gamer_change_queue` |
 | Consultar sesiones | `GET /api/games/{id}/sessions` | `gamer_sessions` |

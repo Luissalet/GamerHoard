@@ -177,6 +177,38 @@ export class Library {
   async load() { return this.#read(true); }
   async games() { return (await this.load()).games; }
   async find(id) { return findGame(await this.games(), id); }
+  async goals(id) { return (await this.find(id)).goals ?? []; }
+
+  async saveGoal(id, input) { return this.#write((draft) => this.#saveGoal(draft, id, input)); }
+
+  #saveGoal(draft, id, { goalId, title, completed }) {
+    const game = findGame(draft.db.games, id);
+    const goals = game.goals ?? [];
+    const key = str(goalId) || randomUUID();
+    const previous = goals.find((item) => item.id === key);
+    const label = title === undefined ? previous?.title : str(title);
+    if (!label) throw new Error('Falta el título del objetivo');
+    const goal = { id: key, title: label, completed: completed === undefined ? previous?.completed ?? false : completed === true };
+    if (!previous || previous.title !== goal.title || previous.completed !== goal.completed) {
+      game.goals = previous ? goals.map((item) => item.id === key ? goal : item) : [...goals, goal];
+      draft.changed = true;
+    }
+    return { goal, goals: game.goals };
+  }
+
+  async removeGoal(id, goalId) {
+    return this.#write((draft) => {
+      const game = findGame(draft.db.games, id);
+      const old = game.goals ?? [];
+      const goals = old.filter((item) => item.id !== goalId);
+      if (goals.length !== old.length) {
+        game.goals = goals;
+        draft.changed = true;
+      }
+      return { goals };
+    });
+  }
+
   async playQueue() { return queuedGames(await this.load()); }
   async changeQueue(id, action) {
     return this.#write((draft) => {
@@ -473,6 +505,13 @@ export class Library {
         this.#update(draft, outcome.game.id, patch);
         for (const d of Array.isArray(row.dlcs) ? row.dlcs : []) if (d.title) this.#dlc(draft, outcome.game.id, d);
         added++;
+      }
+      const existingGoalIds = new Set((outcome.game.goals ?? []).map((goal) => goal.id));
+      for (const goal of Array.isArray(row.goals) ? row.goals : []) {
+        const goalId = str(goal?.id);
+        if (!goalId || !str(goal.title) || existingGoalIds.has(goalId)) continue;
+        this.#saveGoal(draft, outcome.game.id, { goalId, title: goal.title, completed: goal.completed === true });
+        existingGoalIds.add(goalId);
       }
       const existingSessionIds = new Set((Array.isArray(outcome.game.sessions) ? outcome.game.sessions : []).map(session => session.sessionId));
       for (const session of sessions) {

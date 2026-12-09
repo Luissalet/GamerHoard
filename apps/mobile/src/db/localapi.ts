@@ -31,6 +31,14 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return json as T;
 }
 
+export type GameGoal = { id: string; title: string; completed: boolean };
+const goalPath = (gameId: number) => '/api/games/' + gameId + '/goals';
+export const loadGameGoals = (gameId: number) => request<{ goals: GameGoal[] }>('GET', goalPath(gameId));
+export const saveGameGoal = (gameId: number, id: string, patch: { title?: string; completed?: boolean }) =>
+  request<{ goals: GameGoal[] }>('PUT', goalPath(gameId) + '/' + encodeURIComponent(id), patch);
+export const removeGameGoal = (gameId: number, id: string) =>
+  request<{ goals: GameGoal[] }>('DELETE', goalPath(gameId) + '/' + encodeURIComponent(id));
+
 export type QueueAction = 'add' | 'remove' | 'up' | 'down' | 'start';
 export const loadPlayQueue = () => request<{ queue: ApiGame[] }>('GET', '/api/play-queue');
 export const changePlayQueue = (id: number, action: QueueAction) =>

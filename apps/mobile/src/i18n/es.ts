@@ -494,6 +494,12 @@ const es: Dict = {
     errGeneric: 'La importación falló. Inténtalo de nuevo.',
   },
   guides: { attach: 'Vincular' },
+  goals: {
+    title: 'Objetivos del juego', progress: '{{completed}} de {{total}} completados', loading: 'Cargando objetivos…', empty: 'Este juego aún no tiene objetivos.',
+    loadError: 'No se han podido cargar los objetivos.', saveError: 'No se ha podido cambiar el objetivo. Inténtalo de nuevo.',
+    newTitle: 'Nuevo objetivo', editTitle: 'Editar título del objetivo', edit: 'Editar objetivo', remove: 'Quitar objetivo',
+    save: 'Guardar objetivo', add: 'Añadir objetivo',
+  },
   queue: {
     title: 'Próximas partidas', add: 'Añadir a próximas partidas', remove: 'Quitar de próximas partidas', start: 'Empezar el siguiente juego',
     upNamed: 'Subir {{title}}', downNamed: 'Bajar {{title}}', removeNamed: 'Quitar {{title}} de la cola',

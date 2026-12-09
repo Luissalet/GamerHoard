@@ -492,6 +492,12 @@ const en = {
     errGeneric: 'Import failed. Please try again.',
   },
   guides: { attach: 'Link' },
+  goals: {
+    title: 'Game goals', progress: '{{completed}} of {{total}} done', loading: 'Loading goals…', empty: 'No goals for this game yet.',
+    loadError: 'The goals could not be loaded.', saveError: 'The goal could not be changed. Try again.',
+    newTitle: 'New goal', editTitle: 'Edit goal title', edit: 'Edit goal', remove: 'Remove goal',
+    save: 'Save goal', add: 'Add goal',
+  },
   queue: {
     title: 'Up next', add: 'Add to play queue', remove: 'Remove from play queue', start: 'Start next game',
     upNamed: 'Move {{title}} up', downNamed: 'Move {{title}} down', removeNamed: 'Remove {{title}} from queue',
