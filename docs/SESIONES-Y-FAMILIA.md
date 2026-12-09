@@ -32,6 +32,8 @@ Añade juegos con **Añadir a próximas partidas** en sus fichas. En **Inicio** 
 
 En la ficha de un juego, **Añadir a lista** permite incluirlo en una colección nueva o existente. Las colecciones de juegos se guardan en la biblioteca compartida y se incluyen en su copia. Puedes abrirlas desde Perfil, cambiar su nombre, quitar juegos y eliminar la colección. Las listas antiguas siguen en el navegador. **Copiar juegos a la biblioteca compartida** crea una colección con los juegos que figuran en la biblioteca.
 
+**Publicar colección en la memoria central** comparte su nombre, los juegos que contiene y sus direcciones. Si cambias la colección, vuelve a publicar para actualizar la misma entrada. **Copiar dirección de familia** permite abrir directamente la colección incluso si todavía no has publicado.
+
 ## Programar una partida
 
 En la ficha, **Programar partida** reserva la próxima sesión del juego. Indica la fecha, la hora local y la duración prevista. Puedes cambiar la reserva o cancelarla en la misma ficha. La reserva se incluye en la copia de la biblioteca. Las horas jugadas se registran desde **Sesiones de juego**.
@@ -73,6 +75,7 @@ En **Estadísticas**, elige los últimos 7, 30 o 90 días para ver las sesiones 
 | Consultar actividad por periodo | `GET /api/activity?from={inicio}&to={fin}` | `gamer_activity` |
 | Consultar las colecciones | `GET /api/collections` | `gamer_collections` |
 | Abrir una colección | `GET /api/collections/{id}` | `gamer_collection` |
+| Publicar una colección | `POST /api/collections/{id}/memory` | `gamer_publish_collection` |
 | Cambiar una colección | `POST /api/collections`, `PATCH /api/collections/{id}` y `DELETE /api/collections/{id}` | `gamer_save_collection` |
 | Consultar una reserva | `GET /api/games/{id}/play-plan` | `gamer_play_plan` |
 | Consultar la agenda de la familia | `GET /api/family/agenda` | — |

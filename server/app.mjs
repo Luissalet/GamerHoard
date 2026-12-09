@@ -17,6 +17,7 @@ import { attachGameGuide, listGameGuides, saveGameGuide, searchSavedGuides } fro
 import { attachGameResource, detachGameResource, listGameResources, searchFamilyResources } from './game-resources.mjs';
 import { readGameMemory, publishGameMemory } from './game-memory.mjs';
 import { watchWish, wishNews } from './wish-watch.mjs';
+import { publishCollection } from './collection-memory.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.join(HERE, '..');
@@ -111,6 +112,10 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     const collection = await library.collection(req.params.id);
     res.json({ ...collection, games: collection.games.map((game) => view(game, { withSessions: false })) });
   }));
+  api.post('/collections/:id/memory', async (req, res, next) => {
+    try { res.json(await publishCollection(await library.collection(req.params.id), req.body?.requestId)); }
+    catch (error) { next(toHttp(error)); }
+  });
   api.patch('/collections/:id', route(async (req, res) => {
     const { title, add, remove } = req.body ?? {};
     res.json(await library.saveCollection({

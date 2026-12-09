@@ -551,3 +551,24 @@ test('shared game collections keep their address and members in REST, MCP and a 
   await call('DELETE', endpoint);
   assert.equal((await call('GET', endpoint)).status, 404);
 });
+
+test('a collection publication preserves its family address when its contents are updated', async () => {
+  const title = 'Invented couch co-op collection';
+  const { id } = (await call('POST', '/api/collections', { title, games: [game.tvdbId] })).json;
+  const uri = 'hoard://gamerhoard/list/' + id;
+  const endpoint = '/api/collections/' + id;
+  const payloads = [];
+  hub.tools.mopple_remember = ({ item }) => {
+    payloads.push(item);
+    return { uri: item.uri };
+  };
+  assert.deepEqual((await call('POST', endpoint + '/memory', { requestId: 'collection-first' })).json, { ok: true, uri, title });
+  assert.deepEqual(payloads[0].meta.games, [{ title: game.title, uri: game.familyUri }]);
+  assert.equal(payloads[0].scope.sphere, 'personal');
+  assert.equal(payloads[0].text, title + '\n' + game.title);
+  await call('PATCH', endpoint, { remove: [game.tvdbId] });
+  assert.deepEqual(await callMcp('gamer_publish_collection', { id }), { ok: true, uri, title });
+  assert.deepEqual(payloads[1].meta.games, []);
+  assert.equal(payloads[1].uri, payloads[0].uri);
+  await call('DELETE', endpoint);
+});

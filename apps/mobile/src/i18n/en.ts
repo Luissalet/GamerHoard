@@ -532,6 +532,10 @@ const en = {
   collections: {
     shared: 'Shared library', rename: 'Rename list', copyList: 'Copy games to shared library',
     copyingList: 'Copying games…', removeGame: 'Remove {{title}}',
+    publish: 'Publish collection to central memory', republish: 'Update publication', publishing: 'Publishing collection…',
+    published: 'Collection published.', pending: 'Publication pending. Publish again to retry.',
+    publishError: 'The collection could not be published.', copy: 'Copy family address',
+    copied: 'Address copied.', copyError: 'The address could not be copied.',
     loadError: 'The collections could not be loaded.', saveError: 'The collection could not be changed. Try again.',
   },
   playPlan: {

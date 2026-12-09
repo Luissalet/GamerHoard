@@ -3,8 +3,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, font, space } from './theme';
 
-export function MemoryPublication({ kind, publish }: {
-  kind: 'activity' | 'journal';
+export function MemoryPublication({ kind, publish, address }: {
+  kind: 'activity' | 'journal' | 'collections';
+  address?: string;
   publish: (language: string, requestId: string) => Promise<{ ok: true; uri: string } | { ok: false; queued?: boolean }>;
 }) {
   const { t, i18n } = useTranslation();
@@ -33,10 +34,11 @@ export function MemoryPublication({ kind, publish }: {
     }
   };
 
+  const copyAddress = uri ?? address;
   const copy = async () => {
-    if (!uri) return;
+    if (!copyAddress) return;
     try {
-      await navigator.clipboard.writeText(uri);
+      await navigator.clipboard.writeText(copyAddress);
       setStatus('copied');
     } catch { setStatus('copyError'); }
   };
@@ -47,10 +49,10 @@ export function MemoryPublication({ kind, publish }: {
         <Pressable accessibilityRole="button" disabled={publishing} onPress={submit} style={s.action}>
           <Text style={s.link}>{t(kind + (publishing ? '.publishing' : uri ? '.republish' : '.publish'))}</Text>
         </Pressable>
-        {uri && <Pressable accessibilityRole="button" onPress={copy} style={s.action}><Text style={s.link}>{t(kind + '.copy')}</Text></Pressable>}
+        {copyAddress && <Pressable accessibilityRole="button" onPress={copy} style={s.action}><Text style={s.link}>{t(kind + '.copy')}</Text></Pressable>}
       </View>
       {status ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t(kind + '.' + status)}</Text> : null}
-      {status === 'copyError' && uri ? <Text selectable style={font.body}>{uri}</Text> : null}
+      {status === 'copyError' && copyAddress ? <Text selectable style={font.body}>{copyAddress}</Text> : null}
     </View>
   );
 }

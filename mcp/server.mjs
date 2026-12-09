@@ -8,6 +8,7 @@ import { attachGameGuide, listGameGuides, saveGameGuide, searchSavedGuides } fro
 import { attachGameResource, detachGameResource, listGameResources, searchFamilyResources } from '../server/game-resources.mjs';
 import { readGameMemory, publishGameMemory } from '../server/game-memory.mjs';
 import { watchWish, wishNews } from '../server/wish-watch.mjs';
+import { publishCollection } from '../server/collection-memory.mjs';
 import { publishGameSession, readGameSession } from '../server/session-memory.mjs';
 import { publishPlayActivity } from '../server/activity-memory.mjs';
 import { configure } from '../server/hoard-link.js';
@@ -55,6 +56,9 @@ const tools = [
   ['gamer_save_collection', 'Crear, renombrar o eliminar una colección, y añadir o quitar juegos por su identificador de biblioteca.', object({
     id: N, title: S, gameIds: A, removeGameIds: A, remove: B,
   })],
+  ['gamer_publish_collection', 'Publicar una colección, con su dirección de familia y los juegos que contiene.', object({
+    id: N, requestId: S,
+  }, ['id'])],
   ['gamer_wishlist', 'Consultar los juegos de la lista de deseos, con su presupuesto y tienda.', object({})],
   ['gamer_change_wish', 'Añadir, editar o quitar un juego de la lista de deseos. Los campos que omitas conservan su valor.', object({
     id: S, remove: B, targetPrice: { type: ['number', 'null'] }, currency: S, url: S,
@@ -135,6 +139,7 @@ export async function call(name, a = {}) {
       return { ...collection, games: collection.games.map(compactGame) };
     }
     case 'gamer_save_collection': return db.saveCollection(a);
+    case 'gamer_publish_collection': return publishCollection(await db.collection(a.id), a.requestId);
     case 'gamer_wishlist': return { items: (await db.wishlist()).map(compactGame) };
     case 'gamer_change_wish': return { wish: await db.changeWish(a.id, a.remove ? null : a) };
     case 'gamer_watch_wish': return watchWish(db, await db.find(a.id));

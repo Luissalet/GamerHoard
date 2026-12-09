@@ -534,6 +534,10 @@ const es: Dict = {
   collections: {
     shared: 'Biblioteca compartida', rename: 'Cambiar nombre de la lista', copyList: 'Copiar juegos a la biblioteca compartida',
     copyingList: 'Copiando juegos…', removeGame: 'Quitar {{title}}',
+    publish: 'Publicar colección en la memoria central', republish: 'Actualizar publicación', publishing: 'Publicando colección…',
+    published: 'Colección publicada.', pending: 'Publicación pendiente. Vuelve a publicar para reintentar.',
+    publishError: 'No se ha podido publicar la colección.', copy: 'Copiar dirección de familia',
+    copied: 'Dirección copiada.', copyError: 'No se ha podido copiar la dirección.',
     loadError: 'No se han podido cargar las colecciones.', saveError: 'No se ha podido cambiar la colección. Inténtalo de nuevo.',
   },
   playPlan: {

@@ -46,6 +46,10 @@ export const createCollection = (title: string, games: number[] = []) =>
 const patchCollection = (id: number, patch: { title?: string; add?: number[]; remove?: number[] }) =>
   request<CollectionRow>('PATCH', '/api/collections/' + id, patch);
 const collectionPath = (id: number) => '/api/collections/' + id;
+export const publishCollection = (id: number, requestId: string) =>
+  request<{ ok: true; uri: string } | { ok: false; queued?: boolean }>(
+    'POST', collectionPath(id) + '/memory', { requestId },
+  );
 const collectionListRow = (row: CollectionRow): ListRow => ({ id: row.id, name: row.title, is_public: 0, item_count: row.gameIds.length });
 export async function loadSharedList(id: number): Promise<{ list: ListRow | null; items: ListItemRow[] }> {
   try {

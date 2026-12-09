@@ -10,9 +10,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, space, font, radius } from '../../src/theme';
 import { useQuery } from '../../src/useData';
 import { data, type ListItemRow } from '../../src/db';
-import { createCollection, isSharedCollection, loadSharedList } from '../../src/db/localapi';
+import { createCollection, isSharedCollection, loadSharedList, publishCollection } from '../../src/db/localapi';
 import { posterFor } from '../../src/img';
 import { useCopilotView } from '../../src/copilotRegistry';
+import { MemoryPublication } from '../../src/MemoryPublication';
 
 export default function ListDetail() {
   const { id, family } = useLocalSearchParams<{ id: string; family?: string }>();
@@ -117,6 +118,12 @@ export default function ListDetail() {
         <Pressable accessibilityRole="button" accessibilityLabel={t('lists.deleteList')} onPress={confirmDelete} hitSlop={8} style={{ padding: 6 }}><Ionicons name="trash-outline" size={18} color={colors.danger} /></Pressable>
       </View>
 
+      {shared && list ? (
+        <View style={s.notice}>
+          <MemoryPublication key={listId} kind="collections" address={`hoard://gamerhoard/list/${listId}`}
+            publish={(_, requestId) => publishCollection(listId, requestId)} />
+        </View>
+      ) : null}
       {saveError ? <Text accessibilityRole="alert" style={s.notice}>{t('collections.saveError')}</Text> : null}
       {familyWeb && !shared && list && items.some((it) => it.kind === 'series' && it.tvdb_id != null) ? (
         <Pressable accessibilityRole="button" onPress={copyToLibrary} disabled={copying} style={s.copyAction}>
