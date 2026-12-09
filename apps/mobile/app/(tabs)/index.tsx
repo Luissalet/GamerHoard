@@ -102,6 +102,7 @@ export default function GamesScreen() {
   const searching = Boolean(q.trim());
   const screen: Tab = searching ? 'all' : tab;
   const [sort, setSort] = useState<SortMode>('recent');
+  const [searchShare, setSearchShare] = useState<{ copied: boolean; url: string }>();
   const [filter, setFilter] = useState<Category | 'all'>('all');
   const [genreFilter, setGenreFilter] = useState<number | 'all'>('all');
   const [favOnly, setFavOnly] = useState(false);
@@ -112,7 +113,9 @@ export default function GamesScreen() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const searchRef = useRef<TextInput>(null);
   const { loading: lAll, data: all, error: libraryError } = useQuery((d) => d.getShows(), [nonce]);
-  const { fav, ts, family } = useLocalSearchParams<{ fav?: string; ts?: string; family?: string }>();
+  const { fav, ts, family, browse, q: openedQuery, status, genre, sort: openedSort } = useLocalSearchParams<{
+    fav?: string; ts?: string; family?: string; browse?: string; q?: string; status?: string; genre?: string; sort?: string;
+  }>();
   const refresh = () => setNonce((n) => n + 1);
   const selectTab = (next: Tab) => {
     if (next !== 'all') setQ('');
@@ -127,7 +130,36 @@ export default function GamesScreen() {
     setQ(value);
   };
 
-  React.useEffect(() => { if (fav === '1') { setFavOnly(true); setTab('all'); } }, [fav, ts]);
+  useEffect(() => {
+    if (browse === '1' || openedQuery !== undefined || status || genre || openedSort) {
+      setTab('all');
+      setQ(typeof openedQuery === 'string' ? openedQuery : '');
+      setFilter(CATEGORIES.find(({ key }) => key === status)?.key ?? 'all');
+      const genreId = Number(genre);
+      setGenreFilter(Number.isInteger(genreId) && genreId > 0 ? genreId : 'all');
+      setFavOnly(fav === '1');
+      setSort(openedSort === 'az' || openedSort === 'hours' ? openedSort : 'recent');
+    } else if (fav === '1') {
+      setFavOnly(true);
+      setTab('all');
+    }
+  }, [browse, openedQuery, status, genre, fav, openedSort, ts]);
+
+  useEffect(() => { setSearchShare(undefined); }, [q, filter, genreFilter, favOnly, sort]);
+
+  const copySearch = async () => {
+    const params = new URLSearchParams({ browse: '1' });
+    if (q.trim()) params.set('q', q.trim());
+    if (filter !== 'all') params.set('status', filter);
+    if (genreFilter !== 'all') params.set('genre', String(genreFilter));
+    if (favOnly) params.set('fav', '1');
+    if (sort !== 'recent') params.set('sort', sort);
+    const url = new URL('/?' + params, window.location.origin).href;
+    try {
+      await navigator.clipboard.writeText(url);
+      setSearchShare({ copied: true, url });
+    } catch { setSearchShare({ copied: false, url }); }
+  };
   React.useEffect(() => { genreNameMap(i18n.language).then(setGenreNames); }, [i18n.language]);
 
   // Web: "/" focuses the library search from anywhere on this screen.
@@ -241,12 +273,24 @@ export default function GamesScreen() {
           <Ionicons name="close-circle" size={18} color={colors.textMuted} />
         </Pressable> : null}
         {screen === 'all' ? (
-          <Pressable accessibilityRole="button" onPress={() => setSort(nextSort[sort])} hitSlop={8} style={s.sortBtn}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('games.orderBy', { sort: sortLabel[sort] })} onPress={() => setSort(nextSort[sort])} hitSlop={8} style={s.sortBtn}>
             <Ionicons name={sortIcon[sort]} size={15} color={colors.text} />
             <Text style={{ color: colors.text, fontWeight: '700', fontSize: 12 }}>{sortLabel[sort]}</Text>
           </Pressable>
         ) : null}
+        {familyWeb && screen === 'all' ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={t('games.copySearch')} onPress={copySearch} style={s.clearSearch}>
+            <Ionicons name="link-outline" size={20} color={colors.accent} />
+          </Pressable>
+        ) : null}
       </View>
+      {searchShare && screen === 'all' ? (
+        <View style={s.shareNotice}>
+          <Text accessibilityLiveRegion="polite" style={font.muted}>{t(searchShare.copied ? 'games.searchCopied' : 'games.copySearchFallback')}</Text>
+          {!searchShare.copied ? <TextInput value={searchShare.url} editable={false} selectTextOnFocus
+            accessibilityLabel={t('games.copySearch')} style={s.searchInput} /> : null}
+        </View>
+      ) : null}
       {libraryError ? (
         <View style={s.loadNotice}>
           <Text accessibilityRole="alert" style={font.body}>{t('games.libraryError')}</Text>
@@ -376,7 +420,7 @@ export default function GamesScreen() {
               ))}
             </View>
           )}
-          <Pressable style={s.fab} onPress={() => setShowFilters((v) => !v)}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('games.filters')} style={s.fab} onPress={() => setShowFilters((v) => !v)}>
             <Ionicons name="options-outline" size={18} color={colors.accentInk} />
             <Text style={s.fabText}>  {filter === 'all' && genreFilter === 'all' && !favOnly ? t('games.filters') : [favOnly ? t('games.favorites') : null, filter !== 'all' ? t('categories.' + filter) : null, genreFilter !== 'all' ? genreNames[genreFilter] : null].filter(Boolean).join(' · ')}</Text>
           </Pressable>
@@ -397,6 +441,7 @@ const s = StyleSheet.create({
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: space(2), marginHorizontal: space(3), marginVertical: space(2), paddingHorizontal: space(3), minHeight: 44, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
   searchInput: { flex: 1, minWidth: 0, minHeight: 44, color: colors.text, fontSize: 14 },
   clearSearch: { minWidth: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+  shareNotice: { marginHorizontal: space(3), paddingHorizontal: space(3), paddingBottom: space(2), gap: space(1) },
   loadNotice: { marginHorizontal: space(4), flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space(3) },
   retryText: { ...font.body, color: colors.accent, fontWeight: '700' },
   sortBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceAlt, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5 },

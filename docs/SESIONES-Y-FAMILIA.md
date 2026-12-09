@@ -22,7 +22,7 @@ En **Objetivos del juego**, añade tus propias metas. Puedes marcarlas como comp
 
 ## Buscar y preparar próximas partidas
 
-Busca por título desde **Inicio**. Los resultados aparecen en la misma pantalla. Al limpiar el campo recuperas Inicio.
+Busca por título desde **Inicio**. Los resultados aparecen en la misma pantalla. Al limpiar el campo recuperas Inicio. En los resultados, **Copiar enlace de búsqueda** conserva el texto, el estado, el género, los favoritos y el orden para que puedas recuperar la búsqueda al abrir la dirección.
 
 Añade juegos con **Añadir a próximas partidas** en sus fichas. En **Inicio** puedes reordenarlos, abrirlos, quitarlos e iniciar el primero. Al iniciarlo, el juego pasa a «Jugando», sale de la cola y la ficha abre las sesiones. Las exportaciones incluyen la cola de la biblioteca.
 
