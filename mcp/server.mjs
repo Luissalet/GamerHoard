@@ -7,6 +7,7 @@ import { searchCatalog, addFromCatalog, steamImport, steamAchievements } from '.
 import { attachGameGuide, listGameGuides, saveGameGuide, searchSavedGuides } from '../server/game-guides.mjs';
 import { attachGameResource, detachGameResource, listGameResources, searchFamilyResources } from '../server/game-resources.mjs';
 import { readGameMemory, publishGameMemory } from '../server/game-memory.mjs';
+import { publishGameSession, readGameSession } from '../server/session-memory.mjs';
 import { publishPlayActivity } from '../server/activity-memory.mjs';
 import { configure } from '../server/hoard-link.js';
 
@@ -25,6 +26,8 @@ const tools = [
   ['gamer_dlc', 'Crear o marcar un DLC o expansión.', object({ id: S, title: S, completed: B, notes: S }, ['id','title','completed'])],
   ['gamer_log_session', 'Crear o corregir una sesión. Repetir sessionId no suma tiempo dos veces.', object({ id: S, sessionId: { type: 'string', description: 'Identificador estable y único de esta sesión dentro del juego.' }, minutes: { type: 'number', description: 'Duración absoluta de la sesión en minutos; al corregir, indica el nuevo total.' }, playedAt: { type: 'string', description: 'Fecha y hora ISO 8601 con zona horaria, por ejemplo 2026-09-28T12:00:00Z.' }, notes: S }, ['id','sessionId','minutes','playedAt'])],
   ['gamer_sessions', 'Buscar por título o notas, filtrar por fechas y paginar sesiones de un juego o de toda la biblioteca si se omite id.', object({ id: S, from: { type: 'string', description: 'Inicio inclusivo: día UTC YYYY-MM-DD o fecha/hora ISO 8601 con zona horaria.' }, to: { type: 'string', description: 'Fin inclusivo: día UTC YYYY-MM-DD completo o fecha/hora ISO 8601 con zona horaria.' }, limit: N, offset: N, query: S })],
+  ['gamer_session', 'Abrir una sesión concreta del diario con su dirección de familia.', object({ id: S, sessionId: S }, ['id', 'sessionId'])],
+  ['gamer_publish_session', 'Publicar una sesión concreta en la memoria central con la fecha, la duración y el juego.', object({ id: S, sessionId: S, language: S, requestId: S }, ['id', 'sessionId'])],
   ['gamer_guides', 'Ver las gu?as vinculadas al juego en la familia.', object({ id: S }, ['id'])],
   ['gamer_save_guide', 'Guardar la URL de una gu?a en el gestor de enlaces y vincularla al juego.', object({ id: S, url: S }, ['id', 'url'])],
   ['gamer_search_saved_guides', 'Buscar enlaces guardados para vincularlos como guías. Si omites la consulta, devuelve los más recientes.', object({ query: S })],
@@ -51,7 +54,7 @@ const tools = [
   ['gamer_import_json', 'Importar una exportación GamerHoard o una exportación web antigua (hasta 25 MiB). Conserva los juegos existentes y aplica el fichero entero si es válido.', object({ path: S }, ['path'])],
   ['gamer_export_json', 'Crear una copia JSON completa en una ruta nueva. Nunca sobrescribe.', object({ path: S }, ['path'])],
 ].map(([name, description, inputSchema]) => ({ name, description, inputSchema,
-  annotations: { readOnlyHint: ['gamer_list', 'gamer_get', 'gamer_achievements', 'gamer_search_catalog', 'gamer_sessions', 'gamer_stats', 'gamer_activity', 'gamer_search_resources', 'gamer_resources', 'gamer_goals', 'gamer_search_saved_guides', 'gamer_play_queue', 'gamer_memory', 'gamer_guides', 'gamer_backlog'].includes(name) } }));
+  annotations: { readOnlyHint: ['gamer_list', 'gamer_get', 'gamer_achievements', 'gamer_search_catalog', 'gamer_session', 'gamer_sessions', 'gamer_stats', 'gamer_activity', 'gamer_search_resources', 'gamer_resources', 'gamer_goals', 'gamer_search_saved_guides', 'gamer_play_queue', 'gamer_memory', 'gamer_guides', 'gamer_backlog'].includes(name) } }));
 
 // Skills: procedures from the family's library copied beside the data (the hub keeps the copy). HOARD_SKILLS=0 turns them off.
 let shelf = { shelfSkills: () => [], readSkill: () => { throw new Error('No hay skills.'); }, skillsInstructions: (dir, text) => text };
@@ -88,6 +91,8 @@ export async function call(name, a = {}) {
     case 'gamer_dlc': { const { id, ...patch } = a; return db.dlc(id, patch); }
     case 'gamer_log_session': { const { id, ...session } = a; return db.logSession(id, session); }
     case 'gamer_sessions': { const { id, ...filters } = a; return db.sessions(id, filters); }
+    case 'gamer_session': return readGameSession(db, a.id, a.sessionId);
+    case 'gamer_publish_session': return publishGameSession(db, a);
     case 'gamer_guides': return listGameGuides(await db.find(a.id));
     case 'gamer_save_guide': return saveGameGuide(await db.find(a.id), a.url);
     case 'gamer_search_saved_guides': return searchSavedGuides(String(a.query ?? '').trim());

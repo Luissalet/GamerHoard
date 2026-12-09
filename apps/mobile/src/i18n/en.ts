@@ -476,6 +476,10 @@ const en = {
     title: 'Play journal', shortTitle: 'Journal', gameDiary: 'Game journal', back: 'Back',
     query: 'Find titles and notes', from: 'From', to: 'To', apply: 'Apply filters', clear: 'Clear filters',
     allGames: 'All games', empty: 'No sessions match these filters.', range: '{{from}}–{{to}} of {{total}} sessions',
+    publish: 'Publish session', republish: 'Update publication', publishing: 'Publishing session…',
+    published: 'Published in central memory.', pending: 'The session is pending. Publish again to retry.',
+    publishError: 'The session could not be published.', copy: 'Copy family address', copied: 'Address copied.',
+    copyError: 'Copy the address below.', missing: 'This session is no longer available.',
     previous: 'Previous page', next: 'Next page', webOnly: 'The journal is available in the shared web library.',
   },
   history: {

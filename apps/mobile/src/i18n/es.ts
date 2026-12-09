@@ -478,6 +478,10 @@ const es: Dict = {
     title: 'Diario de partidas', shortTitle: 'Diario', gameDiary: 'Diario del juego', back: 'Volver',
     query: 'Buscar títulos y notas', from: 'Desde', to: 'Hasta', apply: 'Aplicar filtros', clear: 'Limpiar filtros',
     allGames: 'Todos los juegos', empty: 'Ninguna sesión coincide con estos filtros.', range: '{{from}}–{{to}} de {{total}} sesiones',
+    publish: 'Publicar partida', republish: 'Actualizar publicación', publishing: 'Publicando partida…',
+    published: 'Publicada en la memoria central.', pending: 'La publicación está pendiente. Vuelve a publicar para reintentar.',
+    publishError: 'No se ha podido publicar la partida.', copy: 'Copiar dirección de familia', copied: 'Dirección copiada.',
+    copyError: 'Copia la dirección que aparece debajo.', missing: 'Esta partida ya no está disponible.',
     previous: 'Página anterior', next: 'Página siguiente', webOnly: 'El diario está disponible en la biblioteca web compartida.',
   },
   history: {

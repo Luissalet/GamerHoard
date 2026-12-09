@@ -9,6 +9,7 @@
 import {
   related, openTarget, relatedScript, RELATED_PATH, OPEN_SUFFIX, SCRIPT_PATH, DEFAULT_LIMIT, MAX_LIMIT,
 } from './hoard-commons/fam-related.js';
+import { sessionAddress } from './session-memory.mjs';
 import { activityDates } from './activity-memory.mjs';
 import { installOpen } from './hoard-commons/fam-open.js';
 import { gameUri } from '../mcp/library.mjs';
@@ -92,6 +93,10 @@ export function installGameFamily(app, { library, ask = related, open = openTarg
       res.set('Cache-Control', 'no-store').redirect(302, valid ? page + '/' + id + '?family=' + kind : '/?family=missing');
     });
   }
+  app.get('/open/session/:id', (req, res) => {
+    const address = sessionAddress(req.params.id);
+    res.set('Cache-Control', 'no-store').redirect(302, address ? '/journal?' + new URLSearchParams(address) : '/?family=missing');
+  });
   app.get('/open/activity/:id', (req, res) => {
     const dates = activityDates(req.params.id);
     res.set('Cache-Control', 'no-store').redirect(302, dates ? '/stats?' + new URLSearchParams(dates) : '/?family=missing');

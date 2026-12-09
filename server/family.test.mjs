@@ -125,7 +125,7 @@ function hubResolve(t, cases) {
 }
 
 test('the declared pattern is valid for the Hub and a game URI resolves to the open route', (t) => {
-  const kinds = ['game', 'catalog-game', 'studio', 'list', 'activity'];
+  const kinds = ['game', 'catalog-game', 'studio', 'list', 'activity', 'session'];
   assert.deepEqual(manifest['x-family'].open, kinds.map((kind) => ({
     uri: 'hoard://gamerhoard/' + kind + '/{id}', path: '/open/' + kind + '/{id}',
   })));
@@ -133,9 +133,10 @@ test('the declared pattern is valid for the Hub and a game URI resolves to the o
     ['hoard://gamerhoard/game/g_1a2b', '/open/game/g_1a2b'],
     ['hoard://gamerhoard/game/steam%3A620', '/open/game/steam%3A620'],
     ['hoard://gamerhoard/activity/2026-04-04--2026-04-10', '/open/activity/2026-04-04--2026-04-10'],
-    ...kinds.slice(1, -1).map((kind) => ['hoard://gamerhoard/' + kind + '/1', '/open/' + kind + '/1']),
+    ['hoard://gamerhoard/session/fiction', '/open/session/fiction'],
+    ...kinds.slice(1, 4).map((kind) => ['hoard://gamerhoard/' + kind + '/1', '/open/' + kind + '/1']),
   ];
-  const answer = hubResolve(t, [...cases.map(([uri]) => [uri, null]), ['hoard://gamerhoard/session/s1', null]]);
+  const answer = hubResolve(t, [...cases.map(([uri]) => [uri, null]), ['hoard://gamerhoard/dlc/s1', null]]);
   if (!answer) return;
   assert.deepEqual(answer.errors, []);
   assert.equal(answer.patterns, kinds.length);
@@ -426,4 +427,28 @@ test('the journal searches all session notes and pages filtered results consiste
   const next = (await call('GET', '/api/sessions?game=' + game.tvdbId + '&q=brujula&from=2026-03-02&to=2026-03-05&limit=1&offset=1')).json;
   assert.equal(next.nextOffset, null);
   assert.deepEqual(next.sessions.map((session) => session.sessionId), ['journal-one']);
+});
+
+test('a session published by REST or MCP opens the exact journal entry', async () => {
+  const sessionId = 'crate / ledger #fiction';
+  await call('POST', '/api/games/' + game.tvdbId + '/sessions', {
+    sessionId, minutes: 43, playedAt: '2021-08-03T13:15:00Z', notes: 'Invented private line',
+  });
+  hub.tools.mopple_remember = ({ item }) => ({ uri: item.uri });
+  const result = (await call('POST', '/api/sessions/memory', { id: game.id, sessionId, language: 'es' })).json;
+  assert.equal(result.ok, true);
+  const opened = await call('GET', '/open/session/' + result.uri.split('/').at(-1));
+  assert.equal(opened.status, 302);
+  assert.equal(opened.location, '/journal?' + new URLSearchParams({ game: game.id, session: sessionId }));
+  const entry = (await call('GET', opened.location.replace('/journal?', '/api/sessions/entry?'))).json;
+  assert.equal(entry.sessionId, sessionId);
+  assert.equal(entry.familyUri, result.uri);
+  assert.deepEqual(await callMcp('gamer_publish_session', { id: game.id, sessionId, language: 'es' }), result);
+  const exact = await callMcp('gamer_session', { id: game.id, sessionId });
+  assert.equal(exact.familyUri, result.uri);
+  for (const { arguments: { item } } of hub.calls) {
+    assert.equal(item.meta.minutes, 43);
+    assert.equal(item.kind, 'session');
+    assert.doesNotMatch(item.text, /Invented private line/);
+  }
 });

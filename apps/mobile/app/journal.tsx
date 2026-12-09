@@ -1,14 +1,15 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { loadJournal, type JournalFilters } from '../src/db/localapi';
+import { loadJournal, loadJournalEntry, LocalApiError, publishJournalEntry, type JournalFilters, type JournalSession } from '../src/db/localapi';
 import { localDay, localHm } from '../src/dates';
 import { familyWeb } from '../src/FamilyRelated';
 import { colors, font, radius, space } from '../src/theme';
 import { useQuery } from '../src/useData';
+import { MemoryPublication } from '../src/MemoryPublication';
 
 const PAGE_SIZE = 20;
 const EMPTY = { q: '', from: '', to: '' };
@@ -35,7 +36,7 @@ function DateField({ label, value, onChange }: { label: string; value: string; o
 export default function JournalScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { game } = useLocalSearchParams<{ game?: string }>();
+  const { game, session } = useLocalSearchParams<{ game?: string; session?: string }>();
   const [draft, setDraft] = useState(EMPTY);
   const [applied, setApplied] = useState(EMPTY);
   const [offset, setOffset] = useState(0);
@@ -55,6 +56,9 @@ export default function JournalScreen() {
       </View>
       {familyWeb ? (
         <ScrollView contentContainerStyle={s.body}>
+          {game && session ? (
+            <JournalExact key={JSON.stringify([game, session])} game={game} session={session} />
+          ) : <>
           <View style={s.controls}>
             <TextInput value={draft.q} onChangeText={(q) => setDraft((d) => ({ ...d, q }))} accessibilityLabel={t('journal.query')}
               placeholder={t('journal.query')} placeholderTextColor={colors.textMuted} style={s.search} onSubmitEditing={apply} returnKeyType="search" />
@@ -75,15 +79,54 @@ export default function JournalScreen() {
             </View>
           </View>
           <JournalResults key={JSON.stringify(filters)} filters={filters} onPage={setOffset} />
+          </>}
         </ScrollView>
       ) : <Text style={s.unavailable}>{t('journal.webOnly')}</Text>}
     </SafeAreaView>
   );
 }
 
-function JournalResults({ filters, onPage }: { filters: JournalFilters; onPage: (offset: number) => void }) {
+function JournalExact({ game, session }: { game: string; session: string }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const [attempt, setAttempt] = useState(0);
+  const { loading, error, data } = useQuery(() => loadJournalEntry(game, session), [attempt]);
+  const missing = error instanceof LocalApiError && error.status === 404;
+  return (
+    <View style={s.results} testID="journal-exact">
+      {loading ? <ActivityIndicator accessibilityLabel={t('history.loading')} color={colors.accent} /> : null}
+      {error ? <Text accessibilityRole="alert" style={font.body}>{t(missing ? 'journal.missing' : 'history.error')}</Text> : null}
+      {error && !missing ? (
+        <Pressable accessibilityRole="button" style={s.action} onPress={() => setAttempt((n) => n + 1)}>
+          <Text style={s.link}>{t('common.retry')}</Text>
+        </Pressable>
+      ) : null}
+      {data && <JournalEntry session={data} />}
+      <Pressable accessibilityRole="link" style={s.action} onPress={() => router.replace({ pathname: '/journal', params: { game } })}>
+        <Text style={s.link}>{t('journal.gameDiary')}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function JournalEntry({ session }: { session: JournalSession }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return (
+    <View style={s.entry} testID="journal-entry">
+      <Pressable accessibilityRole="link" disabled={!session.tvdbId} onPress={() =>
+        router.push({ pathname: '/show/[id]', params: { id: String(session.tvdbId), section: 'sessions' } })} style={s.action}>
+        <Text style={s.link}>{session.title}</Text>
+      </Pressable>
+      <Text style={font.muted}>{localDay(session.playedAt)} · {localHm(session.playedAt)} · {t('sessions.min', { n: session.minutes })}</Text>
+      {session.notes ? <Text style={font.body}>{session.notes}</Text> : null}
+      <MemoryPublication kind="journal" publish={(language, requestId) => publishJournalEntry(session.gameId, session.sessionId, language, requestId)} />
+    </View>
+  );
+}
+
+function JournalResults({ filters, onPage }: { filters: JournalFilters; onPage: (offset: number) => void }) {
+  const { t } = useTranslation();
   const [attempt, setAttempt] = useState(0);
   const { loading, error, data } = useQuery(() => loadJournal(filters), [attempt]);
   return (
@@ -102,16 +145,7 @@ function JournalResults({ filters, onPage }: { filters: JournalFilters; onPage: 
           <Text accessibilityLiveRegion="polite" style={font.muted}>
             {t('journal.range', { from: filters.offset + 1, to: filters.offset + data.sessions.length, total: data.total })}
           </Text>
-          {data.sessions.map((session) => (
-            <View key={JSON.stringify([session.gameId, session.sessionId])} style={s.entry}>
-              <Pressable accessibilityRole="link" disabled={!session.tvdbId} onPress={() =>
-                router.push({ pathname: '/show/[id]', params: { id: String(session.tvdbId), section: 'sessions' } })} style={s.action}>
-                <Text style={s.link}>{session.title}</Text>
-              </Pressable>
-              <Text style={font.muted}>{localDay(session.playedAt)} · {localHm(session.playedAt)} · {t('sessions.min', { n: session.minutes })}</Text>
-              {session.notes ? <Text style={font.body}>{session.notes}</Text> : null}
-            </View>
-          ))}
+          {data.sessions.map((session) => <JournalEntry key={JSON.stringify([session.gameId, session.sessionId])} session={session} />)}
           <View style={s.actions}>
             {filters.offset > 0 ? (
               <Pressable accessibilityRole="button" style={s.action} onPress={() => onPage(Math.max(0, filters.offset - PAGE_SIZE))}>

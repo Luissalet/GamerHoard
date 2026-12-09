@@ -42,6 +42,13 @@ export const loadJournal = ({ q, from, to, game, offset, limit }: JournalFilters
   return request<{ sessions: JournalSession[]; total: number; minutes: number; nextOffset: number | null }>('GET', '/api/sessions?' + params);
 };
 
+export const loadJournalEntry = (game: string, session: string) =>
+  request<JournalSession>('GET', '/api/sessions/entry?' + new URLSearchParams({ game, session }));
+export const publishJournalEntry = (id: string, sessionId: string, language: string, requestId: string) =>
+  request<{ ok: true; uri: string } | { ok: false; queued?: boolean }>(
+    'POST', '/api/sessions/memory', { id, sessionId, language, requestId },
+  );
+
 export type ActivityPeriod = { from: string; to: string };
 export type PlayActivityReport = {
   totals: { minutes: number; sessions: number; games: number; days: number };

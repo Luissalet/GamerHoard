@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +6,7 @@ import type { ShowRow } from './db';
 import { loadPlayActivity, publishPlayActivity, type ActivityPeriod } from './db/localapi';
 import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';
+import { MemoryPublication } from './MemoryPublication';
 
 const presets = [7, 30, 90] as const;
 type Preset = typeof presets[number];
@@ -83,7 +84,7 @@ function ActivityDetails({ games, period }: { games: ShowRow[]; period: Activity
             <Text style={font.body}>{t('activity.sessions', { count: report.totals.sessions })}</Text>
             <Text style={font.body}>{t('activity.games', { count: report.totals.games })}</Text>
           </View>
-          <ActivityPublication period={period} />
+          <MemoryPublication kind="activity" publish={(language, requestId) => publishPlayActivity(period, language, requestId)} />
           {!report.totals.sessions ? <Text style={font.muted}>{t('activity.empty')}</Text> : (
             <>
               <Text accessibilityRole="header" style={font.h2}>{t('activity.byDay')}</Text>
@@ -116,57 +117,7 @@ function ActivityDetails({ games, period }: { games: ShowRow[]; period: Activity
   );
 }
 
-function ActivityPublication({ period }: { period: ActivityPeriod }) {
-  const { t, i18n } = useTranslation();
-  const [publishing, setPublishing] = useState(false);
-  const [uri, setUri] = useState<string>();
-  const [status, setStatus] = useState<'published' | 'pending' | 'publishError' | 'copied' | 'copyError'>();
-  const pending = useRef(false);
-  const key = useRef<string>(undefined);
-  const publish = async () => {
-    if (pending.current) return;
-    pending.current = true;
-    setPublishing(true);
-    setStatus(undefined);
-    key.current ??= 'activity-' + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2));
-    try {
-      const result = await publishPlayActivity(period, i18n.language, key.current);
-      if (result.ok) {
-        setUri(result.uri);
-        setStatus('published');
-      } else setStatus(result.queued ? 'pending' : 'publishError');
-      if (result.ok || !result.queued) key.current = undefined;
-    } catch { setStatus('publishError'); }
-    finally {
-      pending.current = false;
-      setPublishing(false);
-    }
-  };
-
-  const copy = async () => {
-    if (!uri) return;
-    try {
-      await navigator.clipboard.writeText(uri);
-      setStatus('copied');
-    } catch { setStatus('copyError'); }
-  };
-
-  return (
-    <View style={s.publication} testID="activity-publication">
-      <View style={s.controls}>
-        <Pressable accessibilityRole="button" disabled={publishing} onPress={publish} style={s.action}>
-          <Text style={s.link}>{t(publishing ? 'activity.publishing' : uri ? 'activity.republish' : 'activity.publish')}</Text>
-        </Pressable>
-        {uri && <Pressable accessibilityRole="button" onPress={copy} style={s.action}><Text style={s.link}>{t('activity.copy')}</Text></Pressable>}
-      </View>
-      {status ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('activity.' + status)}</Text> : null}
-      {status === 'copyError' && uri ? <Text selectable style={font.body}>{uri}</Text> : null}
-    </View>
-  );
-}
-
 const s = StyleSheet.create({
-  publication: { borderBottomWidth: 1, borderColor: colors.border, paddingBottom: space(2), gap: space(1) },
   card: { backgroundColor: colors.surface, borderRadius: radius.md, padding: space(3), borderWidth: 1, borderColor: colors.border, gap: space(2) },
   controls: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2), alignItems: 'center' },
   preset: { minHeight: 44, paddingHorizontal: space(3), justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border },

@@ -30,6 +30,8 @@ Añade juegos con **Añadir a próximas partidas** en sus fichas. En **Inicio** 
 
 Abre **Diario** desde el historial o **Diario del juego** desde la ficha. Busca por título o nota, elige fechas y pasa de página para encontrar sesiones antiguas. Los filtros de fecha del diario siguen la hora local del navegador.
 
+**Publicar partida** envía el título del juego, la fecha y la duración a la memoria central. Su dirección de familia abre esa partida exacta. Las notas siguen en el diario.
+
 ## Actividad reciente
 
 En **Estadísticas**, elige los últimos 7, 30 o 90 días para ver las sesiones registradas, el tiempo por día y los juegos con más tiempo en ese periodo. Las fechas se agrupan en UTC. Pulsa un juego para ir directamente a sus sesiones.
@@ -51,6 +53,8 @@ En **Estadísticas**, elige los últimos 7, 30 o 90 días para ver las sesiones 
 | Consultar actividad por periodo | `GET /api/activity?from={inicio}&to={fin}` | `gamer_activity` |
 | Consultar la cola | `GET /api/play-queue` | `gamer_play_queue` |
 | Cambiar la cola | `POST /api/play-queue/{id}` con `action` | `gamer_change_queue` |
+| Abrir una partida concreta | `GET /api/sessions/entry` con `game` y `session` | `gamer_session` |
+| Publicar una partida | `POST /api/sessions/memory` | `gamer_publish_session` |
 | Buscar y paginar el diario | `GET /api/sessions` con `q`, `game`, `from`, `to`, `offset` y `limit` | `gamer_sessions` |
 | Consultar sesiones | `GET /api/games/{id}/sessions` | `gamer_sessions` |
 | Guardar o editar una sesión | `POST /api/games/{id}/sessions` | `gamer_log_session` |
