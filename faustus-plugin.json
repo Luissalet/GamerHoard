@@ -26,7 +26,9 @@
     "APP_URL"
   ],
   "defaults": {
-    "APP_URL": "http://127.0.0.1:5207"
+    "APP_URL": "http://127.0.0.1:5207",
+    "DATA_DIR": "%USERPROFILE%/.gamerhoard",
+    "TOKEN_FILE": "%USERPROFILE%/.gamerhoard/mcp-token"
   },
   "app": {
     "url_default": "http://127.0.0.1:5207",
