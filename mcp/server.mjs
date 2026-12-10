@@ -65,11 +65,12 @@ const tools = [
   }, ['id', 'shipment'])],
   ['gamer_family_sends', 'Consultar los envíos de familia de un juego, sus estados y enlaces.', object({ id: S }, ['id'])],
   ['gamer_play_projects', 'Consultar los proyectos para enviar una reserva, una partida o un pedido.', object({})],
-  ['gamer_send_family_action', 'Enviar una reserva a la agenda, preparar una partida o seguir un pedido. Conserva la dirección devuelta.', object({
+  ['gamer_send_family_action', 'Enviar una reserva a la agenda, preparar una partida o seguir un pedido con uno o varios juegos. Conserva la dirección devuelta.', object({
     id: S, action: { enum: ['agenda', 'prepare', 'purchase'] },
     project: object({ uri: S, revision: S, locator: S }, ['uri', 'revision']),
     scope: object({ sphere: S, project: S, world: S }, ['sphere']),
     format: S, orderRef: S, currency: S, quantity: N, reservationKey: S,
+    additionalLines: { type: 'array', items: object({ gameId: S, quantity: N }, ['gameId', 'quantity']) },
   }, ['id', 'action', 'project', 'scope'])],
   ['gamer_reservation', 'Consultar la reserva actual o una anterior por su clave, con su horario y la sesión jugada vinculada.', object({ id: S, key: S }, ['id'])],
   ['gamer_play_plan', 'Consultar la próxima partida reservada para un juego.', object({ id: S }, ['id'])],

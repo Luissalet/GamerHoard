@@ -273,7 +273,16 @@ export class Library {
   }
 
   async beginFamilySend(id, dispatch) {
-    return this.#write((draft) => this.#beginFamilySend(draft, findGame(draft.db.games, id), dispatch));
+    return this.#write((draft) => {
+      const game = findGame(draft.db.games, id);
+      const result = this.#beginFamilySend(draft, game, dispatch);
+      if (result.created && dispatch.action === 'purchase') {
+        for (const { line_id } of dispatch.args.payload.lines) {
+          if (line_id !== game.id) this.#beginFamilySend(draft, findGame(draft.db.games, line_id), dispatch);
+        }
+      }
+      return result;
+    });
   }
 
   #beginFamilySend(draft, game, dispatch) {
@@ -289,17 +298,24 @@ export class Library {
   async finishFamilySend(id, requestId, response) {
     return this.#write((draft) => {
       const game = findGame(draft.db.games, id);
-      const sends = game.familySends ?? [];
-      const index = sends.findIndex((row) => row.args.request_id === requestId);
-      if (index < 0) throw new Error('Envío no encontrado');
-      const entry = sends[index];
+      const entry = game.familySends?.find((row) => row.args.request_id === requestId);
+      if (!entry) throw new Error('Envío no encontrado');
       if (entry.response?.status === 'done') return entry.response;
-      entry.response = response;
-      entry.updatedAt = now();
-      if (response.status === 'done' && !sends.slice(index + 1).some((row) => row.key === entry.key && row.response?.status === 'done')) {
-        const { key, action, orderRef, start } = entry;
-        game.familyOutputs = (game.familyOutputs ?? []).filter((row) => row.key !== key)
-          .concat({ key, action, result: response.result, orderRef, start });
+      const targets = entry.action === 'purchase'
+        ? draft.db.games.filter((target) => target.familySends?.some((row) => row.args.request_id === requestId))
+        : [game];
+      const updatedAt = now();
+      for (const target of targets) {
+        const sends = target.familySends;
+        const index = sends.findIndex((row) => row.args.request_id === requestId);
+        const delivery = sends[index];
+        delivery.response = response;
+        delivery.updatedAt = updatedAt;
+        if (response.status === 'done' && !sends.slice(index + 1).some((row) => row.key === delivery.key && row.response?.status === 'done')) {
+          const { key, action, orderRef, start } = delivery;
+          target.familyOutputs = (target.familyOutputs ?? []).filter((row) => row.key !== key)
+            .concat({ key, action, result: response.result, orderRef, start });
+        }
       }
       draft.changed = true;
       return response;

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
-import { loadGameOutputs, loadPlayProjects, sendGameAction, type GameHandoff, type GameOutput, type Reservation } from './db/localapi';
+import { loadGameOutputs, loadPlayProjects, loadPurchaseGames, sendGameAction, type GameHandoff, type GameOutput, type Reservation } from './db/localapi';
 import { openFamilyItem } from './familyOpen';
 import { focusSection } from './FamilyRelated';
 import { GameDeliveryLog } from './GameDeliveryLog';
@@ -33,7 +33,16 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
   }, [showForm, focusPurchase]);
   const [currency, setCurrency] = useState('');
   const [units, setUnits] = useState('1');
+  const [addingGames, setAddingGames] = useState(false);
+  const [gameQuery, setGameQuery] = useState('');
+  const [extraGames, setExtraGames] = useState<{ gameId: string; title: string; units: string }[]>([]);
+  const gameOptions = useQuery(() => addingGames ? loadPurchaseGames(gameQuery.trim()) : Promise.resolve(null),
+    [addingGames, gameQuery, attempt]);
+  const options = (gameOptions.data?.games ?? [])
+    .filter((game) => game.tvdbId !== gameId && !extraGames.some((entry) => entry.gameId === game.id)).slice(0, 8);
   const quantity = Number(units.trim().replace(',', '.'));
+  const extraLines = extraGames.map(({ gameId: id, units: value }) => ({ gameId: id, quantity: Number(value.trim().replace(',', '.')) }));
+  const hasQuantities = [quantity, ...extraLines.map((line) => line.quantity)].every((value) => Number.isFinite(value) && value > 0);
   const [busy, setBusy] = useState<GameHandoff>();
   const pending = useRef(false);
   const [status, setStatus] = useState<'done' | 'pending' | 'failed' | 'unavailable' | 'openError' | 'lookup_unavailable'>();
@@ -60,7 +69,10 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
     setBusy(action);
     setStatus(undefined);
     try {
-      const result = await sendGameAction(gameId, action, project, { format, orderRef, currency, quantity, reservationKey: selectedKey });
+      const result = await sendGameAction(gameId, action, project, {
+        format, orderRef, currency, quantity, reservationKey: selectedKey,
+        ...(action === 'purchase' && extraLines.length ? { additionalLines: extraLines } : {}),
+      });
       setStatus(result.code === 'lookup_unavailable' ? 'lookup_unavailable'
         : result.code === 'tool_missing' || result.code === 'app_missing' ? 'unavailable' : result.status);
     } catch { setStatus('failed'); }
@@ -145,15 +157,57 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
                   {action('prepare', Boolean(format.trim()))}
                 </View>
               ) : null}
-              {selectedKey ? null : <View style={s.row}>
-                <TextInput ref={orderInput} value={orderRef} onChangeText={setOrderRef} style={s.input} accessibilityLabel={t('handoffs.order')}
-                  placeholder={t('handoffs.order')} placeholderTextColor={colors.textMuted} />
-                <TextInput value={currency} onChangeText={setCurrency} style={s.currency} accessibilityLabel={t('handoffs.currency')}
-                  placeholder={t('handoffs.currency')} placeholderTextColor={colors.textMuted} autoCapitalize="characters" />
-                <TextInput value={units} onChangeText={setUnits} style={s.currency} accessibilityLabel={t('handoffs.quantity')}
-                  placeholder={t('handoffs.quantity')} placeholderTextColor={colors.textMuted} inputMode="decimal" />
-                {action('purchase', Boolean(orderRef.trim() && currency.trim() && Number.isFinite(quantity) && quantity > 0))}
-              </View>}
+              {selectedKey ? null : (
+                <View style={s.purchaseForm}>
+                  <View style={s.row}>
+                    <TextInput ref={orderInput} value={orderRef} onChangeText={setOrderRef} style={s.input} accessibilityLabel={t('handoffs.order')}
+                      placeholder={t('handoffs.order')} placeholderTextColor={colors.textMuted} />
+                    <TextInput value={currency} onChangeText={setCurrency} style={s.currency} accessibilityLabel={t('handoffs.currency')}
+                      placeholder={t('handoffs.currency')} placeholderTextColor={colors.textMuted} autoCapitalize="characters" />
+                    <TextInput value={units} onChangeText={setUnits} style={s.currency} accessibilityLabel={t('handoffs.quantity')}
+                      placeholder={t('handoffs.quantity')} placeholderTextColor={colors.textMuted} inputMode="decimal" />
+                  </View>
+                  {extraGames.map((entry) => (
+                    <View key={entry.gameId} style={s.row}>
+                      <Text style={font.body}>{entry.title}</Text>
+                      <TextInput value={entry.units} style={s.currency} accessibilityLabel={t('handoffs.quantityFor', { title: entry.title })}
+                        inputMode="decimal" onChangeText={(value) => setExtraGames((games) => games.map((game) =>
+                          game.gameId === entry.gameId ? { ...game, units: value } : game))} />
+                      <Pressable accessibilityRole="button" accessibilityLabel={t('handoffs.removeOrderGame', { title: entry.title })}
+                        style={s.button} onPress={() => setExtraGames((games) => games.filter((game) => game.gameId !== entry.gameId))}>
+                        <Text style={s.action}>{t('handoffs.removeOrderGameLabel')}</Text>
+                      </Pressable>
+                    </View>
+                  ))}
+                  <View style={s.row}>
+                    <Pressable accessibilityRole="button" aria-expanded={addingGames} style={s.button} onPress={() => setAddingGames((open) => !open)}>
+                      <Text style={s.action}>{t(addingGames ? 'handoffs.hideOrderGames' : 'handoffs.addOrderGames')}</Text>
+                    </Pressable>
+                    {action('purchase', Boolean(orderRef.trim() && currency.trim() && hasQuantities))}
+                  </View>
+                  {addingGames ? (
+                    <View style={s.purchaseForm} testID="purchase-game-options">
+                      <TextInput value={gameQuery} onChangeText={setGameQuery} style={s.gameSearch} accessibilityLabel={t('handoffs.searchOrderGames')}
+                        placeholder={t('handoffs.searchOrderGames')} placeholderTextColor={colors.textMuted} />
+                      {gameOptions.error ? (
+                        <View style={s.row}>
+                          <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.orderGamesError')}</Text>
+                          <Pressable accessibilityRole="button" style={s.button} onPress={() => setAttempt((n) => n + 1)}>
+                            <Text style={s.action}>{t('common.retry')}</Text>
+                          </Pressable>
+                        </View>
+                      ) : !gameOptions.data ? <Text style={font.muted}>{t('handoffs.loadingOrderGames')}</Text>
+                        : !options.length ? <Text style={font.muted}>{t('handoffs.noOrderGames')}</Text> : null}
+                      {options.map((game) => (
+                        <Pressable key={game.id} accessibilityRole="button" style={s.button} onPress={() =>
+                          setExtraGames((items) => [...items, { gameId: game.id, title: game.title, units: '1' }])}>
+                          <Text style={s.action}>{t('handoffs.pickOrderGame', { title: game.title })}</Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  ) : null}
+                </View>
+              )}
             </>
           ) : (
             <Pressable accessibilityRole="button" onPress={() => setCompose(true)} style={s.button}>
@@ -186,6 +240,9 @@ const selectorStyle: React.CSSProperties = {
 const s = StyleSheet.create({
   section: { borderTopWidth: 1, borderTopColor: colors.border, gap: space(2), marginTop: space(2) },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2), alignItems: 'center' },
+  purchaseForm: { gap: space(2) },
+  gameSearch: { ...font.body, minHeight: 44, minWidth: 0, paddingHorizontal: space(2),
+    borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, backgroundColor: colors.surfaceAlt },
   input: { ...font.body, flexGrow: 1, flexBasis: 115, minHeight: 44, minWidth: 0, backgroundColor: colors.surfaceAlt, paddingHorizontal: space(2), borderRadius: radius.sm },
   currency: { ...font.body, width: 75, minHeight: 44, backgroundColor: colors.surfaceAlt, paddingHorizontal: space(2), borderRadius: radius.sm },
   button: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },

@@ -8,13 +8,13 @@ const tools = {
   purchase: ['hermes', 'track_purchase_lines'],
 };
 
-function deliveryView(entry) {
+function deliveryView(entry, gameId) {
   const { key, action, orderRef, start, args, response, updatedAt } = entry;
   return {
     key, action, orderRef, start, updatedAt, requestId: args.request_id, reservationKey: action === 'purchase' ? undefined : args.origin.locator,
     status: response?.status ?? 'pending', retryable: response?.retryable,
     code: response?.code, jobId: response?.job_id, result: response?.result, format: args.payload.format,
-    quantity: action === 'purchase' ? args.payload.lines[0]?.quantity : undefined,
+    quantity: action === 'purchase' ? args.payload.lines.find((line) => line.line_id === gameId)?.quantity : undefined,
   };
 }
 
@@ -42,14 +42,14 @@ export async function readPurchaseProgress(game, uri) {
 }
 
 export function gameDeliveries(game) {
-  return (game.familySends ?? []).map(deliveryView).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  return (game.familySends ?? []).map((entry) => deliveryView(entry, game.id)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
 export function trackedGamePurchases(games) {
   return games.flatMap((game) => {
     const confirmed = new Map((game.familySends ?? [])
       .filter((entry) => entry.action === 'purchase' && entry.response?.status === 'done')
-      .map((entry) => [entry.key, deliveryView(entry)]));
+      .map((entry) => [entry.key, deliveryView(entry, game.id)]));
     return (game.familyOutputs ?? []).filter((output) => output.action === 'purchase').map((output) => {
       const delivery = confirmed.get(output.key);
       return {
@@ -115,10 +115,11 @@ export async function refreshTrackedOrderReceipts(library, orderKeys) {
 }
 
 export function pendingGameDeliveries(games) {
-  return games.flatMap((game) => gameDeliveries(game)
+  const pending = games.flatMap((game) => gameDeliveries(game)
     .filter((entry) => entry.status === 'pending' || (entry.status === 'failed' && entry.retryable))
-    .map((entry) => ({ ...entry, gameId: game.id, title: game.title })))
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    .map((entry) => ({ ...entry, gameId: game.id, title: game.title })));
+  const unique = new Map(pending.map((entry) => [entry.requestId, entry]));
+  return [...unique.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
 export async function playProjects() {
@@ -174,7 +175,7 @@ function dispatchLinkedUpdate(library, id, { queued, ...result }) {
 }
 
 function runHandoff(library, id, { entry, created = false }) {
-  const key = JSON.stringify([library.path, id, entry.args.request_id]);
+  const key = JSON.stringify([library.path, entry.args.request_id]);
   const live = liveSends.get(key);
   if (live) return live;
   const slot = entry.action === 'agenda' ? JSON.stringify([library.path, id, entry.key]) : null;
@@ -202,7 +203,21 @@ export async function sendGameHandoff(library, game, input = {}) {
     if (!order_ref || !currency) return fail('missing_order');
     const quantity = Number(input.quantity ?? 1);
     if (!Number.isFinite(quantity) || quantity <= 0) return fail('invalid_quantity');
-    const payload = { order_ref, currency, lines: [{ line_id: game.id, item: gameRef, quantity, unit: 'unit' }] };
+    const lines = [{ line_id: game.id, item: gameRef, quantity, unit: 'unit' }];
+    const others = Array.isArray(input.additionalLines)
+      ? new Map(input.additionalLines.map((line) => [line?.gameId, Number(line?.quantity ?? 1)]))
+      : new Map();
+    others.delete(game.id);
+    if (others.size) {
+      const games = new Map((await library.games()).map((row) => [row.id, row]));
+      for (const [id, units] of [...others].sort(([a], [b]) => String(a).localeCompare(String(b)))) {
+        const item = games.get(id);
+        if (!item) return fail('game_missing');
+        if (!Number.isFinite(units) || units <= 0) return fail('invalid_quantity');
+        lines.push({ line_id: id, item: { uri: gameUri(id), revision: item.updatedAt }, quantity: units, unit: 'unit' });
+      }
+    }
+    const payload = { order_ref, currency, lines };
     dispatch = makeDispatch('purchase:' + currency + ':' + order_ref, action, gameRef, scope, project, payload);
   } else {
     if (!reservation || (action === 'prepare' && reservation.state !== 'planned')) return fail('reservation_missing');

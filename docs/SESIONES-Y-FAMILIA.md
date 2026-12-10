@@ -66,6 +66,8 @@ Desde la ficha, añade un juego a **Lista de deseos**. Puedes guardar un precio 
 
 **Actualizar recepciones** consulta los pedidos que están visibles en la lista. Muestra cuántos se actualizaron y señala los que no han respondido. Cada pedido conserva su última consulta si falla la actualización. Los filtros **Pendientes de recibir**, **Recibidos** y **Por consultar** se combinan con el buscador. Un pedido figura como recibido cuando la última consulta incluye todas sus líneas confirmadas y no quedan unidades pendientes.
 
+Al seguir un pedido desde la ficha, **Añadir otros juegos** permite incluir más juegos de la biblioteca con sus propias cantidades. **Seguir pedido** envía todas las líneas juntas y conserva el seguimiento en cada ficha. Por MCP, `gamer_send_family_action` acepta `additionalLines` con `gameId` y `quantity` para cada juego adicional.
+
 Una vez guardada la URL de la tienda, pulsa **Vigilar página de tienda** para activar el seguimiento en el gestor de enlaces. La ficha muestra los últimos cambios detectados y abre las entradas guardadas con el Hub. El seguimiento detecta cambios en el texto de la página. El precio objetivo es una referencia de la lista. Puedes gestionar el seguimiento en el gestor de enlaces aunque quites el deseo.
 
 ## Diario de partidas

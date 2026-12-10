@@ -890,6 +890,37 @@ test('changing order quantity keeps the purchase line and destination identity',
   assert.equal(deliveries.find((row) => row.requestId === second.request_id).quantity, 5);
 });
 
+test('one multi-game dispatch keeps the same result and each quantity when recovered from another game', async () => {
+  const { json: { game: first } } = await call('POST', '/api/games', { title: 'Fictional Bulk First' });
+  const { json: { game: second } } = await call('POST', '/api/games', { title: 'Fictional Bulk Second' });
+  const { json: { game: third } } = await call('POST', '/api/games', { title: 'Fictional Bulk Third' });
+  const ref = { uri: 'hoard://hermes/shipment/fictional-bulk', locator: 'lines', revision: '2' };
+  hub.tools.track_purchase_lines = (args) => ({ status: 'pending', request_id: args.request_id, job_id: 'invented-bulk-order' });
+  hub.tools.family_delivery_get = ({ request_id }) => ({ status: 'done', request_id, result: ref });
+  const input = {
+    action: 'purchase', orderRef: 'fictional-bulk', currency: 'EUR', quantity: 3,
+    project: { uri: 'hoard://atlas/project/fictional', revision: '1' }, scope: { sphere: 'personal' },
+    additionalLines: [{ gameId: third.id, quantity: 2 }, { gameId: second.id, quantity: 5 }],
+  };
+  const pending = (await call('POST', '/api/games/' + first.tvdbId + '/family-actions', input)).json;
+  assert.equal(pending.status, 'pending');
+  const queue = (await call('GET', '/api/family-actions/pending')).json.deliveries;
+  assert.equal(queue.filter((entry) => entry.requestId === pending.request_id).length, 1);
+  const confirmed = await callMcp('gamer_resume_family_action', { id: second.id, requestId: pending.request_id });
+  assert.deepEqual(confirmed.result, ref);
+  const retry = await callMcp('gamer_send_family_action', { id: first.id, ...input, additionalLines: [...input.additionalLines].reverse() });
+  assert.deepEqual(retry, confirmed);
+  const writes = hub.calls.filter((entry) => entry.tool === 'track_purchase_lines');
+  assert.equal(writes.length, 1);
+  assert.deepEqual(Object.fromEntries(writes[0].arguments.payload.lines.map((line) => [line.line_id, line.quantity])),
+    { [first.id]: 3, [second.id]: 5, [third.id]: 2 });
+  const { orders } = await callMcp('gamer_tracked_purchases');
+  const order = orders.find((row) => row.result.uri === ref.uri);
+  assert.deepEqual(Object.fromEntries(order.lines.map((line) => [line.gameId, line.quantity])), { [first.id]: 3, [second.id]: 5, [third.id]: 2 });
+  const { json: { deliveries } } = await call('GET', '/api/games/' + second.tvdbId + '/family-actions');
+  assert.equal(deliveries.find((row) => row.requestId === pending.request_id).quantity, 5);
+});
+
 test('tracked purchases lists the latest confirmed quantity for each order regardless of wishes', async () => {
   const { json: { game: bought } } = await call('POST', '/api/games', { title: 'Fictional Parcel Game' });
   const { json: { game: another } } = await call('POST', '/api/games', { title: 'Fictional Second Parcel' });

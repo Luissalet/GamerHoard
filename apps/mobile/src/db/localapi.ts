@@ -118,7 +118,12 @@ export const resumeGameAction = (gameId: number, requestId: string) =>
   request<{ status: GameDelivery['status']; code?: string }>(
     'POST', '/api/games/' + gameId + '/family-actions/' + encodeURIComponent(requestId) + '/resume', {},
   );
-export const sendGameAction = (gameId: number, action: GameHandoff, project: PlayProject, fields: { format: string; orderRef: string; currency: string; quantity?: number; reservationKey?: string }) =>
+export const loadPurchaseGames = (query: string) =>
+  request<{ games: Pick<ApiGame, 'id' | 'tvdbId' | 'title'>[] }>('GET', '/api/games?' + new URLSearchParams({ query, limit: '100' }));
+export const sendGameAction = (gameId: number, action: GameHandoff, project: PlayProject, fields: {
+  format: string; orderRef: string; currency: string; quantity?: number; reservationKey?: string;
+  additionalLines?: { gameId: string; quantity: number }[];
+}) =>
   request<{ status: 'done' | 'pending' | 'failed'; code?: string }>('POST', '/api/games/' + gameId + '/family-actions',
     { action, project: project.ref, scope: project.scope, ...fields });
 
