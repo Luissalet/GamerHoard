@@ -1,4 +1,4 @@
-import { familyFingerprint, gameUri, reservationOf } from '../mcp/library.mjs';
+import { familyFingerprint, gameUri, reservationDestination, reservationOf, reservationView } from '../mcp/library.mjs';
 import { planUri } from '../mcp/session-ref.mjs';
 import { callTool } from './hoard-commons/fam-services.js';
 
@@ -283,6 +283,25 @@ export async function sendGameHandoff(library, game, input = {}) {
     }
   }
   return runHandoff(library, game.id, await library.beginFamilySend(game.id, dispatch));
+}
+
+export async function sendUpcomingAgenda(library, game, input) {
+  const now = Date.now();
+  const upcoming = reservationView(game).scheduled.filter((plan) => Date.parse(plan.start) + plan.minutes * 60_000 > now);
+  const deliveries = [];
+  const concurrentSends = 4;
+  for (let index = 0; index < upcoming.length; index += concurrentSends) {
+    const current = await library.find(game.id);
+    const group = await Promise.all(upcoming.slice(index, index + concurrentSends).map(async ({ key }) => {
+      if (reservationOf(current, key)?.state !== 'planned') return null;
+      const saved = reservationDestination(current, key, 'agenda');
+      const delivery = saved ? { status: 'done', result: saved }
+        : await sendGameHandoff(library, current, { ...input, action: 'agenda', reservationKey: key });
+      return { reservationKey: key, ...delivery };
+    }));
+    deliveries.push(...group.filter(Boolean));
+  }
+  return { deliveries };
 }
 
 export async function resumeGameHandoff(library, game, requestId) {

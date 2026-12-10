@@ -20,7 +20,7 @@ import { attachGameResource, detachGameResource, listGameResources, searchFamily
 import { readGameMemory, publishGameMemory } from './game-memory.mjs';
 import { watchWish, wishNews } from './wish-watch.mjs';
 import { publishCollection } from './collection-memory.mjs';
-import { changePlanWithAgenda, findTrackedOrder, gameDeliveries, gameFamilyOutputs, groupTrackedPurchases, lastPreparation, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, readTrackedOrderProgress, refreshTrackedOrderReceipts, resumeGameHandoff, sendGameHandoff, trackedGamePurchases, trackedOrderCounts } from './game-handoffs.mjs';
+import { changePlanWithAgenda, findTrackedOrder, gameDeliveries, gameFamilyOutputs, groupTrackedPurchases, lastPreparation, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, readTrackedOrderProgress, refreshTrackedOrderReceipts, resumeGameHandoff, sendGameHandoff, sendUpcomingAgenda, trackedGamePurchases, trackedOrderCounts } from './game-handoffs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.join(HERE, '..');
@@ -190,6 +190,9 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     try { res.json(await sendGameHandoff(library, await gameById(req.params.id), req.body)); }
     catch (error) { next(toHttp(error)); }
   });
+  api.post('/games/:id/family-actions/scheduled-agenda', route(async (req, res) => {
+    res.json(await sendUpcomingAgenda(library, await gameById(req.params.id), req.body));
+  }));
   api.post('/games/:id/family-actions/:requestId/resume', async (req, res, next) => {
     try { res.json(await resumeGameHandoff(library, await gameById(req.params.id), req.params.requestId)); }
     catch (error) { next(toHttp(error)); }

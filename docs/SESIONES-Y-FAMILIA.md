@@ -56,6 +56,8 @@ Los cambios de agenda del gestor de personas se aplican por clave a su reserva, 
 
 En **Acciones de familia**, elige el proyecto de Atlas. **Enviar a la agenda** envía la reserva al gestor de personas. Al guardar, cancelar o registrar la partida de una reserva con un envío confirmado, se actualiza la misma cita en segundo plano. El historial conserva el envío y permite consultarlo si el destino no responde. **Preparar partida jugable** envía la reserva y el formato al juego de la familia. La reserva muestra **Abrir cita** y **Abrir partida jugable** cuando los destinos están confirmados, incluso con las acciones plegadas. **Seguir pedido** envía la referencia, la moneda y las unidades del juego en un pedido existente al gestor de envíos. En un pedido confirmado, **Consultar unidades recibidas** muestra las unidades pedidas, recibidas y pendientes sin salir de la ficha. Puedes actualizar las cifras al recibir otro paquete.
 
+Con varias fechas próximas, **Enviar próximas reservas a la agenda** usa el proyecto seleccionado y crea una cita por reserva. Las citas ya confirmadas se conservan. El resultado indica cuántas se han confirmado. Las demás se pueden consultar en **Historial de envíos**.
+
 El **Historial de envíos** de la ficha conserva las peticiones y sus estados aunque cierres la página. Pulsa **Consultar envío** para recuperar el estado desde el destino. Si el destino indica que todavía no lo recibió, Gamer Hoard reanuda el envío con los datos guardados. Los resultados confirmados se abren desde su fila. La copia de biblioteca conserva el historial.
 
 En Inicio, **Partidas programadas** ofrece **Abrir partida jugable** en cada reserva con preparación confirmada.
@@ -124,6 +126,7 @@ En **Estadísticas**, elige los últimos 7, 30 o 90 días para ver las sesiones 
 | Consultar la agenda de la familia | `GET /api/family/agenda` | — |
 | Cambiar una reserva | `PUT /api/games/{id}/play-plan` | `gamer_change_play_plan` |
 | Añadir varias fechas | `POST /api/games/{id}/play-plan/series` | `gamer_add_play_plans` |
+| Enviar las próximas reservas a la agenda | `POST /api/games/{id}/family-actions/scheduled-agenda` | `gamer_send_scheduled_agenda` |
 | Consultar la lista de deseos | `GET /api/wishlist` | `gamer_wishlist` |
 | Cambiar un deseo | `PUT /api/games/{id}/wish` | `gamer_change_wish` |
 | Vigilar una página de tienda | `POST /api/games/{id}/wish/watch` | `gamer_watch_wish` |

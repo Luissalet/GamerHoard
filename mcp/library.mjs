@@ -60,9 +60,9 @@ export function reservationOf(game, key) {
   return reservationHistory(game, current).find((row) => row.key === key) ?? null;
 }
 
-export function preparedGameRef(game, reservationKey) {
+export function reservationDestination(game, reservationKey, action) {
   if (!reservationKey) return undefined;
-  return game.familyOutputs?.find((row) => row.action === 'prepare' && row.key === 'prepare:' + reservationKey)?.result;
+  return game.familyOutputs?.find((row) => row.action === action && row.key === action + ':' + reservationKey)?.result;
 }
 
 export function reservationView(game, key) {
@@ -775,7 +775,7 @@ export class Library {
     const term = normalize(query);
     const games = id === undefined ? await this.games() : [await this.find(id)];
     const items = games.flatMap(game => (Array.isArray(game.sessions) ? game.sessions : []).map(session => {
-      const prepared = preparedGameRef(game, session.planned?.key);
+      const prepared = reservationDestination(game, session.planned?.key, 'prepare');
       return { ...session, gameId: game.id, title: game.title, ...(prepared ? { prepared } : {}) };
     }))
       .filter(s => (!withReplay || s.replays?.length || s.replay?.ref) &&

@@ -1,4 +1,4 @@
-﻿import { gameUri, preparedGameRef } from '../mcp/library.mjs';
+﻿import { gameUri, reservationDestination } from '../mcp/library.mjs';
 import { knowRemember } from './hoard-commons/fam-services.js';
 
 import { sessionUri } from '../mcp/session-ref.mjs';
@@ -8,7 +8,7 @@ export async function readGameSession(library, id, sessionId) {
   const game = await library.find(id);
   const session = (game.sessions ?? []).find((entry) => entry.sessionId === sessionId);
   if (!session) throw new Error('Partida no encontrada');
-  const prepared = preparedGameRef(game, session.planned?.key);
+  const prepared = reservationDestination(game, session.planned?.key, 'prepare');
   return { ...session, gameId: game.id, title: game.title, familyUri: sessionUri(game.id, sessionId), ...(prepared ? { prepared } : {}) };
 }
 

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
-import { loadGameOutputs, loadPlayProjects, loadPurchaseGames, sendGameAction, type GameHandoff, type GameOutput, type PlayProject, type Reservation } from './db/localapi';
+import { loadGameOutputs, loadPlayProjects, loadPurchaseGames, sendGameAction, sendScheduledAgenda, type GameHandoff, type GameOutput, type PlayProject, type Reservation } from './db/localapi';
 import { openFamilyItem } from './familyOpen';
 import { focusSection } from './FamilyRelated';
 import { GameDeliveryLog } from './GameDeliveryLog';
@@ -10,8 +10,9 @@ import { PurchaseProgress } from './PurchaseProgress';
 import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';
 
-export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, purchaseKey, focusPurchase, refreshVersion }: {
+export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, purchaseKey, focusPurchase, refreshVersion, upcomingCount }: {
   gameId: number; reservation?: Reservation | null; selectedKey?: string; deliveryId?: string; purchaseKey?: string; focusPurchase?: boolean; refreshVersion?: number;
+  upcomingCount: number;
 }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -45,7 +46,8 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
   const quantity = Number(units.trim().replace(',', '.'));
   const extraLines = extraGames.map(({ gameId: id, units: value }) => ({ gameId: id, quantity: Number(value.trim().replace(',', '.')) }));
   const hasQuantities = [quantity, ...extraLines.map((line) => line.quantity)].every((value) => Number.isFinite(value) && value > 0);
-  const [busy, setBusy] = useState<GameHandoff>();
+  const [busy, setBusy] = useState<GameHandoff | 'agendaSeries'>();
+  const [agendaSeries, setAgendaSeries] = useState<{ total: number; pendingKeys: Set<string> }>();
   const pending = useRef(false);
   const [status, setStatus] = useState<'done' | 'pending' | 'failed' | 'unavailable' | 'openError' | 'lookup_unavailable'>();
   const [purchaseLink, setPurchaseLink] = useState<{ purchase: string; delivery: string }>();
@@ -55,6 +57,8 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
   const project = projects?.find((row) => row.ref.uri === projectUri) ?? (projects?.length === 1 ? projects[0] : undefined);
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
   const outputs = outputsQuery.data?.outputs ?? [];
+  const agendaRemaining = agendaSeries ? [...agendaSeries.pendingKeys].filter((key) =>
+    !outputs.some((output) => output.action === 'agenda' && output.key === 'agenda:' + key)).length : 0;
   const isReservationOutput = (output: GameOutput) => Boolean(reservation && output.action !== 'purchase'
     && output.key === output.action + ':' + reservation.key);
   const purchase = purchaseKey ? outputs.find((row) => row.action === 'purchase' && row.key === purchaseKey) : undefined;
@@ -63,7 +67,8 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
     ? outputsQuery.data?.lastPreparation?.format : undefined;
   const otherOutputs = purchaseKey ? [] : outputs.filter((row) => !isReservationOutput(row) && (!selectedKey || row.key === row.action + ':' + selectedKey));
   const deliveries = (outputsQuery.data?.deliveries ?? []).filter((row) => purchaseKey ? row.key === purchaseKey
-    : !selectedKey || row.reservationKey === selectedKey || row.requestId === deliveryId);
+    : !selectedKey || row.reservationKey === selectedKey || row.requestId === deliveryId
+      || (row.action === 'agenda' && agendaSeries?.pendingKeys.has(row.reservationKey ?? '')));
   const purchasePanel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (visible && purchase?.key && purchasePanel.current) focusSection(purchasePanel.current);
@@ -80,13 +85,25 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
     setCompose(true);
   };
 
-  const send = async (action: GameHandoff, reusePreparation = false) => {
-    if ((!project && !reusePreparation) || pending.current) return;
+  const performSend = async (action: GameHandoff | 'agendaSeries', execute: () => Promise<void>) => {
+    if (pending.current) return;
     pending.current = true;
     setBusy(action);
     setStatus(undefined);
+    setAgendaSeries(undefined);
     setPurchaseLink(undefined);
-    try {
+    try { await execute(); }
+    catch { setStatus('failed'); }
+    finally {
+      pending.current = false;
+      setBusy(undefined);
+      setOutputVersion((value) => value + 1);
+    }
+  };
+
+  const send = (action: GameHandoff, reusePreparation = false) => {
+    if (!project && !reusePreparation) return;
+    return performSend(action, async () => {
       const result = await sendGameAction(gameId, action, project, {
         format, orderRef, currency, quantity, reservationKey: reservation?.key ?? selectedKey,
         ...(reusePreparation ? { reusePreparation } : {}),
@@ -99,12 +116,16 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
       } else if (action === 'purchase' && result.status === 'pending' && result.request_id) {
         setPurchaseLink({ purchase: '', delivery: result.request_id });
       }
-    } catch { setStatus('failed'); }
-    finally {
-      pending.current = false;
-      setBusy(undefined);
-      setOutputVersion((value) => value + 1);
-    }
+    });
+  };
+
+  const sendAgendaSeries = () => {
+    if (!project) return;
+    return performSend('agendaSeries', async () => {
+      const { deliveries } = await sendScheduledAgenda(gameId, project);
+      const pendingKeys = new Set(deliveries.filter(({ status }) => status !== 'done').map(({ reservationKey }) => reservationKey));
+      setAgendaSeries({ total: deliveries.length, pendingKeys });
+    });
   };
 
   const action = (name: GameHandoff, enabled: boolean) => (
@@ -180,6 +201,18 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
                   </select>
                 )}
               {reservation ? action('agenda', true) : null}
+              {upcomingCount > 1 && !purchaseKey && !deliveryId ? (
+                <Pressable accessibilityRole="button" disabled={!project || !!busy} style={s.button}
+                  onPress={() => void sendAgendaSeries()}>
+                  <Text style={s.action}>{t(busy === 'agendaSeries' ? 'handoffs.sending' : 'handoffs.sendScheduledAgenda')}</Text>
+                </Pressable>
+              ) : null}
+              {agendaSeries ? (
+                <Text accessibilityLiveRegion="polite" style={font.muted}>
+                  {t(agendaRemaining ? 'handoffs.agendaSomeConfirmed' : 'handoffs.agendaAllConfirmed',
+                    { total: agendaSeries.total, confirmed: agendaSeries.total - agendaRemaining })}
+                </Text>
+              ) : null}
               {reservation?.state === 'planned' ? (
                 <View style={s.row}>
                   <TextInput value={format} onChangeText={setFormat} style={s.input} accessibilityLabel={t('handoffs.format')}

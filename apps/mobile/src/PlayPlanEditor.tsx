@@ -263,6 +263,7 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase,
       {!archived || reservation || deliveryId || purchaseKey ? (
         <GameHandoffs key={purchaseKey || (focusPurchase ? 'purchase' : 'default')} focusPurchase={focusPurchase}
           refreshVersion={attempt} gameId={gameId} reservation={reservation} selectedKey={archived ? selectedKey : undefined}
+          upcomingCount={data?.scheduled.filter(({ start, minutes }) => Date.parse(start) + minutes * 60_000 > Date.now()).length ?? 0}
           deliveryId={deliveryId} purchaseKey={purchaseKey} />
       ) : null}
       {data?.scheduled.length && (data.scheduled.length > 1 || data.scheduled[0].key !== reservation?.key) ? (

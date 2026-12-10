@@ -970,6 +970,33 @@ test('adding several play dates preserves existing reservations and is safe to r
   assert.equal(scheduled[1].minutes, second.minutes);
 });
 
+test('sending upcoming reservations returns one appointment per date and preserves confirmations on retry', async () => {
+  const { json: { game: chosen } } = await call('POST', '/api/games', { title: 'Fictional Agenda Series Game' });
+  const endpoint = '/api/games/' + chosen.tvdbId;
+  await call('POST', endpoint + '/play-plan/series', {
+    plans: [2, 9].map((day) => ({ start: '2039-10-0' + day + 'T20:00:00Z', minutes: 45 })),
+  });
+  const [first, second] = (await call('GET', endpoint + '/reservation')).json.scheduled;
+  const deliveries = new Map();
+  hub.tools.agenda_put_milestone = (args) => {
+    const response = { status: 'done', request_id: args.request_id, result: {
+      uri: 'hoard://people/reminder/fictional-' + args.payload.key, locator: 'start', revision: '1',
+    } };
+    deliveries.set(args.request_id, response);
+    return args.payload.key === second.key ? { status: 'pending', request_id: args.request_id } : response;
+  };
+  hub.tools.family_delivery_get = ({ request_id }) => deliveries.get(request_id);
+  const input = { project: { uri: 'hoard://atlas/project/fictional', revision: '1' }, scope: { sphere: 'personal' } };
+  const path = endpoint + '/family-actions/scheduled-agenda';
+  const sent = (await call('POST', path, input)).json.deliveries;
+  assert.deepEqual(sent.map((row) => [row.reservationKey, row.status]), [[first.key, 'done'], [second.key, 'pending']]);
+  const resumed = (await callMcp('gamer_send_scheduled_agenda', { id: chosen.id, ...input })).deliveries;
+  assert.deepEqual(resumed.map((row) => row.status), ['done', 'done']);
+  assert.deepEqual(resumed[0].result, sent[0].result);
+  assert.notEqual(resumed[0].result.uri, resumed[1].result.uri);
+  assert.equal(hub.calls.filter((row) => row.tool === 'agenda_put_milestone').length, 2);
+});
+
 test('the game list exposes confirmed preparations by scheduled reservation', async () => {
   const title = 'Fictional Schedule Game';
   const { json: { game: chosen } } = await call('POST', '/api/games', { title });
