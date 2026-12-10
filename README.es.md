@@ -34,13 +34,17 @@ Por defecto, la app web en modo compartido y el servidor MCP leen y escriben el 
 - **Importar de Steam**: escribe un perfil (nombre personalizado, URL o SteamID64) y una clave de la API web de Steam. El cliente los recuerda localmente tras una importación correcta. En el modo compartido, volver a importar actualiza las horas de Steam de los juegos vinculados y conserva las sesiones locales, las notas y el progreso.
 - **Ajustes**: cambiar de idioma (inglés por defecto, o español), elegir la fuente de datos, instalar la app web en navegadores compatibles y exportar datos en JSON.
 
+- **Sesiones y reservas**: temporizador de sesión (también desde el inicio), registro manual con fecha, diario completo con búsqueda, notas y varias repeticiones por sesión, objetivos por juego e informes por periodo. Las reservas de juego se programan (también cuatro semanas seguidas), se aplazan, se repiten, se enlazan a la sesión registrada y se envían a la agenda de la familia, que actualiza o completa la cita.
+- **Deseos y pedidos**: lista de deseos con precio objetivo, vigilancia de páginas de tienda, pedidos seguidos por envío y moneda con recepciones parciales y avisos en el inicio de lo que necesita atención.
+- **Inicio y colecciones**: próximas partidas, temporizadores activos, cola de juegos, colecciones en la biblioteca compartida y alta de juegos por título. Las guías, colecciones, sesiones, reservas y pedidos tienen dirección de familia y se publican en la memoria central. Detalle en [docs/SESIONES-Y-FAMILIA.md](docs/SESIONES-Y-FAMILIA.md).
+
 ## Conectar con Faustus
 
 Faustus carga [`faustus-plugin.json`](faustus-plugin.json) con `GAMERHOARD_DIR` apuntando a este repositorio. Declara el servidor MCP por stdio (`mcp/server.mjs`), la app web (puerto 5207, salud en `GET /api/health`, arranque con `node server/index.mjs`) y el copiloto. Para configurar un cliente MCP manualmente, usa `node` con la ruta absoluta a `mcp/server.mjs` como argumento. Desde el repositorio, `npm start` inicia el mismo servidor por stdio. El campo `APP_URL` del manifiesto indica la URL que usa Faustus para la web.
 
 ### Familia
 
-La web compartida abre direcciones de familia para juegos guardados (`hoard://gamerhoard/game/<id>`), juegos de catálogo (`catalog-game`), estudios (`studio`) y listas del navegador (`list`). Al llegar desde la familia, el elemento recibe el foco y queda resaltado. Si falta un juego guardado o una lista, la app avisa y permite volver. Las listas están disponibles en el navegador que las cre?. Las lecturas de juegos por REST y MCP incluyen la dirección `familyUri`.
+La web compartida abre direcciones de familia para juegos guardados (`hoard://gamerhoard/game/<id>`), juegos de catálogo (`catalog-game`), estudios (`studio`) y listas del navegador (`list`). Al llegar desde la familia, el elemento recibe el foco y queda resaltado. Si falta un juego guardado o una lista, la app avisa y permite volver. Las listas están disponibles en el navegador que las creó. Las lecturas de juegos por REST y MCP incluyen la dirección `familyUri`.
 
 **Relacionado en la familia** aparece al final de la información del juego guardado. El servidor consulta la memoria central en todos los ámbitos con la dirección y el título del juego. Las notas, las sesiones, el tiempo jugado, las valoraciones, el estado y los logros se quedan en la app. El acceso junto al título lleva al panel, que distingue una respuesta vacía de una memoria lenta o inaccesible. Las direcciones de familia de las descripciones de solo lectura usan la misma apertura que los relacionados. El bloque `x-knowledge` del manifiesto declara conjuntos vacíos de escrituras y eventos.
 

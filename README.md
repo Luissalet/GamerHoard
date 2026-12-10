@@ -34,6 +34,10 @@ By default, the web app in shared mode and the MCP server read and write the sam
 - **Import from Steam**: enter a profile (vanity name, URL or SteamID64) and a Steam Web API key. After a successful import the client remembers them locally. In shared mode, importing again refreshes the Steam playtime of linked games while preserving local sessions, notes and progress.
 - **Settings**: change language (English by default, or Spanish), select a data source, install the web app where supported and export data as JSON.
 
+- **Sessions and reservations**: session timer (also from home), manual logging with a date, a searchable play journal with notes and several replays per session, per-game goals and reports by period. Play reservations can be scheduled (including four weekly slots), postponed, repeated, linked to the recorded session and sent to the family agenda, which updates or completes the appointment.
+- **Wishes and orders**: wishlist with target prices, store page watching, tracked orders grouped by shipment and currency with partial receipts, and home alerts for orders that need attention.
+- **Home and collections**: upcoming play, active timers, a play queue, collections in the shared library and adding games by title. Guides, collections, sessions, reservations and orders have family addresses and are published to central memory. Details in [docs/SESIONES-Y-FAMILIA.md](docs/SESIONES-Y-FAMILIA.md).
+
 ## Connect to Faustus
 
 Faustus loads [`faustus-plugin.json`](faustus-plugin.json) with `GAMERHOARD_DIR` pointing to this repository. It declares the stdio MCP server (`mcp/server.mjs`), the web app (port 5207, health at `GET /api/health`, launched with `node server/index.mjs`) and the copilot. To configure a manual MCP client, use `node` with the absolute path to `mcp/server.mjs` as its argument. From the repository, `npm start` starts the same stdio server. The manifest's `APP_URL` sets the web URL Faustus uses.
