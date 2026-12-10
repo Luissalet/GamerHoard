@@ -60,6 +60,11 @@ export function reservationOf(game, key) {
   return reservationHistory(game, current).find((row) => row.key === key) ?? null;
 }
 
+export function preparedGameRef(game, reservationKey) {
+  if (!reservationKey) return undefined;
+  return game.familyOutputs?.find((row) => row.action === 'prepare' && row.key === 'prepare:' + reservationKey)?.result;
+}
+
 export function reservationView(game, key) {
   const current = currentReservation(game);
   const history = reservationHistory(game, current);

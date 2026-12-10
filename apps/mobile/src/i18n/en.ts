@@ -586,6 +586,7 @@ const en = {
     postponeDay: 'Postpone one day', postponed: 'Reservation postponed by one day.',
     agenda: 'Planned sessions', empty: 'Schedule a session from a game’s details to see it here.',
     openPlan: 'Open plan for {{title}}', openTimer: 'Open timer for {{title}}', timer: 'Open timer',
+    openPrepared: 'Open playable session for {{title}}',
     summary: '{{date}} · {{minutes}} min',
     replay: 'Open replay', replayNumber: 'Open replay {{number}}', turn: 'Turn {{number}}', openError: 'The family link could not be opened.',
     logReserved: 'Log this planned session', logging: 'This session will be linked to the reservation.',

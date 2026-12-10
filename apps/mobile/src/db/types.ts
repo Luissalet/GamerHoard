@@ -6,7 +6,7 @@ export type PlayPlan = { start: string; minutes: number };
 export type PlannedSession = PlayPlan & { key: string };
 
 export interface ShowRow {
-  scheduledPlans?: (PlayPlan & { key: string; sessionId?: string })[];
+  scheduledPlans?: (PlannedSession & { sessionId?: string; prepared?: FamilyRef })[];
   // NOTE: GamerHoard tracks GAMES. The shows/tvdb_id/watched_episodes names are inherited
   // from Watch Hoard and kept to minimise churn: a "show" is a game, an "episode" is a
   // DLC/expansion, and network holds the studio/publisher.

@@ -952,6 +952,29 @@ test('preparing another reservation reuses the saved format and project with the
   assert.deepEqual((await call('GET', endpoint + '/family-actions')).json.lastPreparation, { format: 'invented-singles' });
 });
 
+test('the game list exposes confirmed preparations by scheduled reservation', async () => {
+  const title = 'Fictional Schedule Game';
+  const { json: { game: chosen } } = await call('POST', '/api/games', { title });
+  const endpoint = '/api/games/' + chosen.tvdbId;
+  for (const [index, day] of [2, 3].entries()) {
+    await call('PUT', endpoint + '/play-plan', {
+      create: Boolean(index), plan: { start: '2039-10-0' + day + 'T20:00:00Z', minutes: 45 },
+    });
+  }
+  const [first, second] = (await call('GET', endpoint + '/reservation')).json.scheduled;
+  const ref = { uri: 'hoard://silver/battle/fictional-schedule', locator: 'singles', revision: '1' };
+  hub.tools.prepare_game_session = (args) => ({ status: 'done', request_id: args.request_id, result: ref });
+  const { json: sent } = await call('POST', endpoint + '/family-actions', {
+    action: 'prepare', reservationKey: second.key, format: 'singles',
+    project: { uri: 'hoard://atlas/project/fictional', revision: '1' }, scope: { sphere: 'personal' },
+  });
+  assert.equal(sent.status, 'done');
+
+  const { json: { games } } = await call('GET', '/api/games?query=' + encodeURIComponent(title));
+  assert.equal(games[0].reservation.key, first.key);
+  assert.deepEqual(games[0].preparedPlans, { [second.key]: ref });
+});
+
 test('a tracked order opens with its own stable family address', async () => {
   const { json: { game: bought } } = await call('POST', '/api/games', { title: 'Fictional Linked Parcel' });
   const ref = { uri: 'hoard://hermes/shipment/fictional-linked-parcel', locator: 'lines', revision: '1' };

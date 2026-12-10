@@ -588,6 +588,7 @@ const es: Dict = {
     postponeDay: 'Posponer un día', postponed: 'Reserva pospuesta un día.',
     agenda: 'Partidas programadas', empty: 'Programa una partida desde la ficha de un juego para verla aquí.',
     openPlan: 'Abrir reserva de {{title}}', openTimer: 'Abrir cronómetro de {{title}}', timer: 'Abrir cronómetro',
+    openPrepared: 'Abrir partida jugable de {{title}}',
     summary: '{{date}} · {{minutes}} min',
     replay: 'Abrir repetición', replayNumber: 'Abrir repetición {{number}}', turn: 'Turno {{number}}', openError: 'No se ha podido abrir el enlace de familia.',
     logReserved: 'Registrar esta partida reservada', logging: 'Esta partida quedará vinculada a la reserva.',

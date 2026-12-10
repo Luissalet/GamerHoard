@@ -56,6 +56,8 @@ En **Acciones de familia**, elige el proyecto de Atlas. **Enviar a la agenda** e
 
 El **Historial de envíos** de la ficha conserva las peticiones y sus estados aunque cierres la página. Pulsa **Consultar envío** para recuperar el estado desde el destino. Si el destino indica que todavía no lo recibió, Gamer Hoard reanuda el envío con los datos guardados. Los resultados confirmados se abren desde su fila. La copia de biblioteca conserva el historial.
 
+En Inicio, **Partidas programadas** ofrece **Abrir partida jugable** en cada reserva con preparación confirmada.
+
 Si el juego ya tiene una preparación confirmada, una nueva reserva ofrece **Preparar con** el último formato usado. Se aplica el proyecto guardado a esa reserva. Puedes seguir utilizando **Acciones de familia** para elegir otro formato o proyecto. La opción de reutilización equivale a `action=prepare` y `reusePreparation=true` en `gamer_send_family_action`.
 
 **Envíos de familia pendientes** en Inicio lleva a la fila exacta del juego. Cuando el destino confirma el envío, deja de aparecer en Inicio y se puede seguir abriendo desde el historial.

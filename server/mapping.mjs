@@ -2,7 +2,7 @@
 // 2_000_000_000 + Steam app id), while the shared library keys games by string id. The numbers
 // are derived, never stored, so the library file stays what the MCP tools write.
 
-import { gameUri } from '../mcp/library.mjs';
+import { gameUri, preparedGameRef } from '../mcp/library.mjs';
 
 export const STEAM_OFFSET = 2_000_000_000;
 const MANUAL_BASE = 1_000_000_000;
@@ -52,8 +52,17 @@ function summary(game) {
 export function view(game, { withSessions = true } = {}) {
   const sessions = Array.isArray(game.sessions) ? game.sessions : [];
   const { sessions: _sessions, familySends: _familySends, goals = [], ...rest } = game;
+  const scheduledKeys = [
+    ...(game.playPlan ? [game.reservation?.key ?? 'legacy'] : []),
+    ...(game.reservationHistory ?? []).filter((row) => row.state === 'planned').map((row) => row.key),
+  ];
+  const preparedPlans = Object.fromEntries(scheduledKeys.flatMap((key) => {
+    const ref = preparedGameRef(game, key);
+    return ref ? [[key, ref]] : [];
+  }));
   return {
     ...rest,
+    ...(Object.keys(preparedPlans).length ? { preparedPlans } : {}),
     steamAchievements: summary(game),
     tvdbId: tvdbIdOf(game),
     familyUri: gameUri(game.id),
