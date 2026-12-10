@@ -421,6 +421,22 @@ export class Library {
     return this.#write((draft) => this.#changePlayPlan(draft, id, input, options));
   }
 
+  async addPlayPlans(id, plans) {
+    return this.#write((draft) => {
+      const game = findGame(draft.db.games, id);
+      const starts = new Set(reservationView(game).scheduled.map((plan) => plan.start));
+      let created = 0;
+      for (const plan of plans) {
+        const start = sessionDate(plan.start, 'start');
+        if (starts.has(start)) continue;
+        this.#changePlayPlan(draft, game.id, { ...plan, start }, { create: true });
+        starts.add(start);
+        created++;
+      }
+      return { created };
+    });
+  }
+
   async changePlayPlanWithFamily(id, input, options, prepare) {
     return this.#editReservationWithFamily(id, options.create ? null : options.key, prepare,
       (draft) => ({ plan: this.#changePlayPlan(draft, id, input, options) }));

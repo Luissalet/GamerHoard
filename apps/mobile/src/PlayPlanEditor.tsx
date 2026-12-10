@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
-import { changePlayPlan, loadReservation, type Reservation } from './db/localapi';
+import { addPlayPlans, changePlayPlan, loadReservation, type Reservation } from './db/localapi';
 import type { PlayPlan } from './db/types';
 import { localDay, localHm } from './dates';
 import { colors, font, radius, space } from './theme';
@@ -11,12 +11,19 @@ import { ReplayLinks } from './ReplayLinks';
 import { openReservedTimer } from './SessionTimerControls';
 import { GameHandoffs } from './GameHandoffs';
 
-function nextWeeklySlot(start: string) {
-  const next = new Date(start);
-  const elapsed = Date.now() - next.getTime();
-  next.setDate(next.getDate() + 7 * (Math.max(0, Math.floor(elapsed / (7 * 86_400_000))) + 1));
-  if (next.getTime() <= Date.now()) next.setDate(next.getDate() + 7);
-  return localDay(next.toISOString()) + 'T' + localHm(next.toISOString());
+const SERIES_WEEKS = 4;
+
+function upcomingWeeks(start: string, count: number) {
+  const original = new Date(start);
+  const now = Date.now();
+  const slot = (week: number) => {
+    const date = new Date(original);
+    date.setDate(original.getDate() + 7 * week);
+    return date;
+  };
+  let first = Math.max(1, Math.floor((now - original.getTime()) / (7 * 86_400_000)));
+  while (slot(first).getTime() <= now) first++;
+  return Array.from({ length: count }, (_, index) => slot(first + index).toISOString());
 }
 
 function needsSession(reservation: Reservation) {
@@ -60,7 +67,8 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase,
   }, [adding]);
   const startNew = (source?: PlayPlan) => {
     setAdding(true);
-    setWhen(source ? nextWeeklySlot(source.start) : '');
+    const next = source ? upcomingWeeks(source.start, 1)[0] : '';
+    setWhen(next ? localDay(next) + 'T' + localHm(next) : '');
     setDuration(String(source?.minutes ?? 60));
   };
   const cancelNew = () => {
@@ -68,8 +76,9 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase,
     setWhen(plan ? localDay(plan.start) + 'T' + localHm(plan.start) : '');
     setDuration(String(plan?.minutes ?? 60));
   };
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'save' | 'series'>();
   const [status, setStatus] = useState<'saved' | 'postponed' | 'cancelled' | 'saveError'>();
+  const [seriesCreated, setSeriesCreated] = useState<number>();
   const pending = useRef(false);
   const [agendaQueued, setAgendaQueued] = useState(false);
   const [starting, setStarting] = useState(false);
@@ -90,25 +99,37 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase,
     setDuration(String(plan?.minutes ?? 60));
   }, [plan?.start, plan?.minutes]);
 
-  const save = async (value: PlayPlan | null, notice: 'saved' | 'postponed' | 'cancelled' = value ? 'saved' : 'cancelled') => {
+  const updatePlan = async (action: 'save' | 'series', update: () => Promise<void>) => {
     if (pending.current) return;
     pending.current = true;
-    setBusy(true);
+    setBusy(action);
     setStatus(undefined);
+    setSeriesCreated(undefined);
     setAgendaQueued(false);
     try {
-      const result = await changePlayPlan(gameId, value, { key: adding ? undefined : selectedKey, create: adding });
-      if (!adding) setSaved(result.plan);
-      else cancelNew();
+      await update();
       setAttempt((n) => n + 1);
-      setStatus(notice);
-      setAgendaQueued(Boolean(result.agendaQueued));
     } catch { setStatus('saveError'); }
     finally {
       pending.current = false;
-      setBusy(false);
+      setBusy(undefined);
     }
   };
+
+  const save = (value: PlayPlan | null, notice: 'saved' | 'postponed' | 'cancelled' = value ? 'saved' : 'cancelled') =>
+    updatePlan('save', async () => {
+      const result = await changePlayPlan(gameId, value, { key: adding ? undefined : selectedKey, create: adding });
+      if (!adding) setSaved(result.plan);
+      else cancelNew();
+      setStatus(notice);
+      setAgendaQueued(Boolean(result.agendaQueued));
+    });
+
+  const bookSeries = (source: PlayPlan) => updatePlan('series', async () => {
+    const plans = upcomingWeeks(source.start, SERIES_WEEKS).map((start) => ({ start, minutes: source.minutes }));
+    const result = await addPlayPlans(gameId, plans);
+    setSeriesCreated(result.created);
+  });
 
   const reservation = data?.reservation;
   const familyUri = data?.familyUri;
@@ -172,18 +193,18 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase,
             <View style={s.date}>
               <Text style={font.muted}>{t('playPlan.when')}</Text>
               <input ref={dateInput} type="datetime-local" value={when} aria-label={t('playPlan.when')} style={inputStyle}
-                disabled={busy} onChange={(event) => setWhen(event.target.value)} />
+                disabled={!!busy} onChange={(event) => setWhen(event.target.value)} />
             </View>
             <View style={s.duration}>
               <Text style={font.muted}>{t('playPlan.minutes')}</Text>
               <input type="number" value={duration} aria-label={t('playPlan.minutes')} style={inputStyle}
-                disabled={busy} onChange={(event) => setDuration(event.target.value)} />
+                disabled={!!busy} onChange={(event) => setDuration(event.target.value)} />
             </View>
           </View>
           <View style={s.buttons}>
-            <Pressable accessibilityRole="button" style={s.action} disabled={!canSave || busy}
+            <Pressable accessibilityRole="button" style={s.action} disabled={!canSave || !!busy}
               onPress={() => save({ start: start.toISOString(), minutes })}>
-              <Text style={s.link}>{t(busy ? 'playPlan.saving' : 'playPlan.save')}</Text>
+              <Text style={s.link}>{t(busy === 'save' ? 'playPlan.saving' : 'playPlan.save')}</Text>
             </Pressable>
             {adding ? (
               <Pressable accessibilityRole="button" style={s.action} onPress={cancelNew}>
@@ -200,17 +221,26 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase,
                   onPress={() => recordReserved(reservation.key)}>
                   <Text style={s.link}>{t('playPlan.logReserved')}</Text>
                 </Pressable>
-                <Pressable accessibilityRole="button" disabled={!canSave || busy} style={s.action} onPress={postpone}>
+                <Pressable accessibilityRole="button" disabled={!canSave || !!busy} style={s.action} onPress={postpone}>
                   <Text style={s.link}>{t('playPlan.postponeDay')}</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" disabled={!!busy} style={s.action}
+                  onPress={() => void bookSeries(reservation)}>
+                  <Text style={s.link}>{t(busy === 'series' ? 'playPlan.saving' : 'playPlan.bookSeries', { count: SERIES_WEEKS })}</Text>
                 </Pressable>
               </>
             ) : null}
             {!adding && plan ? (
-              <Pressable accessibilityRole="button" style={s.action} disabled={busy} onPress={() => save(null)}>
+              <Pressable accessibilityRole="button" style={s.action} disabled={!!busy} onPress={() => save(null)}>
                 <Text style={font.muted}>{t('playPlan.remove')}</Text>
               </Pressable>
             ) : null}
           </View>
+          {seriesCreated !== undefined ? (
+            <Text accessibilityLiveRegion="polite" style={font.muted}>
+              {seriesCreated ? t('playPlan.seriesCreated', { count: seriesCreated }) : t('playPlan.seriesExists')}
+            </Text>
+          ) : null}
         </>
       ) : null}
       {played && planned ? (

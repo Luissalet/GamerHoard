@@ -952,6 +952,24 @@ test('preparing another reservation reuses the saved format and project with the
   assert.deepEqual((await call('GET', endpoint + '/family-actions')).json.lastPreparation, { format: 'invented-singles' });
 });
 
+test('adding several play dates preserves existing reservations and is safe to repeat', async () => {
+  const { json: { game: chosen } } = await call('POST', '/api/games', { title: 'Fictional Weekly Game' });
+  const endpoint = '/api/games/' + chosen.tvdbId;
+  const first = { start: '2039-10-02T20:00:00.000Z', minutes: 25 };
+  const second = { start: '2039-10-09T20:00:00.000Z', minutes: 45 };
+  await call('PUT', endpoint + '/play-plan', { plan: first });
+  const { key } = (await call('GET', endpoint + '/reservation')).json.reservation;
+  const plans = [{ ...first, minutes: 45 }, second];
+  assert.deepEqual(await callMcp('gamer_add_play_plans', { id: chosen.id, plans }), { created: 1 });
+  assert.deepEqual((await call('POST', endpoint + '/play-plan/series', { plans })).json, { created: 0 });
+  const { scheduled } = (await call('GET', endpoint + '/reservation')).json;
+  assert.equal(scheduled.length, 2);
+  assert.equal(scheduled[0].key, key);
+  assert.equal(scheduled[0].minutes, first.minutes);
+  assert.equal(scheduled[1].start, second.start);
+  assert.equal(scheduled[1].minutes, second.minutes);
+});
+
 test('the game list exposes confirmed preparations by scheduled reservation', async () => {
   const title = 'Fictional Schedule Game';
   const { json: { game: chosen } } = await call('POST', '/api/games', { title });

@@ -40,6 +40,8 @@ Abre **Colecciones** desde Inicio para ver las colecciones compartidas o crear u
 
 En la ficha, **Programar partida** reserva la próxima sesión del juego. Indica la fecha, la hora local y la duración prevista. Puedes cambiar la reserva o cancelarla en la misma ficha. **Posponer un día** guarda la reserva a la misma hora local del día siguiente con la duración del formulario y actualiza la cita enlazada. **Añadir otra reserva** programa una fecha independiente. Elige la que quieres editar en **Partidas programadas**. La reserva se incluye en la copia de la biblioteca. Las horas jugadas se registran desde **Sesiones de juego**.
 
+**Reservar las próximas 4 semanas** añade cuatro fechas con el mismo día, hora local y duración que la reserva abierta. Cada fecha se puede editar por separado. Si ya hay una reserva para el juego a esa hora, se conserva.
+
 **Partidas programadas** en Inicio muestra las reservas por orden de fecha. El título abre la reserva. **Abrir cronómetro** lleva a **Sesiones de juego** con la reserva seleccionada. Registra el tiempo y podrás volver a esa reserva desde el diario con **Abrir reserva**.
 
 La agenda de la familia recoge las reservas de Gamer Hoard mientras la aplicación está en marcha. Cada entrada incluye el juego, la hora y la duración prevista. Al abrir la entrada llegas a **Programar partida** en su ficha.
@@ -121,6 +123,7 @@ En **Estadísticas**, elige los últimos 7, 30 o 90 días para ver las sesiones 
 | Consultar una reserva | `GET /api/games/{id}/play-plan` | `gamer_play_plan` |
 | Consultar la agenda de la familia | `GET /api/family/agenda` | — |
 | Cambiar una reserva | `PUT /api/games/{id}/play-plan` | `gamer_change_play_plan` |
+| Añadir varias fechas | `POST /api/games/{id}/play-plan/series` | `gamer_add_play_plans` |
 | Consultar la lista de deseos | `GET /api/wishlist` | `gamer_wishlist` |
 | Cambiar un deseo | `PUT /api/games/{id}/wish` | `gamer_change_wish` |
 | Vigilar una página de tienda | `POST /api/games/{id}/wish/watch` | `gamer_watch_wish` |

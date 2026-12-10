@@ -48,6 +48,8 @@ export const loadReservation = (gameId: number, key?: string) =>
   request<ReservationView>('GET', '/api/games/' + gameId + '/reservation' + (key ? '?' + new URLSearchParams({ key }) : ''));
 export const changePlayPlan = (gameId: number, plan: PlayPlan | null, options?: { key?: string; create?: boolean }) =>
   request<{ plan: PlayPlan | null; agendaQueued?: boolean }>('PUT', planPath(gameId), { plan, ...options });
+export const addPlayPlans = (gameId: number, plans: PlayPlan[]) =>
+  request<{ created: number }>('POST', planPath(gameId) + '/series', { plans });
 export const linkSessionToReservation = (gameId: number, session: { sessionId: string; planKey: string }) =>
   request<{ agendaQueued?: boolean }>('POST', '/api/games/' + gameId + '/sessions', session);
 
