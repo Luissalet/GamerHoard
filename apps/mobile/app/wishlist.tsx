@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { familyWeb } from '../src/FamilyRelated';
-import { loadTrackedPurchases, loadWishlist, refreshOrderReceipts } from '../src/db/localapi';
+import { loadTrackedPurchases, loadWishlist, refreshOrderReceipts, type TrackedPurchaseOrder } from '../src/db/localapi';
 import { PurchaseProgress } from '../src/PurchaseProgress';
 import { colors, font, radius, space } from '../src/theme';
 import { useQuery } from '../src/useData';
@@ -75,11 +75,23 @@ function Wishes() {
   );
 }
 
+const receiptFilters = ['all', 'pending', 'received', 'unchecked'] as const;
+type ReceiptFilter = typeof receiptFilters[number];
+
+function receiptStatus(order: TrackedPurchaseOrder): Exclude<ReceiptFilter, 'all'> {
+  const received = order.receipt?.lines ?? [];
+  const matched = order.lines.map((line) => received.find((receipt) =>
+    receipt.gameId === line.gameId && (line.quantity === undefined || receipt.quantity === line.quantity)));
+  if (matched.some((line) => line && line.pending > 0)) return 'pending';
+  return matched.every((line) => line?.pending === 0) ? 'received' : 'unchecked';
+}
+
 function TrackedPurchases() {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<ReceiptFilter>('all');
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState(false);
   const [refreshSummary, setRefreshSummary] = useState<{ updated: number; failed: number }>();
@@ -89,8 +101,9 @@ function TrackedPurchases() {
   const normalize = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
   const term = normalize(query.trim());
   const orders = data?.orders ?? [];
-  const visible = term ? orders.filter((order) => normalize(order.orderRef ?? order.result.locator ?? order.result.uri).includes(term)
-    || order.lines.some((line) => normalize(line.title).includes(term))) : orders;
+  const visible = orders.filter((order) => (filter === 'all' || receiptStatus(order) === filter) &&
+    (!term || normalize(order.orderRef ?? order.result.locator ?? order.result.uri).includes(term)
+      || order.lines.some((line) => normalize(line.title).includes(term))));
   const refreshVisible = async () => {
     setRefreshing(true);
     setRefreshError(false);
@@ -116,20 +129,32 @@ function TrackedPurchases() {
         </View>
       ) : null}
       {orders.length ? (
-        <View style={s.searchRow}>
-          <TextInput value={query} onChangeText={setQuery} accessibilityLabel={t('wish.searchPurchases')}
-            placeholder={t('wish.searchPurchases')} placeholderTextColor={colors.textMuted} style={s.search} />
-          {query ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={t('wish.clearPurchaseSearch')} style={s.clearSearch}
-              onPress={() => setQuery('')}>
-              <Ionicons name="close" size={21} color={colors.accent} />
-            </Pressable>
-          ) : null}
+        <View style={s.purchases}>
+          <View style={s.searchRow}>
+            <TextInput value={query} onChangeText={setQuery} accessibilityLabel={t('wish.searchPurchases')}
+              placeholder={t('wish.searchPurchases')} placeholderTextColor={colors.textMuted} style={s.search} />
+            {query ? (
+              <Pressable accessibilityRole="button" accessibilityLabel={t('wish.clearPurchaseSearch')} style={s.clearSearch}
+                onPress={() => setQuery('')}>
+                <Ionicons name="close" size={21} color={colors.accent} />
+              </Pressable>
+            ) : null}
+          </View>
+          <View style={s.filters}>
+            {receiptFilters.map((option) => (
+              <Pressable key={option} accessibilityRole="button" aria-pressed={filter === option} onPress={() => setFilter(option)}
+                style={[s.filter, filter === option && s.activeFilter]}>
+                <Text style={filter === option ? s.activeFilterText : font.body}>{t('wish.receiptFilter_' + option)}</Text>
+              </Pressable>
+            ))}
+          </View>
         </View>
       ) : null}
       {data?.orders.length === 0 ? <Text style={font.muted}>{t('wish.noPurchases')}</Text> : null}
       {orders.length > 0 && visible.length === 0 ? (
-        <Text accessibilityLiveRegion="polite" style={font.muted}>{t('wish.noMatchingPurchases')}</Text>
+        <Text accessibilityLiveRegion="polite" style={font.muted}>
+          {t(filter === 'all' ? 'wish.noMatchingPurchases' : 'wish.noPurchasesWithStatus')}
+        </Text>
       ) : null}
       {visible.length ? (
         <Pressable accessibilityRole="button" disabled={refreshing} style={s.action} onPress={() => void refreshVisible()}>
@@ -140,6 +165,7 @@ function TrackedPurchases() {
       {refreshError ? <Text style={font.muted} accessibilityRole="alert">{t('wish.receiptRefreshError')}</Text> : null}
       {visible.map((order) => (
         <View key={order.key} testID="tracked-purchase" style={[s.item, s.purchase]}>
+          <Text style={font.muted}>{t('wish.receiptStatus_' + receiptStatus(order))}</Text>
           {order.lines.length > 1 ? (
             <Text accessibilityRole="header" style={font.h2}>
               {order.orderRef ?? order.result.locator ?? order.result.uri}{order.currency ? ' · ' + order.currency : ''}
@@ -183,6 +209,11 @@ const s = StyleSheet.create({
   search: { ...font.body, flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: space(3),
     borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface },
   clearSearch: { width: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2) },
+  filter: { minHeight: 44, justifyContent: 'center', borderRadius: radius.md, paddingHorizontal: space(2),
+    borderWidth: 1, borderColor: colors.border },
+  activeFilter: { backgroundColor: colors.accent, borderColor: colors.accent },
+  activeFilterText: { ...font.body, color: colors.accentInk, fontWeight: '700' },
   item: { flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(3), borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   purchase: { flexDirection: 'column', alignItems: 'stretch', gap: space(1) },
   purchaseTitle: { flexDirection: 'row', alignItems: 'center', gap: space(3), minHeight: 44 },
