@@ -2,13 +2,16 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { loadPurchaseProgress, type PurchaseQuantity } from './db/localapi';
+import type { FamilyRef } from './db/types';
+import { openFamilyItem } from './familyOpen';
 import { colors, font, space } from './theme';
 
-export function PurchaseProgress({ gameId, shipment }: { gameId: number; shipment: string }) {
+export function PurchaseProgress({ gameId, shipment, destination }: { gameId: number; shipment: string; destination?: FamilyRef }) {
   const { t, i18n } = useTranslation();
   const [lines, setLines] = useState<PurchaseQuantity[]>();
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState(false);
+  const [openError, setOpenError] = useState(false);
   const refresh = async () => {
     setChecking(true);
     setError(false);
@@ -22,9 +25,18 @@ export function PurchaseProgress({ gameId, shipment }: { gameId: number; shipmen
   const format = new Intl.NumberFormat(i18n.language);
   return (
     <View testID="purchase-progress" style={s.progress}>
-      <Pressable accessibilityRole="button" disabled={checking} onPress={() => void refresh()} style={s.action}>
-        <Text style={s.link}>{t(checking ? 'handoffs.checkingPurchase' : lines ? 'handoffs.refreshPurchase' : 'handoffs.checkPurchase')}</Text>
-      </Pressable>
+      <View style={s.counts}>
+        <Pressable accessibilityRole="button" disabled={checking} onPress={() => void refresh()} style={s.action}>
+          <Text style={s.link}>{t(checking ? 'handoffs.checkingPurchase' : lines ? 'handoffs.refreshPurchase' : 'handoffs.checkPurchase')}</Text>
+        </Pressable>
+        {destination ? (
+          <Pressable accessibilityRole="link" style={s.action} onPress={async () => {
+            setOpenError(!await openFamilyItem(destination.uri, destination.locator));
+          }}>
+            <Text style={s.link}>{t('handoffs.open_purchase')}</Text>
+          </Pressable>
+        ) : null}
+      </View>
       {lines?.length === 0 ? <Text style={font.muted}>{t('handoffs.noPurchaseLines')}</Text> : null}
       {lines?.map((line) => (
         <View key={line.lineId} style={s.counts} accessibilityLiveRegion="polite">
@@ -34,6 +46,7 @@ export function PurchaseProgress({ gameId, shipment }: { gameId: number; shipmen
         </View>
       ))}
       {error ? <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.purchaseError')}</Text> : null}
+      {openError ? <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.openError')}</Text> : null}
     </View>
   );
 }

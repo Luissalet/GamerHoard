@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { familyWeb } from '../src/FamilyRelated';
 import { loadTrackedPurchases, loadWishlist } from '../src/db/localapi';
+import { PurchaseProgress } from '../src/PurchaseProgress';
 import { colors, font, radius, space } from '../src/theme';
 import { useQuery } from '../src/useData';
 
@@ -93,17 +94,20 @@ function TrackedPurchases() {
       ) : null}
       {data?.purchases.length === 0 ? <Text style={font.muted}>{t('wish.noPurchases')}</Text> : null}
       {data?.purchases.map(({ key, gameId, title, tvdbId, orderRef, quantity, requestId, result }) => (
-        <Pressable key={JSON.stringify([gameId, key])} testID="tracked-purchase" accessibilityRole="link" style={s.item}
-          onPress={() => router.push({ pathname: '/show/[id]', params: {
-            id: String(tvdbId), section: 'purchase', ...(requestId ? { delivery: requestId } : {}),
-          } })}>
-          <View style={s.content}>
-            <Text style={font.h2}>{title}</Text>
-            <Text style={font.body}>{orderRef ?? result.locator ?? key}</Text>
-            {quantity !== undefined ? <Text style={font.muted}>{t('handoffs.ordered', { quantity: format.format(quantity) })}</Text> : null}
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.accent} />
-        </Pressable>
+        <View key={JSON.stringify([gameId, key])} testID="tracked-purchase" style={[s.item, s.purchase]}>
+          <Pressable accessibilityRole="link" style={s.purchaseTitle}
+            onPress={() => router.push({ pathname: '/show/[id]', params: {
+              id: String(tvdbId), section: 'purchase', ...(requestId ? { delivery: requestId } : {}),
+            } })}>
+            <View style={s.content}>
+              <Text style={font.h2}>{title}</Text>
+              <Text style={font.body}>{orderRef ?? result.locator ?? key}</Text>
+              {quantity !== undefined ? <Text style={font.muted}>{t('handoffs.ordered', { quantity: format.format(quantity) })}</Text> : null}
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.accent} />
+          </Pressable>
+          <PurchaseProgress gameId={tvdbId} shipment={result.uri} destination={result} />
+        </View>
       ))}
     </View>
   );
@@ -117,5 +121,7 @@ const s = StyleSheet.create({
   body: { padding: space(4), paddingBottom: space(10), gap: space(3) },
   purchases: { gap: space(3) },
   item: { flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(3), borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  purchase: { flexDirection: 'column', alignItems: 'stretch', gap: space(1) },
+  purchaseTitle: { flexDirection: 'row', alignItems: 'center', gap: space(3), minHeight: 44 },
   content: { flex: 1, minWidth: 0, gap: space(1) },
 });
