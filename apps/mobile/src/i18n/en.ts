@@ -613,6 +613,8 @@ const en = {
     receiptRefreshError: 'The receipts could not be refreshed.',
     receiptFilter_all: 'All', receiptFilter_pending: 'Awaiting receipt', receiptFilter_received: 'Received', receiptFilter_unchecked: 'To check',
     receiptStatus_pending: 'Awaiting receipt', receiptStatus_received: 'Received', receiptStatus_unchecked: 'To check',
+    pendingOrders_one: '{{count}} order awaiting receipt', pendingOrders_other: '{{count}} orders awaiting receipt',
+    uncheckedOrders_one: '{{count}} order to check', uncheckedOrders_other: '{{count}} orders to check',
     noPurchasesWithStatus: 'No orders match these filters.',
     save: 'Save wish', open: 'Open store page', remove: 'Remove from wishlist', loading: 'Loading wishlist…',
     loadError: 'The wishlist could not be loaded.', saveError: 'The wish could not be saved.', openError: 'The store page could not be opened.',

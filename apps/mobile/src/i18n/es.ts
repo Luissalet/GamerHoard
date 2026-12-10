@@ -615,6 +615,8 @@ const es: Dict = {
     receiptRefreshError: 'No se han podido actualizar las recepciones.',
     receiptFilter_all: 'Todos', receiptFilter_pending: 'Pendientes de recibir', receiptFilter_received: 'Recibidos', receiptFilter_unchecked: 'Por consultar',
     receiptStatus_pending: 'Pendiente de recibir', receiptStatus_received: 'Recibido', receiptStatus_unchecked: 'Por consultar',
+    pendingOrders_one: '{{count}} pedido pendiente de recibir', pendingOrders_other: '{{count}} pedidos pendientes de recibir',
+    uncheckedOrders_one: '{{count}} pedido por consultar', uncheckedOrders_other: '{{count}} pedidos por consultar',
     noPurchasesWithStatus: 'No hay pedidos con estos filtros.',
     save: 'Guardar deseo', open: 'Abrir tienda', remove: 'Quitar de la lista de deseos', loading: 'Cargando lista de deseos…',
     loadError: 'No se ha podido cargar la lista de deseos.', saveError: 'No se ha podido guardar el deseo.', openError: 'No se ha podido abrir la página de la tienda.',

@@ -68,6 +68,8 @@ Desde la ficha, añade un juego a **Lista de deseos**. Puedes guardar un precio 
 
 **Ver pedido** abre la ficha del pedido agrupado. **Copiar dirección de familia** permite volver a esa ficha desde otra aplicación. La ficha reúne las líneas de juego, la última recepción y el enlace al gestor de envíos. **Publicar pedido** comparte en la memoria central la referencia, la moneda, las líneas de juego y las cantidades disponibles con la fecha de consulta. La publicación abre la misma ficha.
 
+Los contadores de **Inicio** llevan directamente a los pedidos pendientes de recibir y a los que están por consultar. Se calculan con la última recepción guardada de cada pedido.
+
 Al seguir un pedido desde la ficha, **Añadir otros juegos** permite incluir más juegos de la biblioteca con sus propias cantidades. **Seguir pedido** envía todas las líneas juntas y conserva el seguimiento en cada ficha. **Ver pedido confirmado** lleva al seguimiento exacto tras enviar. Si queda pendiente, **Ver envío pendiente** abre su entrada en el historial. En un pedido confirmado, **Editar seguimiento** recupera su referencia, moneda, cantidad y proyecto guardados. Desde ahí se puede actualizar la cantidad del juego abierto o incluir más juegos. Por MCP, `gamer_send_family_action` acepta `additionalLines` con `gameId` y `quantity` para cada juego adicional.
 
 Una vez guardada la URL de la tienda, pulsa **Vigilar página de tienda** para activar el seguimiento en el gestor de enlaces. La ficha muestra los últimos cambios detectados y abre las entradas guardadas con el Hub. El seguimiento detecta cambios en el texto de la página. El precio objetivo es una referencia de la lista. Puedes gestionar el seguimiento en el gestor de enlaces aunque quites el deseo.

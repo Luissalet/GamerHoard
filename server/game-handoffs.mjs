@@ -86,7 +86,22 @@ export function groupTrackedPurchases(purchases, receipts = {}) {
     }
     orders.get(key).lines.push(purchase);
   }
-  return [...orders.values()];
+  return [...orders.values()].map((order) => ({ ...order, status: trackedOrderStatus(order) }));
+}
+
+function trackedOrderStatus(order) {
+  const received = order.receipt?.lines ?? [];
+  const matched = order.lines.map((line) => received.find((receipt) =>
+    receipt.gameId === line.gameId && (line.quantity === undefined || receipt.quantity === line.quantity)));
+  if (matched.some((line) => line && line.pending > 0)) return 'pending';
+  return matched.every((line) => line?.pending === 0) ? 'received' : 'unchecked';
+}
+
+export async function trackedOrderCounts(library) {
+  const { games, orderReceipts } = await library.load();
+  const counts = { pending: 0, received: 0, unchecked: 0 };
+  for (const { status } of groupTrackedPurchases(trackedGamePurchases(games), orderReceipts)) counts[status]++;
+  return counts;
 }
 
 export async function findTrackedOrder(library, id) {

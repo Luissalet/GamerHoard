@@ -16,7 +16,7 @@ import { NotificationBell } from '../../src/NotificationBell';
 import { DragScrollView } from '../../src/DragScrollView';
 import { useQuery } from '../../src/useData';
 import { data, type ShowRow } from '../../src/db';
-import { addGameByTitle } from '../../src/db/localapi';
+import { addGameByTitle, loadPurchaseAttention } from '../../src/db/localapi';
 import { posterFor } from '../../src/img';
 import { useCopilotView } from '../../src/copilotRegistry';
 import { categoryOf, CATEGORIES, progress, type Category } from '../../src/categories';
@@ -104,6 +104,7 @@ export default function GamesScreen() {
   const [q, setQ] = useState('');
   const searching = Boolean(q.trim());
   const screen: Tab = searching ? 'all' : tab;
+  const { data: purchaseAttention } = useQuery(() => familyWeb && screen === 'home' ? loadPurchaseAttention() : Promise.resolve(null), [screen]);
   const [sort, setSort] = useState<SortMode>('recent');
   const [searchShare, setSearchShare] = useState<{ copied: boolean; url: string }>();
   const [filter, setFilter] = useState<Category | 'all'>('all');
@@ -328,6 +329,18 @@ export default function GamesScreen() {
               onPress={() => router.push({ pathname: '/wishlist', params: { view: 'purchases' } })}>
               <Text style={s.retryText}>{t('wish.trackedPurchases')}</Text>
             </Pressable>
+            {purchaseAttention?.pending ? (
+              <Pressable accessibilityRole="link" style={s.homeAction}
+                onPress={() => router.push({ pathname: '/wishlist', params: { view: 'purchases', receipt: 'pending' } })}>
+                <Text style={s.retryText}>{t('wish.pendingOrders', { count: purchaseAttention.pending })}</Text>
+              </Pressable>
+            ) : null}
+            {purchaseAttention?.unchecked ? (
+              <Pressable accessibilityRole="link" style={s.homeAction}
+                onPress={() => router.push({ pathname: '/wishlist', params: { view: 'purchases', receipt: 'unchecked' } })}>
+                <Text style={s.retryText}>{t('wish.uncheckedOrders', { count: purchaseAttention.unchecked })}</Text>
+              </Pressable>
+            ) : null}
             <Pressable accessibilityRole="link" style={s.homeAction} onPress={() => router.push('/collections')}>
               <Text style={s.retryText}>{t('collections.title')}</Text>
             </Pressable>

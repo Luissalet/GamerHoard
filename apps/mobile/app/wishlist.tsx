@@ -77,21 +77,14 @@ function Wishes() {
 }
 
 const receiptFilters = ['all', 'pending', 'received', 'unchecked'] as const;
-type ReceiptFilter = typeof receiptFilters[number];
-
-function receiptStatus(order: TrackedPurchaseOrder): Exclude<ReceiptFilter, 'all'> {
-  const received = order.receipt?.lines ?? [];
-  const matched = order.lines.map((line) => received.find((receipt) =>
-    receipt.gameId === line.gameId && (line.quantity === undefined || receipt.quantity === line.quantity)));
-  if (matched.some((line) => line && line.pending > 0)) return 'pending';
-  return matched.every((line) => line?.pending === 0) ? 'received' : 'unchecked';
-}
 
 function TrackedPurchases({ orderId }: { orderId?: string }) {
+  const router = useRouter();
   const { t } = useTranslation();
+  const { receipt } = useLocalSearchParams<{ receipt?: string }>();
+  const filter = receiptFilters.find((option) => option === receipt) ?? 'all';
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<ReceiptFilter>('all');
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState(false);
   const [refreshSummary, setRefreshSummary] = useState<{ updated: number; failed: number }>();
@@ -101,7 +94,7 @@ function TrackedPurchases({ orderId }: { orderId?: string }) {
   const term = normalize(query.trim());
   const orders = data?.orders ?? [];
   const visible = orderId ? orders.filter((order) => order.id === orderId)
-    : orders.filter((order) => (filter === 'all' || receiptStatus(order) === filter) &&
+    : orders.filter((order) => (filter === 'all' || order.status === filter) &&
     (!term || normalize(order.orderRef ?? order.result.locator ?? order.result.uri).includes(term)
       || order.lines.some((line) => normalize(line.title).includes(term))));
   const refreshVisible = async () => {
@@ -142,7 +135,8 @@ function TrackedPurchases({ orderId }: { orderId?: string }) {
           </View>
           <View style={s.filters}>
             {receiptFilters.map((option) => (
-              <Pressable key={option} accessibilityRole="button" aria-pressed={filter === option} onPress={() => setFilter(option)}
+              <Pressable key={option} accessibilityRole="button" aria-pressed={filter === option}
+                onPress={() => router.setParams({ receipt: option === 'all' ? '' : option })}
                 style={[s.filter, filter === option && s.activeFilter]}>
                 <Text style={filter === option ? s.activeFilterText : font.body}>{t('wish.receiptFilter_' + option)}</Text>
               </Pressable>
@@ -187,7 +181,7 @@ function TrackedOrderCard({ order, exact, failed, onReceipt }: {
   const hasHeading = exact || order.lines.length > 1;
   const card = (
     <View testID="tracked-purchase" style={[s.item, s.purchase]}>
-      <Text style={font.muted}>{t('wish.receiptStatus_' + receiptStatus(order))}</Text>
+      <Text style={font.muted}>{t('wish.receiptStatus_' + order.status)}</Text>
       {hasHeading ? (
         <Text accessibilityRole="header" style={font.h2}>
           {order.orderRef ?? order.result.locator ?? order.result.uri}{order.currency ? ' · ' + order.currency : ''}

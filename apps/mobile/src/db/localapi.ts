@@ -96,9 +96,11 @@ export type OrderReceiptLine = PurchaseQuantity & { gameId: string; title: strin
 export type OrderReceipt = { checkedAt: string; lines: OrderReceiptLine[] };
 export type TrackedPurchaseOrder = {
   key: string; id: string; familyUri: string; result: FamilyRef; currency?: string; orderRef?: string;
-  lines: TrackedPurchase[]; receipt?: OrderReceipt;
+  lines: TrackedPurchase[]; receipt?: OrderReceipt; status: 'pending' | 'received' | 'unchecked';
 };
 export const loadTrackedPurchases = () => request<{ orders: TrackedPurchaseOrder[] }>('GET', '/api/purchases/tracked');
+export const loadPurchaseAttention = () =>
+  request<{ pending: number; received: number; unchecked: number }>('GET', '/api/purchases/attention');
 export const publishOrder = (id: string, language: string, requestId: string) =>
   request<{ ok: true; uri: string } | { ok: false; queued?: boolean }>(
     'POST', '/api/purchases/tracked/' + encodeURIComponent(id) + '/memory', { language, requestId },
