@@ -60,7 +60,7 @@ Con varias fechas próximas, **Enviar próximas reservas a la agenda** usa el pr
 
 El **Historial de envíos** de la ficha conserva las peticiones y sus estados aunque cierres la página. Pulsa **Consultar envío** para recuperar el estado desde el destino. Si el destino indica que todavía no lo recibió, Gamer Hoard reanuda el envío con los datos guardados. Los resultados confirmados se abren desde su fila. La copia de biblioteca conserva el historial.
 
-En Inicio, **Partidas programadas** ofrece **Abrir partida jugable** en cada reserva con preparación confirmada.
+En Inicio, **Partidas programadas** muestra **Abrir cita** cuando la agenda ha confirmado la reserva y **Abrir partida jugable** cuando el destino ha confirmado su preparación.
 
 Si el juego ya tiene una preparación confirmada, una nueva reserva ofrece **Preparar con** el último formato usado. Se aplica el proyecto guardado a esa reserva. Puedes seguir utilizando **Acciones de familia** para elegir otro formato o proyecto. La opción de reutilización equivale a `action=prepare` y `reusePreparation=true` en `gamer_send_family_action`.
 

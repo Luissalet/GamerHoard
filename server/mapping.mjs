@@ -56,13 +56,16 @@ export function view(game, { withSessions = true } = {}) {
     ...(game.playPlan ? [game.reservation?.key ?? 'legacy'] : []),
     ...(game.reservationHistory ?? []).filter((row) => row.state === 'planned').map((row) => row.key),
   ];
-  const preparedPlans = Object.fromEntries(scheduledKeys.flatMap((key) => {
-    const ref = reservationDestination(game, key, 'prepare');
+  const destinations = (action) => Object.fromEntries(scheduledKeys.flatMap((key) => {
+    const ref = reservationDestination(game, key, action);
     return ref ? [[key, ref]] : [];
   }));
+  const preparedPlans = destinations('prepare');
+  const agendaPlans = destinations('agenda');
   return {
     ...rest,
     ...(Object.keys(preparedPlans).length ? { preparedPlans } : {}),
+    ...(Object.keys(agendaPlans).length ? { agendaPlans } : {}),
     steamAchievements: summary(game),
     tvdbId: tvdbIdOf(game),
     familyUri: gameUri(game.id),

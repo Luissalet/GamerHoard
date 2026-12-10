@@ -997,6 +997,25 @@ test('sending upcoming reservations returns one appointment per date and preserv
   assert.equal(hub.calls.filter((row) => row.tool === 'agenda_put_milestone').length, 2);
 });
 
+test('the home game list associates the saved appointment with its scheduled reservation', async () => {
+  const title = 'Fictional Home Appointment Game';
+  const { json: { game: chosen } } = await call('POST', '/api/games', { title });
+  const endpoint = '/api/games/' + chosen.tvdbId;
+  await call('POST', endpoint + '/play-plan/series', {
+    plans: [2, 9].map((day) => ({ start: '2039-10-0' + day + 'T20:00:00Z', minutes: 45 })),
+  });
+  const [, second] = (await call('GET', endpoint + '/reservation')).json.scheduled;
+  const ref = { uri: 'hoard://people/reminder/fictional-home', locator: 'start', revision: '2' };
+  hub.tools.agenda_put_milestone = (args) => ({ status: 'done', request_id: args.request_id, result: ref });
+  const sent = await call('POST', endpoint + '/family-actions', {
+    action: 'agenda', reservationKey: second.key,
+    project: { uri: 'hoard://atlas/project/fictional', revision: '1' }, scope: { sphere: 'personal' },
+  });
+  assert.equal(sent.json.status, 'done');
+  const { json: { games } } = await call('GET', '/api/games?query=' + encodeURIComponent(title));
+  assert.deepEqual(games[0].agendaPlans, { [second.key]: ref });
+});
+
 test('the game list exposes confirmed preparations by scheduled reservation', async () => {
   const title = 'Fictional Schedule Game';
   const { json: { game: chosen } } = await call('POST', '/api/games', { title });

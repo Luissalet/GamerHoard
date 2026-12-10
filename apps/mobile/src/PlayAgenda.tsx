@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { ShowRow } from './db';
 import { colors, font, radius, space } from './theme';
-import { PreparedGameLink } from './PreparedGameLink';
+import { ReservationDestinationLink } from './ReservationDestinationLink';
 
 export function PlayAgenda({ games }: { games: ShowRow[] }) {
   const { t, i18n } = useTranslation();
@@ -22,7 +22,7 @@ export function PlayAgenda({ games }: { games: ShowRow[] }) {
   return (
     <View style={s.card} testID="play-agenda">
       <Text accessibilityRole="header" style={font.h2}>{t('playPlan.agenda')}</Text>
-      {upcoming.length ? upcoming.map(({ title, id, start, minutes, key, sessionId, prepared }) => {
+      {upcoming.length ? upcoming.map(({ title, id, start, minutes, key, sessionId, prepared, appointment }) => {
         const reservationLabel = label(id, title, start);
         return (
           <View key={id + ':' + key} style={s.reservation}>
@@ -38,7 +38,12 @@ export function PlayAgenda({ games }: { games: ShowRow[] }) {
                 <Text style={s.link}>{t('playPlan.timer')}</Text>
               </Pressable>
             </View>
-            {prepared ? <PreparedGameLink destination={prepared} title={reservationLabel} /> : null}
+            {appointment || prepared ? (
+              <View style={s.destinations}>
+                {appointment ? <ReservationDestinationLink destination={appointment} title={reservationLabel} action="agenda" /> : null}
+                {prepared ? <ReservationDestinationLink destination={prepared} title={reservationLabel} /> : null}
+              </View>
+            ) : null}
           </View>
         );
       }) : <Text style={font.muted}>{t('playPlan.empty')}</Text>}
@@ -48,6 +53,7 @@ export function PlayAgenda({ games }: { games: ShowRow[] }) {
 
 const s = StyleSheet.create({
   card: { marginHorizontal: space(4), marginTop: space(4), padding: space(3), borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface, gap: space(2) },
+  destinations: { flexDirection: 'row', flexWrap: 'wrap', gap: space(3) },
   reservation: { paddingVertical: space(2), borderTopWidth: 1, borderColor: colors.border },
   row: { flexDirection: 'row', alignItems: 'center', gap: space(3) },
   summary: { flex: 1, minWidth: 0, minHeight: 44, justifyContent: 'center' },

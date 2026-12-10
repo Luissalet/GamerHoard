@@ -9,6 +9,7 @@ export interface ApiGame {
   familyUri?: string;
   playPlan?: PlayPlan;
   preparedPlans?: Record<string, FamilyRef>;
+  agendaPlans?: Record<string, FamilyRef>;
   reservation?: { key: string; sessionId?: string };
   reservationHistory?: (PlannedSession & { state: string; sessionId?: string })[];
   id: string; tvdbId: number; title: string; state: string; favorite: boolean; rating: number | null; notes: string;
@@ -47,7 +48,9 @@ export function apiGameToRow(g: ApiGame): ShowRow {
     scheduledPlans: [
       ...(g.playPlan ? [{ ...g.playPlan, key: g.reservation?.key ?? 'legacy', sessionId: g.reservation?.sessionId }] : []),
       ...(g.reservationHistory ?? []).filter((row) => row.state === 'planned'),
-    ].map((plan) => ({ ...plan, prepared: g.preparedPlans?.[plan.key] })),
+    ].map((plan) => ({
+      ...plan, prepared: g.preparedPlans?.[plan.key], appointment: g.agendaPlans?.[plan.key],
+    })),
     tvdb_id: g.tvdbId, title: g.title, state: UI_STATE[g.state] ?? 'backlog', is_favorite: g.favorite ? 1 : 0,
     watched_episodes: done, last_season: null, last_episode: null, last_watched_at: g.lastPlayedAt ?? g.updatedAt ?? g.addedAt,
     poster: g.coverUrl, tmdb_status: null, total_episodes: total, network: g.studio ?? null,

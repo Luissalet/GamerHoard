@@ -5,7 +5,9 @@ import type { FamilyRef } from './db/types';
 import { openFamilyItem } from './familyOpen';
 import { colors, font } from './theme';
 
-export function PreparedGameLink({ destination, title }: { destination: FamilyRef; title?: string }) {
+export function ReservationDestinationLink({ destination, title, action = 'prepare' }: {
+  destination: FamilyRef; title?: string; action?: 'agenda' | 'prepare';
+}) {
   const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
   const open = async () => {
@@ -14,9 +16,10 @@ export function PreparedGameLink({ destination, title }: { destination: FamilyRe
   };
   return (
     <View>
-      <Pressable accessibilityRole="link" accessibilityLabel={title ? t('playPlan.openPrepared', { title }) : undefined}
+      <Pressable accessibilityRole="link"
+        accessibilityLabel={title ? t(action === 'agenda' ? 'playPlan.openAppointment' : 'playPlan.openPrepared', { title }) : undefined}
         onPress={() => void open()} style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}>
-        <Text style={{ ...font.body, color: colors.accent }}>{t('handoffs.open_prepare')}</Text>
+        <Text style={{ ...font.body, color: colors.accent }}>{t(action === 'agenda' ? 'handoffs.open_agenda' : 'handoffs.open_prepare')}</Text>
       </Pressable>
       {failed ? <Text accessibilityRole="alert" style={font.muted}>{t('playPlan.openError')}</Text> : null}
     </View>
