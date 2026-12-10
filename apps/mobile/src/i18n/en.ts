@@ -592,6 +592,8 @@ const en = {
     trackedPurchases: 'Tracked orders', loadingPurchases: 'Loading tracked orders…',
     purchasesError: 'Tracked orders could not be loaded.', noPurchases: 'No confirmed orders yet.',
     missingPurchase: 'This tracked order could not be found.',
+    searchPurchases: 'Search by order reference or game', clearPurchaseSearch: 'Clear order search',
+    noMatchingPurchases: 'No orders match your search.',
     save: 'Save wish', open: 'Open store page', remove: 'Remove from wishlist', loading: 'Loading wishlist…',
     loadError: 'The wishlist could not be loaded.', saveError: 'The wish could not be saved.', openError: 'The store page could not be opened.',
     done: 'Wishlist updated.', empty: 'Add a game from its details to start your wishlist.', webOnly: 'The wishlist is available in the shared web library.',

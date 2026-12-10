@@ -1,5 +1,5 @@
 ﻿import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -79,8 +79,14 @@ function TrackedPurchases() {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const [attempt, setAttempt] = useState(0);
+  const [query, setQuery] = useState('');
   const { data, loading, error } = useQuery(loadTrackedPurchases, [attempt]);
   const format = new Intl.NumberFormat(i18n.language);
+  const normalize = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
+  const term = normalize(query.trim());
+  const orders = data?.orders ?? [];
+  const visible = term ? orders.filter((order) => normalize(order.orderRef ?? order.result.locator ?? order.result.uri).includes(term)
+    || order.lines.some((line) => normalize(line.title).includes(term))) : orders;
   return (
     <View testID="tracked-purchases" style={s.purchases}>
       {loading ? <ActivityIndicator accessibilityLabel={t('wish.loadingPurchases')} color={colors.accent} /> : null}
@@ -92,8 +98,23 @@ function TrackedPurchases() {
           </Pressable>
         </View>
       ) : null}
+      {orders.length ? (
+        <View style={s.searchRow}>
+          <TextInput value={query} onChangeText={setQuery} accessibilityLabel={t('wish.searchPurchases')}
+            placeholder={t('wish.searchPurchases')} placeholderTextColor={colors.textMuted} style={s.search} />
+          {query ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={t('wish.clearPurchaseSearch')} style={s.clearSearch}
+              onPress={() => setQuery('')}>
+              <Ionicons name="close" size={21} color={colors.accent} />
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
       {data?.orders.length === 0 ? <Text style={font.muted}>{t('wish.noPurchases')}</Text> : null}
-      {data?.orders.map((order) => (
+      {orders.length > 0 && visible.length === 0 ? (
+        <Text accessibilityLiveRegion="polite" style={font.muted}>{t('wish.noMatchingPurchases')}</Text>
+      ) : null}
+      {visible.map((order) => (
         <View key={order.key} testID="tracked-purchase" style={[s.item, s.purchase]}>
           {order.lines.length > 1 ? (
             <Text accessibilityRole="header" style={font.h2}>
@@ -129,6 +150,10 @@ const s = StyleSheet.create({
   error: { gap: space(2) },
   body: { padding: space(4), paddingBottom: space(10), gap: space(3) },
   purchases: { gap: space(3) },
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
+  search: { ...font.body, flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: space(3),
+    borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface },
+  clearSearch: { width: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   item: { flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(3), borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   purchase: { flexDirection: 'column', alignItems: 'stretch', gap: space(1) },
   purchaseTitle: { flexDirection: 'row', alignItems: 'center', gap: space(3), minHeight: 44 },

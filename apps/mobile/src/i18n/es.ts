@@ -594,6 +594,8 @@ const es: Dict = {
     trackedPurchases: 'Pedidos en seguimiento', loadingPurchases: 'Cargando pedidos en seguimiento…',
     purchasesError: 'No se han podido cargar los pedidos en seguimiento.', noPurchases: 'Aún no hay pedidos confirmados.',
     missingPurchase: 'No se ha encontrado este pedido en seguimiento.',
+    searchPurchases: 'Buscar por referencia o juego', clearPurchaseSearch: 'Borrar búsqueda de pedidos',
+    noMatchingPurchases: 'No hay pedidos que coincidan con la búsqueda.',
     save: 'Guardar deseo', open: 'Abrir tienda', remove: 'Quitar de la lista de deseos', loading: 'Cargando lista de deseos…',
     loadError: 'No se ha podido cargar la lista de deseos.', saveError: 'No se ha podido guardar el deseo.', openError: 'No se ha podido abrir la página de la tienda.',
     done: 'Lista de deseos actualizada.', empty: 'Añade un juego desde su ficha para empezar la lista de deseos.', webOnly: 'La lista de deseos está disponible en la biblioteca web compartida.',
