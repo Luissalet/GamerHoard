@@ -114,6 +114,10 @@
       {
         "uri": "hoard://gamerhoard/plan/{id}",
         "path": "/open/plan/{id}"
+      },
+      {
+        "uri": "hoard://gamerhoard/reservation/{id}",
+        "path": "/open/reservation/{id}"
       }
     ],
     "isolated_instance": {

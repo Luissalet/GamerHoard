@@ -1,13 +1,27 @@
 const SESSION_URI = 'hoard://gamerhoard/session/';
+const RESERVATION_URI = 'hoard://gamerhoard/reservation/';
 
-export const sessionUri = (game, session) => SESSION_URI + Buffer.from(JSON.stringify([game, session])).toString('base64url');
+const pairId = (game, key) => Buffer.from(JSON.stringify([game, key])).toString('base64url');
 
-export function sessionAddress(id) {
+function decodePair(id) {
   try {
     const pair = JSON.parse(Buffer.from(id, 'base64url').toString('utf8'));
     if (!Array.isArray(pair) || pair.length !== 2 || !pair.every((part) => typeof part === 'string' && part)) return null;
-    return { game: pair[0], session: pair[1] };
+    return pair;
   } catch { return null; }
+}
+
+export const sessionUri = (game, session) => SESSION_URI + pairId(game, session);
+export const reservationUri = (game, key) => RESERVATION_URI + pairId(game, key);
+
+export function sessionAddress(id) {
+  const pair = decodePair(id);
+  return pair ? { game: pair[0], session: pair[1] } : null;
+}
+
+export function reservationAddress(id) {
+  const pair = decodePair(id);
+  return pair ? { game: pair[0], key: pair[1] } : null;
 }
 
 export function sessionTarget(uri) {

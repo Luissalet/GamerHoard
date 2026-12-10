@@ -11,7 +11,7 @@ import { searchCatalog, addFromCatalog, steamImport, steamAchievements, resolveS
 import * as family from './hoard-link.js';
 import { createGuard, installSpa, installErrorHandlers } from './hoard-commons/express.js';
 import { findGame, view, tvdbIdOf } from './mapping.mjs';
-import { publishGameSession, readGameSession } from './session-memory.mjs';
+import { publishGameReservation, publishGameSession, readGameSession } from './session-memory.mjs';
 import { publishTrackedOrder } from './order-memory.mjs';
 import { publishPlayActivity } from './activity-memory.mjs';
 import { installGameFamily } from './family.mjs';
@@ -198,6 +198,10 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     catch (error) { next(toHttp(error)); }
   });
   api.get('/games/:id/reservation', route(async (req, res) => res.json(reservationView(await gameById(req.params.id), typeof req.query.key === 'string' ? req.query.key : undefined))));
+  api.post('/games/:id/reservation/:key/memory', route(async (req, res) => {
+    const game = await gameById(req.params.id);
+    res.json(await publishGameReservation(library, { ...req.body, id: game.id, key: req.params.key }));
+  }));
   api.delete('/games/:id/reservation/:key/session/:sessionId', route(async (req, res) => {
     const game = await gameById(req.params.id);
     res.json(await unlinkSessionWithAgenda(library, game.id, req.params.key, req.params.sessionId));

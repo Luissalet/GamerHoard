@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
-import { addPlayPlans, changePlayPlan, loadReservation, unlinkReservedSession, type Reservation } from './db/localapi';
+import { addPlayPlans, changePlayPlan, loadReservation, publishReservation, unlinkReservedSession, type Reservation } from './db/localapi';
 import type { PlayPlan } from './db/types';
 import { localDay, localHm } from './dates';
 import { colors, font, radius, space } from './theme';
@@ -10,6 +10,7 @@ import { useQuery } from './useData';
 import { ReplayLinks } from './ReplayLinks';
 import { openReservedTimer } from './SessionTimerControls';
 import { GameHandoffs } from './GameHandoffs';
+import { MemoryPublication } from './MemoryPublication';
 
 const SERIES_WEEKS = 4;
 type PlanUpdate = 'save' | 'series' | 'unlink';
@@ -141,7 +142,7 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase,
   });
 
   const reservation = data?.reservation;
-  const familyUri = data?.familyUri;
+  const publicationUri = data?.publicationUri ?? data?.familyUri;
   const played = data?.played;
   const planned = played?.planned?.key === reservation?.key ? reservation : played?.planned;
   const archived = Boolean(selectedKey && selectedKey !== data?.currentKey);
@@ -166,15 +167,16 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase,
           <Text style={s.link}>{t('playPlan.backToPlans')}</Text>
         </Pressable>
       ) : null}
-      {familyUri ? (
-        <CopyPlayLink key={familyUri} address={familyUri} label={t('playPlan.copyLink')} copiedLabel={t('playPlan.linkCopied')} />
-      ) : null}
       {selectedKey && data && !reservation ? <Text style={font.muted}>{t('playPlan.missing')}</Text> : null}
       {reservation && (selectedKey || reservation.state === 'cancelled' || needsSession(reservation)) ? (
         <Text style={font.body} testID="reservation-detail">
           {t('playPlan.summary', { date: format.format(new Date(reservation.start)), minutes: reservation.minutes })}
           {' · '}{reservationStatus(reservation)}
         </Text>
+      ) : null}
+      {publicationUri && reservation ? (
+        <MemoryPublication key={publicationUri} kind="reservationMemory" address={publicationUri}
+          publish={(language, requestId) => publishReservation(gameId, reservation.key, language, requestId)} />
       ) : null}
       {!adding && reservation && needsSession(reservation) ? (
         <Pressable accessibilityRole="link" style={s.action} onPress={() => recordReserved(reservation.key)}>

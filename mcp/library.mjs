@@ -3,7 +3,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
 import { createHash, randomInt, randomUUID } from 'node:crypto';
-import { planGame, planUri, sessionTarget, sessionUri } from './session-ref.mjs';
+import { planGame, planUri, reservationUri, sessionTarget, sessionUri } from './session-ref.mjs';
 
 export const DATA_PATH = process.env.GAMERHOARD_DATA_FILE || join(homedir(), '.gamerhoard', 'library.json');
 export const MAX_IMPORT_BYTES = 25 * 1024 * 1024;
@@ -77,6 +77,7 @@ export function reservationView(game, key) {
     scheduled: [current, ...history].filter((row) => row?.state === 'planned').sort((a, b) => a.start.localeCompare(b.start)),
     reservation, history, currentKey: current?.key ?? null,
     familyUri: reservation ? planUri(game.id) + '#' + encodeURIComponent(reservation.key) : null,
+    publicationUri: reservation ? reservationUri(game.id, reservation.key) : null,
     played: played ? { gameId: game.id, sessionId: played.sessionId, playedAt: played.playedAt,
       minutes: played.minutes, planned: played.planned, uri: sessionUri(game.id, played.sessionId),
       replay: played.replay, replays: played.replays } : null,

@@ -589,7 +589,6 @@ const es: Dict = {
     seriesExists: 'Esas semanas ya están reservadas.',
     addAnother: 'Añadir otra reserva', newReservation: 'Nueva reserva',
     openReservation: 'Abrir reserva',
-    copyLink: 'Copiar enlace de la reserva', linkCopied: 'Enlace de la reserva copiado.',
     history: 'Historial de reservas', reservationTitle: 'Reserva de juego', backToPlans: 'Volver a las reservas',
     missing: 'No se ha encontrado esta reserva.', state_planned: 'Programada', state_done: 'Jugada', state_cancelled: 'Cancelada',
     state_unlogged: 'Cita cerrada · partida pendiente de registrar',
@@ -605,6 +604,12 @@ const es: Dict = {
     loading: 'Cargando reserva…', saving: 'Guardando reserva…', remove: 'Cancelar reserva', saved: 'Partida programada.',
     cancelled: 'Reserva cancelada.', loadError: 'No se ha podido cargar la reserva.',
     saveError: 'No se ha podido cambiar la reserva. Inténtalo de nuevo.',
+  },
+  reservationMemory: {
+    copy: 'Copiar enlace de la reserva', copied: 'Enlace de la reserva copiado.', copyError: 'Copia la dirección que aparece debajo.',
+    publish: 'Publicar reserva', publishing: 'Publicando reserva…', republish: 'Actualizar publicación',
+    published: 'Reserva publicada en la memoria central.', pending: 'La publicación está pendiente. Vuelve a publicar para reintentar.',
+    publishError: 'No se ha podido publicar la reserva.',
   },
   orderMemory: {
     copy: 'Copiar dirección de familia', copied: 'Dirección copiada.', copyError: 'Copia la dirección que aparece debajo.',

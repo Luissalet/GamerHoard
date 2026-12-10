@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { colors, font, space } from './theme';
 
 export function MemoryPublication({ kind, publish, address }: {
-  kind: 'activity' | 'journal' | 'collections' | 'orderMemory';
+  kind: 'activity' | 'journal' | 'collections' | 'orderMemory' | 'reservationMemory';
   address?: string;
   publish?: (language: string, requestId: string) => Promise<{ ok: true; uri: string } | { ok: false; queued?: boolean }>;
 }) {

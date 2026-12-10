@@ -9,7 +9,7 @@
 import {
   related, openTarget, relatedScript, RELATED_PATH, OPEN_SUFFIX, SCRIPT_PATH, DEFAULT_LIMIT, MAX_LIMIT,
 } from './hoard-commons/fam-related.js';
-import { sessionAddress } from './session-memory.mjs';
+import { reservationAddress, sessionAddress } from '../mcp/session-ref.mjs';
 import { activityDates } from './activity-memory.mjs';
 import { installOpen } from './hoard-commons/fam-open.js';
 import { AGENDA_PATH, agendaAnswer } from './hoard-link.js';
@@ -120,13 +120,17 @@ export function installGameFamily(app, { library, ask = related, open = openTarg
       res.set('Cache-Control', 'no-store').redirect(302, valid ? page + '/' + id + '?family=' + kind : '/?family=missing');
     });
   }
-  app.get('/open/plan/:id', async (req, res, next) => {
+  const openReservation = async (id, key, res, next) => {
     try {
-      const game = await gameOf(req.params.id);
-      const key = one(req.query.locator);
+      const game = await gameOf(id);
       const selection = typeof key === 'string' && key ? '&' + new URLSearchParams({ reservation: key }) : '';
       res.set('Cache-Control', 'no-store').redirect(302, game ? gamePage(game) + '&section=plan' + selection : '/?family=missing');
     } catch (error) { next(error); }
+  };
+  app.get('/open/plan/:id', (req, res, next) => openReservation(req.params.id, one(req.query.locator), res, next));
+  app.get('/open/reservation/:id', (req, res, next) => {
+    const address = reservationAddress(req.params.id);
+    return openReservation(address?.game, address?.key, res, next);
   });
   app.get(AGENDA_PATH, async (req, res) => {
     const origin = req.protocol + '://' + req.get('host');

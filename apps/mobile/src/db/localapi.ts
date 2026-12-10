@@ -42,6 +42,7 @@ export type ReservationView = {
   scheduled: Reservation[];
   currentKey: string | null;
   familyUri: string | null;
+  publicationUri: string | null;
   played: (SessionReplays & { gameId: string; sessionId: string; playedAt: string; minutes: number; uri: string; planned?: PlayPlan & { key: string } }) | null;
 };
 export const loadReservation = (gameId: number, key?: string) =>
@@ -56,6 +57,11 @@ export const linkSessionToReservation = (gameId: number, session: { sessionId: s
 export const unlinkReservedSession = (gameId: number, key: string, sessionId: string) =>
   request<{ changed: boolean; agendaQueued?: boolean }>('DELETE',
     '/api/games/' + gameId + '/reservation/' + encodeURIComponent(key) + '/session/' + encodeURIComponent(sessionId),
+  );
+
+export const publishReservation = (gameId: number, key: string, language: string, requestId: string) =>
+  request<{ ok: true; uri: string } | { ok: false; queued?: boolean }>(
+    'POST', '/api/games/' + gameId + '/reservation/' + encodeURIComponent(key) + '/memory', { language, requestId },
   );
 
 type CollectionRow = { id: number; title: string; gameIds: string[] };

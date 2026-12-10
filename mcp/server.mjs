@@ -10,7 +10,7 @@ import { readGameMemory, publishGameMemory } from '../server/game-memory.mjs';
 import { watchWish, wishNews } from '../server/wish-watch.mjs';
 import { publishCollection } from '../server/collection-memory.mjs';
 import { changePlanWithAgenda, findTrackedOrder, gameDeliveries, gameFamilyOutputs, groupTrackedPurchases, lastPreparation, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, readTrackedOrderProgress, refreshTrackedOrderReceipts, resumeGameHandoff, sendGameHandoff, sendUpcomingAgenda, trackedGamePurchases, unlinkSessionWithAgenda } from '../server/game-handoffs.mjs';
-import { publishGameSession, readGameSession } from '../server/session-memory.mjs';
+import { publishGameReservation, publishGameSession, readGameSession } from '../server/session-memory.mjs';
 import { publishTrackedOrder } from '../server/order-memory.mjs';
 import { publishPlayActivity } from '../server/activity-memory.mjs';
 import { configure } from '../server/hoard-link.js';
@@ -84,6 +84,9 @@ const tools = [
     id: S, project: object({ uri: S, revision: S, locator: S }, ['uri', 'revision']),
     scope: object({ sphere: S, project: S, world: S }, ['sphere']),
   }, ['id', 'project', 'scope'])],
+  ['gamer_publish_reservation', 'Publicar una reserva concreta con su horario, estado y enlaces en la memoria central.', object({
+    id: S, key: S, language: S, requestId: S,
+  }, ['id', 'key'])],
   ['gamer_reservation', 'Consultar la reserva actual o una anterior por su clave, con su horario y la sesión jugada vinculada.', object({ id: S, key: S }, ['id'])],
   ['gamer_play_plan', 'Consultar la próxima partida reservada para un juego.', object({ id: S }, ['id'])],
   ['gamer_change_play_plan', 'Reservar, cambiar o cancelar una partida. create añade otra reserva y key selecciona una concreta. start es una fecha ISO 8601 con zona horaria. La duración prevista se indica en minutos.', object({
@@ -195,6 +198,7 @@ export async function call(name, a = {}) {
     case 'gamer_play_projects': return playProjects();
     case 'gamer_send_scheduled_agenda': return sendUpcomingAgenda(db, await db.find(a.id), a);
     case 'gamer_send_family_action': return sendGameHandoff(db, await db.find(a.id), a);
+    case 'gamer_publish_reservation': return publishGameReservation(db, a);
     case 'gamer_reservation': return reservationView(await db.find(a.id), a.key);
     case 'gamer_play_plan': return { plan: (await db.find(a.id)).playPlan ?? null };
     case 'gamer_change_play_plan': return changePlanWithAgenda(db, a.id, a.remove ? null : a, { key: a.key, create: a.create });

@@ -587,7 +587,6 @@ const en = {
     seriesExists: 'These weeks are already booked.',
     addAnother: 'Add another reservation', newReservation: 'New reservation',
     openReservation: 'Open reservation',
-    copyLink: 'Copy reservation link', linkCopied: 'Reservation link copied.',
     history: 'Reservation history', reservationTitle: 'Play reservation', backToPlans: 'Back to plans',
     missing: 'This reservation could not be found.', state_planned: 'Planned', state_done: 'Played', state_cancelled: 'Cancelled',
     state_unlogged: 'Appointment closed · session not logged',
@@ -603,6 +602,12 @@ const en = {
     loading: 'Loading play plan…', saving: 'Saving plan…', remove: 'Cancel plan', saved: 'Play session scheduled.',
     cancelled: 'Play plan cancelled.', loadError: 'The play plan could not be loaded.',
     saveError: 'The play plan could not be changed. Try again.',
+  },
+  reservationMemory: {
+    copy: 'Copy reservation link', copied: 'Reservation link copied.', copyError: 'Copy the address below.',
+    publish: 'Publish reservation', publishing: 'Publishing reservation…', republish: 'Update publication',
+    published: 'Reservation published in central memory.', pending: 'Publication is pending. Publish again to retry.',
+    publishError: 'The reservation could not be published.',
   },
   orderMemory: {
     copy: 'Copy family address', copied: 'Address copied.', copyError: 'Copy the address below.',

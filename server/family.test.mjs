@@ -125,7 +125,7 @@ function hubResolve(t, cases) {
 }
 
 test('the declared pattern is valid for the Hub and a game URI resolves to the open route', (t) => {
-  const kinds = ['game', 'catalog-game', 'studio', 'list', 'activity', 'session', 'purchase', 'plan'];
+  const kinds = ['game', 'catalog-game', 'studio', 'list', 'activity', 'session', 'purchase', 'plan', 'reservation'];
   const open = manifest['x-family'].open;
   assert.deepEqual(open.filter((item) => !item.path.includes('{locator}')), kinds.map((kind) => ({
     uri: 'hoard://gamerhoard/' + kind + '/{id}', path: '/open/' + kind + '/{id}',
@@ -138,6 +138,7 @@ test('the declared pattern is valid for the Hub and a game URI resolves to the o
     ['hoard://gamerhoard/purchase/fiction', '/open/purchase/fiction'],
     ['hoard://gamerhoard/plan/g_1a2b', '/open/plan/g_1a2b'],
     ['hoard://gamerhoard/plan/g_1a2b#closed-slot', '/open/plan/g_1a2b?locator=closed-slot'],
+    ['hoard://gamerhoard/reservation/fiction', '/open/reservation/fiction'],
     ...kinds.slice(1, 4).map((kind) => ['hoard://gamerhoard/' + kind + '/1', '/open/' + kind + '/1']),
   ];
   const answer = hubResolve(t, [...cases.map(([uri]) => [uri, null]), ['hoard://gamerhoard/dlc/s1', null]]);
@@ -1454,6 +1455,42 @@ test('unlinking a played session reopens its appointment and preserves the recor
   }
   assert.deepEqual(writes.map((row) => row.state), ['planned', 'done', 'planned']);
   assert.ok(writes.every((row) => row.key === key));
+});
+
+test('publishing a reservation keeps its exact address and refreshes the session and family links', async () => {
+  const { json: { game: chosen } } = await call('POST', '/api/games', { title: 'Fictional Published Reservation' });
+  const endpoint = '/api/games/' + chosen.tvdbId;
+  await call('POST', endpoint + '/play-plan/series', {
+    plans: [2, 9].map((day) => ({ start: '2039-10-0' + day + 'T20:00:00Z', minutes: 45 })),
+  });
+  const [, selected] = (await call('GET', endpoint + '/reservation')).json.scheduled;
+  const path = endpoint + '/reservation/' + selected.key + '/memory';
+  const captured = [];
+  hub.tools.mopple_remember = ({ item }) => {
+    captured.push(item);
+    return { ok: true, item: { uri: item.uri } };
+  };
+  const initial = (await call('POST', path, { language: 'es' })).json;
+  assert.equal(initial.ok, true);
+  assert.match(initial.uri, /^hoard:\/\/gamerhoard\/reservation\/[\w-]+$/);
+  assert.equal(captured[0].meta.state, 'planned');
+  const open = await call('GET', new URL(initial.uri).pathname.replace('/reservation/', '/open/reservation/'));
+  assert.equal(new URL(open.location, 'http://fixture').searchParams.get('reservation'), selected.key);
+
+  const project = { uri: 'hoard://atlas/project/fictional', revision: '1' };
+  const scope = { sphere: 'personal' };
+  const prepared = { uri: 'hoard://silver/battle/fictional-published', locator: 'singles', revision: '1' };
+  hub.tools.prepare_game_session = (args) => ({ status: 'done', request_id: args.request_id, result: prepared });
+  await call('POST', endpoint + '/family-actions', { action: 'prepare', reservationKey: selected.key, format: 'singles', project, scope });
+  const sessionId = 'fictional-published-session';
+  await call('POST', endpoint + '/sessions', { sessionId, planKey: selected.key, minutes: 30, playedAt: selected.start });
+  const { json: played } = await call('GET', '/api/sessions/entry?' + new URLSearchParams({ game: chosen.id, session: sessionId }));
+  assert.deepEqual(await callMcp('gamer_publish_reservation', { id: chosen.id, key: selected.key, language: 'en' }), initial);
+  assert.equal(captured.length, 2);
+  assert.equal(captured[1].meta.state, 'done');
+  assert.equal(captured[1].meta.session, played.familyUri);
+  assert.deepEqual(captured[1].meta.prepared, prepared);
+  assert.match(captured[1].text, /fictional-published#singles/);
 });
 
 test('filtering by replays counts matching sessions before paginating the diary', async () => {
