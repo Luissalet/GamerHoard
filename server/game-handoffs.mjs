@@ -39,6 +39,21 @@ export function gameDeliveries(game) {
   return (game.familySends ?? []).map(deliveryView).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
+export function trackedGamePurchases(games) {
+  return games.flatMap((game) => {
+    const confirmed = new Map((game.familySends ?? [])
+      .filter((entry) => entry.action === 'purchase' && entry.response?.status === 'done')
+      .map((entry) => [entry.key, deliveryView(entry)]));
+    return (game.familyOutputs ?? []).filter((output) => output.action === 'purchase').map((output) => {
+      const delivery = confirmed.get(output.key);
+      return {
+        key: output.key, gameId: game.id, title: game.title, orderRef: output.orderRef, result: output.result,
+        requestId: delivery?.requestId, quantity: delivery?.quantity, updatedAt: delivery?.updatedAt,
+      };
+    });
+  }).sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''));
+}
+
 export function pendingGameDeliveries(games) {
   return games.flatMap((game) => gameDeliveries(game)
     .filter((entry) => entry.status === 'pending' || (entry.status === 'failed' && entry.retryable))

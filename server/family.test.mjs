@@ -890,6 +890,38 @@ test('changing order quantity keeps the purchase line and destination identity',
   assert.equal(deliveries.find((row) => row.requestId === second.request_id).quantity, 5);
 });
 
+test('tracked purchases lists the latest confirmed quantity for each order regardless of wishes', async () => {
+  const { json: { game: bought } } = await call('POST', '/api/games', { title: 'Fictional Parcel Game' });
+  const { json: { game: another } } = await call('POST', '/api/games', { title: 'Fictional Second Parcel' });
+  const project = { uri: 'hoard://atlas/project/fictional', revision: '1' };
+  const scope = { sphere: 'personal' };
+  hub.tools.track_purchase_lines = (args) => args.payload.order_ref === 'unconfirmed-parcel'
+    ? { status: 'pending', request_id: args.request_id, job_id: 'invented-parcel' }
+    : { status: 'done', request_id: args.request_id,
+      result: { uri: 'hoard://hermes/shipment/' + args.payload.order_ref, locator: 'lines', revision: '2' } };
+  const send = async (target, orderRef, quantity) => (await call('POST', '/api/games/' + target.tvdbId + '/family-actions', {
+    action: 'purchase', orderRef, currency: 'EUR', quantity, project, scope,
+  })).json;
+  await call('PUT', '/api/games/' + bought.tvdbId + '/wish', { wish: { targetPrice: 18, currency: 'EUR' } });
+  await send(bought, 'unit-parcel', 2);
+  const updated = await send(bought, 'unit-parcel', 5);
+  await send(another, 'other-parcel', 3);
+  await send(another, 'unconfirmed-parcel', 8);
+  await call('PUT', '/api/games/' + bought.tvdbId + '/wish', { wish: null });
+  const { json: { purchases } } = await call('GET', '/api/purchases/tracked');
+  const self = purchases.filter((row) => row.gameId === bought.id);
+  assert.equal(self.length, 1);
+  assert.equal(self[0].quantity, 5);
+  assert.equal(self[0].orderRef, 'unit-parcel');
+  assert.equal(self[0].requestId, updated.request_id);
+  assert.deepEqual(self[0].result, updated.result);
+  assert.deepEqual(purchases.filter((row) => row.gameId === another.id).map((row) => row.orderRef), ['other-parcel']);
+  const { purchases: agent } = await callMcp('gamer_tracked_purchases');
+  const { tvdbId, ...withoutWebId } = self[0];
+  assert.equal(tvdbId, bought.tvdbId);
+  assert.deepEqual(agent.find((row) => row.gameId === bought.id), withoutWebId);
+});
+
 test('purchase progress reads partial receipts for the original game line', async () => {
   const { id, tvdbId } = game;
   const endpoint = '/api/games/' + tvdbId;
