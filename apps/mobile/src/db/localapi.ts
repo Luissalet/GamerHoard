@@ -106,6 +106,8 @@ export const loadOrderReceipt = (order: string) =>
   request<({ ok: true } & OrderReceipt) | { ok: false }>(
     'GET', '/api/purchases/receipt?' + new URLSearchParams({ order }),
   );
+export const refreshOrderReceipts = (orderKeys: string[]) =>
+  request<{ receipts: { key: string; ok: boolean }[] }>('POST', '/api/purchases/receipts', { orderKeys });
 export const loadPendingFamilySends = () =>
   request<{ deliveries: (GameDelivery & { gameId: string; title: string; tvdbId: number })[] }>('GET', '/api/family-actions/pending');
 export type GameOutput = { key: string; action: GameHandoff; result: FamilyRef; orderRef?: string; start?: string };

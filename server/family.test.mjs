@@ -1004,6 +1004,41 @@ test('the tracked list keeps the last receipt through a failed provider check', 
   assert.equal(hub.calls.filter((entry) => entry.tool === 'shipment_purchase_lines').length, 2);
 });
 
+test('refreshing visible receipts checks each shipment once and keeps successful results when one fails', async () => {
+  const uri = (name) => 'hoard://hermes/shipment/' + name;
+  const result = (name) => ({ uri: uri(name), revision: '1' });
+  const output = (name, currency) => ({
+    action: 'purchase', key: 'purchase:' + currency + ':' + name, orderRef: name, result: result(name),
+  });
+  await call('POST', '/api/import', { format: 'gamerhoard-library', version: 1, games: [
+    { title: 'Fictional Batch First', rawgId: 585011, familyOutputs: [output('batch-multi', 'EUR'), output('batch-failed', 'EUR')] },
+    { title: 'Fictional Batch Second', rawgId: 585012, familyOutputs: [output('batch-multi', 'USD'), output('batch-unselected', 'EUR')] },
+  ] });
+  const { json: { orders } } = await call('GET', '/api/purchases/tracked');
+  const shared = orders.filter((order) => order.result.uri === uri('batch-multi'));
+  const failed = orders.find((order) => order.result.uri === uri('batch-failed'));
+  const untouched = orders.find((order) => order.result.uri === uri('batch-unselected'));
+  const lines = shared.map((order) => ({ line_id: order.lines[0].gameId, quantity: 3, received: 2, pending: 1 }));
+  hub.tools.shipment_purchase_lines = ({ shipment }) => shipment === 'batch-failed'
+    ? { __error: { status: 503, error: 'invented provider unavailable' } }
+    : { order: { lines } };
+  const { json: { receipts } } = await call('POST', '/api/purchases/receipts', {
+    orderKeys: [...shared.map((order) => order.key), failed.key, shared[0].key],
+  });
+  assert.equal(receipts.filter((entry) => entry.ok).length, 2);
+  assert.deepEqual(receipts.find((entry) => entry.key === failed.key), { key: failed.key, ok: false });
+  assert.equal(receipts.find((entry) => entry.key === shared[0].key).lines.length, 1);
+  const queried = () => hub.calls.filter((entry) => entry.tool === 'shipment_purchase_lines').map((entry) => entry.arguments.shipment);
+  assert.deepEqual(queried().sort(), ['batch-failed', 'batch-multi']);
+  const { orders: stored } = await callMcp('gamer_tracked_purchases');
+  assert.equal(stored.find((entry) => entry.key === shared[0].key).receipt.lines[0].pending, 1);
+  assert.equal(stored.find((entry) => entry.key === untouched.key).receipt, undefined);
+  const agent = await callMcp('gamer_refresh_order_receipts', { orderKeys: [shared[1].key] });
+  assert.equal(agent.receipts[0].ok, true);
+  assert.equal(agent.receipts[0].key, shared[1].key);
+  assert.equal(queried().length, 3);
+});
+
 test('purchase progress reads partial receipts for the original game line', async () => {
   const { id, tvdbId } = game;
   const endpoint = '/api/games/' + tvdbId;

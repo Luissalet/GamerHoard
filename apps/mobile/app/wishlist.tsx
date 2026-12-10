@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { familyWeb } from '../src/FamilyRelated';
-import { loadTrackedPurchases, loadWishlist } from '../src/db/localapi';
+import { loadTrackedPurchases, loadWishlist, refreshOrderReceipts } from '../src/db/localapi';
 import { PurchaseProgress } from '../src/PurchaseProgress';
 import { colors, font, radius, space } from '../src/theme';
 import { useQuery } from '../src/useData';
@@ -80,6 +80,10 @@ function TrackedPurchases() {
   const { t, i18n } = useTranslation();
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshError, setRefreshError] = useState(false);
+  const [refreshSummary, setRefreshSummary] = useState<{ updated: number; failed: number }>();
+  const [failedOrders, setFailedOrders] = useState<string[]>([]);
   const { data, loading, error } = useQuery(loadTrackedPurchases, [attempt]);
   const format = new Intl.NumberFormat(i18n.language);
   const normalize = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
@@ -87,6 +91,19 @@ function TrackedPurchases() {
   const orders = data?.orders ?? [];
   const visible = term ? orders.filter((order) => normalize(order.orderRef ?? order.result.locator ?? order.result.uri).includes(term)
     || order.lines.some((line) => normalize(line.title).includes(term))) : orders;
+  const refreshVisible = async () => {
+    setRefreshing(true);
+    setRefreshError(false);
+    setRefreshSummary(undefined);
+    try {
+      const { receipts } = await refreshOrderReceipts(visible.map((order) => order.key));
+      const failed = receipts.filter((entry) => !entry.ok).map((entry) => entry.key);
+      setFailedOrders(failed);
+      setRefreshSummary({ failed: failed.length, updated: receipts.length - failed.length });
+      setAttempt((n) => n + 1);
+    } catch { setRefreshError(true); }
+    finally { setRefreshing(false); }
+  };
   return (
     <View testID="tracked-purchases" style={s.purchases}>
       {loading ? <ActivityIndicator accessibilityLabel={t('wish.loadingPurchases')} color={colors.accent} /> : null}
@@ -114,6 +131,13 @@ function TrackedPurchases() {
       {orders.length > 0 && visible.length === 0 ? (
         <Text accessibilityLiveRegion="polite" style={font.muted}>{t('wish.noMatchingPurchases')}</Text>
       ) : null}
+      {visible.length ? (
+        <Pressable accessibilityRole="button" disabled={refreshing} style={s.action} onPress={() => void refreshVisible()}>
+          <Text style={s.link}>{t(refreshing ? 'wish.refreshingReceipts' : 'wish.refreshReceipts')}</Text>
+        </Pressable>
+      ) : null}
+      {refreshSummary ? <Text style={font.muted} accessibilityLiveRegion="polite">{t('wish.receiptRefreshSummary', refreshSummary)}</Text> : null}
+      {refreshError ? <Text style={font.muted} accessibilityRole="alert">{t('wish.receiptRefreshError')}</Text> : null}
       {visible.map((order) => (
         <View key={order.key} testID="tracked-purchase" style={[s.item, s.purchase]}>
           {order.lines.length > 1 ? (
@@ -136,8 +160,12 @@ function TrackedPurchases() {
               </Pressable>
             </View>
           ))}
+          {failedOrders.includes(order.key) ? <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.purchaseError')}</Text> : null}
           <PurchaseProgress orderKey={order.key} showGameNames={order.lines.length > 1} destination={order.result}
-            receipt={order.receipt} onReceipt={() => setAttempt((n) => n + 1)} />
+            receipt={order.receipt} onReceipt={() => {
+              setFailedOrders((keys) => keys.filter((key) => key !== order.key));
+              setAttempt((n) => n + 1);
+            }} />
         </View>
       ))}
     </View>

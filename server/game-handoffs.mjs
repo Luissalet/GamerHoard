@@ -83,14 +83,35 @@ function orderReceipt(order, lines, checkedAt) {
 }
 
 export async function readTrackedOrderProgress(library, orderKey) {
-  const order = groupTrackedPurchases(trackedGamePurchases(await library.games())).find((candidate) => candidate.key === orderKey);
-  if (!order) return { ok: false };
-  const checkedAt = new Date().toISOString();
-  const lines = await shipmentLines(order.result.uri);
-  if (!lines) return { ok: false };
-  const receipt = orderReceipt(order, lines, checkedAt);
-  await library.saveOrderReceipts([{ key: orderKey, checkedAt, lines: receipt.lines }]);
+  const { receipts: [found] } = await refreshTrackedOrderReceipts(library, [orderKey]);
+  if (!found) return { ok: false };
+  const { key, ...receipt } = found;
   return receipt;
+}
+
+export async function refreshTrackedOrderReceipts(library, orderKeys) {
+  const selected = orderKeys == null ? null : new Set(orderKeys);
+  const orders = groupTrackedPurchases(trackedGamePurchases(await library.games()));
+  const byShipment = new Map();
+  for (const order of orders) {
+    if (selected && !selected.has(order.key)) continue;
+    const uri = order.result.uri;
+    if (!byShipment.has(uri)) byShipment.set(uri, []);
+    byShipment.get(uri).push(order);
+  }
+  const receipts = [];
+  const shipments = [...byShipment];
+  const concurrentLookups = 4;
+  for (let index = 0; index < shipments.length; index += concurrentLookups) {
+    const checked = await Promise.all(shipments.slice(index, index + concurrentLookups).map(async ([uri, related]) => {
+      const checkedAt = new Date().toISOString();
+      const lines = await shipmentLines(uri).catch(() => null);
+      return related.map((order) => ({ key: order.key, ...(lines ? orderReceipt(order, lines, checkedAt) : { ok: false }) }));
+    }));
+    receipts.push(...checked.flat());
+  }
+  await library.saveOrderReceipts(receipts.filter((receipt) => receipt.ok));
+  return { receipts };
 }
 
 export function pendingGameDeliveries(games) {
