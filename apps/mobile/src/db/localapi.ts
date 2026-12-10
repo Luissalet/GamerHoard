@@ -127,7 +127,7 @@ export const sendGameAction = (gameId: number, action: GameHandoff, project: Pla
   format: string; orderRef: string; currency: string; quantity?: number; reservationKey?: string;
   additionalLines?: { gameId: string; quantity: number }[];
 }) =>
-  request<{ status: 'done' | 'pending' | 'failed'; code?: string }>('POST', '/api/games/' + gameId + '/family-actions',
+  request<{ status: 'done' | 'pending' | 'failed'; code?: string; request_id?: string }>('POST', '/api/games/' + gameId + '/family-actions',
     { action, project: project.ref, scope: project.scope, ...fields });
 
 export type GameWish = { targetPrice: number | null; currency: string; url: string; watchId?: string };

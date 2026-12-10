@@ -32,7 +32,8 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
   useEffect(() => {
     if (showForm && focusPurchase) orderInput.current?.focus();
   }, [showForm, focusPurchase]);
-  const [currency, setCurrency] = useState('');
+  const [currencyDraft, setCurrency] = useState<string>();
+  const currency = currencyDraft ?? outputsQuery.data?.currency ?? 'EUR';
   const [units, setUnits] = useState('1');
   const [addingGames, setAddingGames] = useState(false);
   const [gameQuery, setGameQuery] = useState('');
@@ -47,6 +48,7 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
   const [busy, setBusy] = useState<GameHandoff>();
   const pending = useRef(false);
   const [status, setStatus] = useState<'done' | 'pending' | 'failed' | 'unavailable' | 'openError' | 'lookup_unavailable'>();
+  const [purchaseLink, setPurchaseLink] = useState<{ purchase: string; delivery: string }>();
   const activeProjects = projectsQuery.data?.ok ? projectsQuery.data.projects : undefined;
   const projects = savedProject && !activeProjects?.some((entry) => entry.ref.uri === savedProject.ref.uri)
     ? [...(activeProjects ?? []), savedProject] : activeProjects;
@@ -64,10 +66,6 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
   useEffect(() => {
     if (visible && purchase?.key && purchasePanel.current) focusSection(purchasePanel.current);
   }, [visible, purchase?.key]);
-  useEffect(() => {
-    if (!purchaseKey && outputsQuery.data?.currency) setCurrency(outputsQuery.data.currency);
-  }, [purchaseKey, outputsQuery.data?.currency]);
-
   const openCompose = () => {
     if (purchase) {
       const context = purchase.purchaseContext;
@@ -85,6 +83,7 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
     pending.current = true;
     setBusy(action);
     setStatus(undefined);
+    setPurchaseLink(undefined);
     try {
       const result = await sendGameAction(gameId, action, project, {
         format, orderRef, currency, quantity, reservationKey: selectedKey,
@@ -92,6 +91,11 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
       });
       setStatus(result.code === 'lookup_unavailable' ? 'lookup_unavailable'
         : result.code === 'tool_missing' || result.code === 'app_missing' ? 'unavailable' : result.status);
+      if (action === 'purchase' && result.status === 'done') {
+        setPurchaseLink({ purchase: 'purchase:' + currency.trim().toUpperCase() + ':' + orderRef.trim(), delivery: '' });
+      } else if (action === 'purchase' && result.status === 'pending' && result.request_id) {
+        setPurchaseLink({ purchase: '', delivery: result.request_id });
+      }
     } catch { setStatus('failed'); }
     finally {
       pending.current = false;
@@ -179,7 +183,8 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
                   <View style={s.row}>
                     <TextInput ref={orderInput} value={orderRef} onChangeText={setOrderRef} style={s.input} accessibilityLabel={t('handoffs.order')}
                       placeholder={t('handoffs.order')} placeholderTextColor={colors.textMuted} />
-                    <TextInput value={currency} onChangeText={setCurrency} style={s.currency} accessibilityLabel={t('handoffs.currency')}
+                    <TextInput value={currency} onChangeText={setCurrency} onFocus={() => setCurrency((value) => value ?? currency)}
+                      style={s.currency} accessibilityLabel={t('handoffs.currency')}
                       placeholder={t('handoffs.currency')} placeholderTextColor={colors.textMuted} autoCapitalize="characters" />
                     <TextInput value={units} onChangeText={setUnits} style={s.currency} accessibilityLabel={t('handoffs.quantity')}
                       placeholder={t('handoffs.quantity')} placeholderTextColor={colors.textMuted} inputMode="decimal" />
@@ -241,6 +246,14 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
             </React.Fragment>
           ))}
           {status && status !== 'openError' ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('handoffs.' + status)}</Text> : null}
+          {purchaseLink ? (
+            <Pressable accessibilityRole="link" style={s.button} onPress={() => {
+              if (purchaseLink.purchase && purchaseLink.purchase === purchaseKey && purchasePanel.current) focusSection(purchasePanel.current);
+              else router.setParams({ section: 'purchase', reservation: '', ...purchaseLink });
+            }}>
+              <Text style={s.action}>{t(purchaseLink.purchase ? 'handoffs.viewConfirmedOrder' : 'handoffs.viewPendingOrder')}</Text>
+            </Pressable>
+          ) : null}
           <GameDeliveryLog gameId={gameId} deliveryId={purchaseKey ? undefined : deliveryId}
             onResume={() => setOutputVersion((value) => value + 1)} deliveries={deliveries} />
         </>

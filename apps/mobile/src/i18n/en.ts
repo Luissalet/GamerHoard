@@ -562,6 +562,7 @@ const en = {
     removeOrderGameLabel: 'Remove', orderGamesError: 'The games could not be loaded.',
     loadingOrderGames: 'Finding games…', noOrderGames: 'No more games match the search.',
     editOrder: 'Edit tracking', savedProject: 'Project used for this order',
+    viewConfirmedOrder: 'View confirmed order', viewPendingOrder: 'View pending delivery',
     fromWish: 'Track from wishlist',
     quantity: 'Quantity', ordered: 'Ordered: {{quantity}}',
     order: 'Order reference', currency: 'Currency', sending: 'Sending…',
