@@ -1,7 +1,7 @@
 # GamerHoard — Living Knowledge Graph
 
 > Auto-generated map of the codebase. Regenerate with `node docs/knowledge-graph/generate.mjs`.
-> Last generated: **2026-10-12T04:22:16.289Z**
+> Last generated: **2026-12-10T09:47:45.433Z**
 
 Open **`graph.html`** in a browser for the interactive, clickable version. This file is the readable companion.
 
@@ -17,13 +17,13 @@ GamerHoard is a **local, single-user video-game library**: a web app served by `
 
 | Metric | Count |
 | --- | --- |
-| Screens (routes) | 9 |
+| Screens (routes) | 33 |
 | Layouts / special files | 4 |
-| Source modules | 38 |
+| Source modules | 96 |
 | DataSource methods | 58 |
 | External APIs | 4 |
-| Languages (i18n) | 2 (176 keys) |
-| Graph nodes / edges | 57 / 127 |
+| Languages (i18n) | 2 (822 keys) |
+| Graph nodes / edges | 195 / 448 |
 
 ## Architecture
 
@@ -32,7 +32,7 @@ GamerHoard is a **local, single-user video-game library**: a web app served by `
 flowchart TD
   User([User])
   Faustus([Faustus · MCP + copilot])
-  subgraph UI["UI · Expo Router (9 screens)"]
+  subgraph UI["UI · Expo Router (33 screens)"]
     Tabs["(tabs): Games · Explore · Profile"]
     Detail["Game page · stats · history · import · settings"]
     Cop["window.hoardCopilot"]
@@ -75,14 +75,38 @@ File-based routing under `apps/mobile/app/`. `(tabs)` is a layout group (not par
 | Route | File | What it is |
 | --- | --- | --- |
 | `/` | `(tabs)/index.tsx` |  |
+| `/account` | `account.tsx` |  |
+| `/badges` | `badges.tsx` |  |
+| `/blocked` | `blocked.tsx` |  |
+| `/calendar` | `calendar.tsx` |  |
+| `/collections` | `collections.tsx` |  |
+| `/company/[id]` | `company/[id].tsx` |  |
+| `/discover/[kind]/[id]` | `discover/[kind]/[id].tsx` |  |
+| `/donate` | `donate.tsx` |  |
+| `/episode/[key]` | `episode/[key].tsx` | Legacy episode route from the Watch Hoard base. |
 | `/explore` | `(tabs)/explore.tsx` |  |
+| `/follows` | `follows.tsx` |  |
+| `/guidelines` | `guidelines.tsx` |  |
 | `/history` | `history.tsx` |  |
 | `/import` | `import.tsx` |  |
+| `/import-steam-account` | `import-steam-account.tsx` |  |
+| `/journal` | `journal.tsx` |  |
 | `/language` | `language.tsx` |  |
+| `/list/[id]` | `list/[id].tsx` |  |
+| `/moderation` | `moderation.tsx` |  |
+| `/movie/[id]` | `movie/[id].tsx` | Legacy movie route from the Watch Hoard base. |
+| `/movies` | `(tabs)/movies.tsx` |  |
+| `/notifications` | `notifications.tsx` |  |
+| `/person/[id]` | `person/[id].tsx` |  |
 | `/profile` | `(tabs)/profile.tsx` |  |
+| `/requests` | `requests.tsx` |  |
+| `/reset-password` | `reset-password.tsx` |  |
 | `/settings` | `settings.tsx` |  |
 | `/show/[id]` | `show/[id].tsx` |  |
 | `/stats` | `stats.tsx` |  |
+| `/tvtime-comments` | `tvtime-comments.tsx` |  |
+| `/u/[handle]` | `u/[handle].tsx` |  |
+| `/wishlist` | `wishlist.tsx` |  |
 
 ## Source modules by area
 
@@ -96,8 +120,28 @@ File-based routing under `apps/mobile/app/`. `(tabs)` is a layout group (not par
 | `db/localapi.ts` | Local web data source: the browser talks to server/index.mjs, which reads and writes the same library file as the Faustus MCP tools (~/.gamerhoard/library.json). |
 | `db/localapiMap.ts` | Pure mapping between the library JSON served by server/index.mjs and the rows the screens use. |
 | `db/memory.ts` | Web / SSR fallback: same DataSource contract, backed by the seed JSON held in memory. |
-| `db/schema.ts` | Local (on-device) SQLite schema used by the native app (see ./index.ts). |
+| `db/schema.ts` | Local (on-device) SQLite schema — a pragmatic mirror of the Postgres schema in supabase/migrations. |
+| `db/supabase.ts` |  |
 | `db/types.ts` |  |
+
+### Auth & session (`src/auth/`)
+
+| Module | Purpose |
+| --- | --- |
+| `auth/AuthFlow.tsx` |  |
+| `auth/AuthScreen.tsx` |  |
+| `auth/Landing.tsx` |  |
+| `auth/session.tsx` |  |
+| `auth/Suspended.tsx` |  |
+
+### In-app importer (`src/import/`)
+
+| Module | Purpose |
+| --- | --- |
+| `import/csv.ts` | Small RFC4180-ish CSV parser (quotes only open at field start, like csv-parse's relax mode). |
+| `import/parse.ts` | In-app port of packages/importer/src/parse.ts — same logic, but reads the CSVs from an in-memory map (basename → text) extracted from the user's GDPR zip. |
+| `import/seed.ts` | In-app port of packages/importer/src/seed.ts + stats.ts — builds the Seed the data sources load, straight from the parsed export (no TMDB required; posters and genres are backfilled lazily by the a… |
+| `import/zip.ts` | Minimal ZIP reader for the TV Time GDPR export — zero dependencies. |
 
 ### Feature logic (`src/*.ts`) — RAWG, Steam, copilot, ratings, stats…
 
@@ -110,14 +154,22 @@ File-based routing under `apps/mobile/app/`. `(tabs)` is a layout group (not par
 | `data.ts` | Domain types (mirror the Postgres schema) + demo data. |
 | `dates.ts` | Date-only helpers with LOCAL-day semantics. |
 | `export.ts` |  |
+| `familyOpen.ts` |  |
 | `genres.ts` | Library genre support: id<->name maps (localized) + lazy TMDB backfill of the `genres` column (comma-joined TMDB genre ids; '' = resolved but none/unknown). |
 | `img.ts` | Placeholder poster while the real TMDB artwork loads/backfills: a neutral dark tile with the title's initial. |
+| `moderation.ts` | Moderation & safety client (cloud only): user blocks, content reports, staff actions, account deletion. |
+| `notifications.ts` | In-app announcements shown under the bell icon. |
 | `posterSweep.ts` | One-shot bulk poster/genre resolver for freshly imported libraries. |
 | `pwa.ts` | PWA install support. The `beforeinstallprompt` event fires ONCE early in the page life (Chromium only), so this module is imported for its side effect from _layout and stashes the event for the Set… |
 | `ratings.ts` | External ratings, visible in the app (not just links). |
 | `rawg.ts` | GamerHoard game-metadata client — reads from the RAWG Video Games Database (https://rawg.io/apidocs). |
+| `sessionTimer.ts` |  |
+| `social.ts` |  |
+| `sourceGame.ts` |  |
 | `statsCard.ts` | Shareable stats card — renders a branded 1080x1350 PNG on an offscreen canvas (web only) and hands it to the Web Share API, falling back to a download. |
 | `steam.ts` | Steam import for the local app. |
+| `steamCloud.ts` | Steam import for GamerHoard. |
+| `supabase.ts` |  |
 | `theme.ts` | GamerHoard design tokens — dark, cover-forward, cyan + violet accents (gaming vibe). |
 | `tmdb.ts` | Compatibility shim. GamerHoard reads game data from RAWG; the real implementation lives in ./rawg.ts. This file keeps the historical import path (`../src/tmdb`) working so screens that haven't been… |
 | `useData.ts` |  |
@@ -126,20 +178,49 @@ File-based routing under `apps/mobile/app/`. `(tabs)` is a layout group (not par
 
 | Module | Purpose |
 | --- | --- |
+| `ActiveTimers.tsx` |  |
 | `components.tsx` |  |
 | `detail.tsx` | Shared building blocks for the game-detail screen (GamerHoard). |
 | `DragScrollView.tsx` |  |
+| `FamilyRelated.tsx` |  |
 | `Fireworks.tsx` |  |
+| `FriendsFeed.tsx` |  |
 | `GameActionsModal.tsx` |  |
+| `GameDeliveryLog.tsx` |  |
+| `GameGoals.tsx` |  |
+| `GameGuides.tsx` |  |
+| `GameHandoffs.tsx` |  |
+| `GameMemory.tsx` |  |
+| `GameResources.tsx` |  |
+| `ListPickerModal.tsx` |  |
+| `MemoryPublication.tsx` |  |
 | `NextGameModal.tsx` |  |
+| `NotificationBell.tsx` |  |
+| `PendingFamilySends.tsx` |  |
+| `PlayActivity.tsx` |  |
+| `PlayAgenda.tsx` |  |
+| `PlayPlanEditor.tsx` |  |
+| `PlayQueue.tsx` |  |
+| `PurchaseProgress.tsx` |  |
+| `ReplayLinks.tsx` |  |
+| `ReportSheet.tsx` |  |
+| `ReservationDestinationLink.tsx` |  |
+| `ReviewsSection.tsx` |  |
 | `SessionsCard.tsx` |  |
+| `SessionTimerControls.tsx` |  |
+| `ShareButton.tsx` |  |
 | `Skeleton.tsx` |  |
+| `SteamAchievementsCard.tsx` |  |
+| `WishEditor.tsx` |  |
 
 ### Low-level libs (`src/lib/`)
 
 | Module | Purpose |
 | --- | --- |
+| `lib/authStorage.ts` |  |
 | `lib/backend.ts` | Single source of truth for which DataSource is active. |
+| `lib/backendMode.ts` |  |
+| `lib/supabase.ts` |  |
 
 ### Internationalization (`src/i18n/`)
 
@@ -149,36 +230,57 @@ File-based routing under `apps/mobile/app/`. `(tabs)` is a layout group (not par
 | `i18n/es.ts` | Spanish translations. Typed as `Dict` (the shape of en.ts) so tsc flags any missing OR extra key versus English — this is our "nothing left behind" guard. |
 | `i18n/index.ts` | i18next setup for GamerHoard. |
 
+### Shared package (`packages/core`)
+
+| Module | Purpose |
+| --- | --- |
+| `core/src/index.ts` | Shared domain types + helpers used by the app, importer, and (future) API. |
+
+### CLI importer (`packages/importer`)
+
+| Module | Purpose |
+| --- | --- |
+| `importer/src/db.ts` | Upsert resolved catalog + a user's tracking into Supabase (service-role). |
+| `importer/src/enrich.ts` | Enrich a seed with poster art. |
+| `importer/src/meta.ts` | Enrich shows with TMDB status + total episodes + genres + network (for categories & stats). |
+| `importer/src/parse.ts` |  |
+| `importer/src/push.ts` | Push a local seed.json into the cloud app_* tables (0003) for one user. |
+| `importer/src/run.ts` | Watch Hoard importer CLI. |
+| `importer/src/seed.ts` | Build a compact, on-device seed from a TV Time export — no cloud, no TMDB required. |
+| `importer/src/stats.ts` |  |
+| `importer/src/tmdb.ts` | Minimal TMDB client. Resolves TheTVDB ids and movie titles -> TMDB posters/metadata. Auth: TMDB v4 read token (TMDB_ACCESS_TOKEN) or v3 key (TMDB_API_KEY). Disk-cached. |
+| `importer/src/types.ts` | Normalized shapes the importer produces from a TV Time GDPR export. |
+
 ## The data contract (`DataSource`)
 
 Every method must exist in all three backends. Coverage below is auto-checked against `local.ts` / `localapi.ts` / `memory.ts`. A `—` means the method looks missing in that backend — usually a bug or a deliberate no-op worth confirming.
 
-Entity/row types: `Profile`, `ShowRow`, `RecentRow`, `GameSession`, `MovieRow`, `ReviewRow`, `BadgeRow`, `ListRow`, `ListItemRow`, `AddShow`, `AddMovie`, `SteamGame`.
+Entity/row types: `Profile`, `ShowRow`, `RecentRow`, `SessionReplays`, `SteamAchievement`, `SteamAchievements`, `MovieRow`, `ReviewRow`, `BadgeRow`, `ListRow`, `ListItemRow`, `AddShow`, `AddMovie`, `SteamGame`.
 
 **Lifecycle & import**
 
 | Method | Local | LocalApi | Memory |
 | --- | --- | --- | --- |
 | `ready` | ✅ | ✅ | ✅ |
-| `clearData` | ✅ | ✅ | ✅ |
-| `reimport` | ✅ | ✅ | ✅ |
+| `clearData` | ✅ | — | ✅ |
+| `reimport` | ✅ | — | ✅ |
 | `importData` | ✅ | ✅ | ✅ |
 
 **Reads — library**
 
 | Method | Local | LocalApi | Memory |
 | --- | --- | --- | --- |
-| `getProfile` | ✅ | ✅ | ✅ |
+| `getProfile` | ✅ | — | ✅ |
 | `getContinueWatching` | ✅ | ✅ | ✅ |
 | `getShows` | ✅ | ✅ | ✅ |
 | `getShowById` | ✅ | ✅ | ✅ |
-| `getMovies` | ✅ | ✅ | ✅ |
-| `getUpcomingMovies` | ✅ | ✅ | ✅ |
-| `getMovieByUuid` | ✅ | ✅ | ✅ |
-| `getReviews` | ✅ | ✅ | ✅ |
-| `getBadges` | ✅ | ✅ | ✅ |
+| `getMovies` | ✅ | — | ✅ |
+| `getUpcomingMovies` | ✅ | — | ✅ |
+| `getMovieByUuid` | ✅ | — | ✅ |
+| `getReviews` | ✅ | — | ✅ |
+| `getBadges` | ✅ | — | ✅ |
 | `getFavorites` | ✅ | ✅ | ✅ |
-| `getFavoriteMovies` | ✅ | ✅ | ✅ |
+| `getFavoriteMovies` | ✅ | — | ✅ |
 | `getRecent` | ✅ | ✅ | ✅ |
 
 **Lists**
@@ -188,7 +290,7 @@ Entity/row types: `Profile`, `ShowRow`, `RecentRow`, `GameSession`, `MovieRow`, 
 | `getLists` | ✅ | ✅ | ✅ |
 | `getListById` | ✅ | ✅ | ✅ |
 | `getListItems` | ✅ | ✅ | ✅ |
-| `createList` | ✅ | ✅ | ✅ |
+| `createList` | ✅ | — | ✅ |
 | `renameList` | ✅ | ✅ | ✅ |
 | `deleteList` | ✅ | ✅ | ✅ |
 | `addToList` | ✅ | ✅ | ✅ |
@@ -198,7 +300,7 @@ Entity/row types: `Profile`, `ShowRow`, `RecentRow`, `GameSession`, `MovieRow`, 
 
 | Method | Local | LocalApi | Memory |
 | --- | --- | --- | --- |
-| `logRecent` | ✅ | ✅ | ✅ |
+| `logRecent` | ✅ | — | ✅ |
 | `setShowState` | ✅ | ✅ | ✅ |
 | `markWatched` | ✅ | ✅ | ✅ |
 | `setProgress` | ✅ | ✅ | ✅ |
@@ -211,7 +313,7 @@ Entity/row types: `Profile`, `ShowRow`, `RecentRow`, `GameSession`, `MovieRow`, 
 
 | Method | Local | LocalApi | Memory |
 | --- | --- | --- | --- |
-| `rewatchMovie` | ✅ | ✅ | ✅ |
+| `rewatchMovie` | ✅ | — | ✅ |
 | `rewatchEpisode` | ✅ | ✅ | ✅ |
 | `getEpisodeRewatches` | ✅ | ✅ | ✅ |
 
@@ -220,12 +322,12 @@ Entity/row types: `Profile`, `ShowRow`, `RecentRow`, `GameSession`, `MovieRow`, 
 | Method | Local | LocalApi | Memory |
 | --- | --- | --- | --- |
 | `addShow` | ✅ | ✅ | ✅ |
-| `addMovie` | ✅ | ✅ | ✅ |
-| `setMovieWatched` | ✅ | ✅ | ✅ |
+| `addMovie` | ✅ | — | ✅ |
+| `setMovieWatched` | ✅ | — | ✅ |
 | `removeShow` | ✅ | ✅ | ✅ |
-| `removeMovie` | ✅ | ✅ | ✅ |
+| `removeMovie` | ✅ | — | ✅ |
 | `isShowInLibrary` | ✅ | ✅ | ✅ |
-| `isMovieInLibrary` | ✅ | ✅ | ✅ |
+| `isMovieInLibrary` | ✅ | — | ✅ |
 
 **Metadata & posters**
 
@@ -234,12 +336,12 @@ Entity/row types: `Profile`, `ShowRow`, `RecentRow`, `GameSession`, `MovieRow`, 
 | `setShowMeta` | ✅ | ✅ | ✅ |
 | `setShowPoster` | ✅ | ✅ | ✅ |
 | `setShowGenres` | ✅ | ✅ | ✅ |
-| `setMoviePoster` | ✅ | ✅ | ✅ |
-| `setMovieGenres` | ✅ | ✅ | ✅ |
-| `setMovieReleaseDate` | ✅ | ✅ | ✅ |
-| `setMovieTmdbId` | ✅ | ✅ | ✅ |
-| `getUncheckedPendientes` | ✅ | ✅ | ✅ |
-| `markMovieChecked` | ✅ | ✅ | ✅ |
+| `setMoviePoster` | ✅ | — | ✅ |
+| `setMovieGenres` | ✅ | — | ✅ |
+| `setMovieReleaseDate` | ✅ | — | ✅ |
+| `setMovieTmdbId` | ✅ | — | ✅ |
+| `getUncheckedPendientes` | ✅ | — | ✅ |
+| `markMovieChecked` | ✅ | — | ✅ |
 
 **Games — platforms · Steam · rating · notes**
 
@@ -256,20 +358,20 @@ Entity/row types: `Profile`, `ShowRow`, `RecentRow`, `GameSession`, `MovieRow`, 
 | Method | Local | LocalApi | Memory |
 | --- | --- | --- | --- |
 | `setShowFavorite` | ✅ | ✅ | ✅ |
-| `setMovieFavorite` | ✅ | ✅ | ✅ |
+| `setMovieFavorite` | ✅ | — | ✅ |
 
 ## External APIs
 
 | API | Host | Key? | Used by (modules) | Purpose |
 | --- | --- | --- | --- | --- |
 | RAWG | `api.rawg.io` | key | `rawg.ts` | Primary game metadata: games, DLCs, genres, platforms, stores (where to play), Metacritic, screenshots, similar. Free key. Cached (mem + disk, 24h). |
-| Steam | `steampowered.com` | key | `import.tsx`, `steam.ts` | Library import (owned games + playtime). Web: the local server makes the calls (no CORS in the browser); native: direct. The Web API key is typed per import and never written to the library file. Also store links + CDN header images. |
+| Steam | `steampowered.com` | key | `import-steam-account.tsx`, `import.tsx`, `steam.ts`, `steamCloud.ts` | Library import (owned games + playtime). Web: the local server makes the calls (no CORS in the browser); native: direct. The Web API key is typed per import and never written to the library file. Also store links + CDN header images. |
 | Local server (REST) | `127.0.0.1:5207` | keyless | `copilot.ts`, `db/localapi.ts`, `db/localapiMap.ts`, `export.ts`, `rawg.ts`, `steam.ts` | server/app.mjs: REST over the shared library file (same file as the MCP tools), RAWG proxy that keeps the key server-side, Steam import, Faustus copilot relay. |
-| TMDB (legacy) | `image.tmdb.org` | key |  | Vestigial from the original tracker. src/tmdb.ts is a shim re-exporting rawg.ts. |
+| TMDB (legacy) | `image.tmdb.org` | key | `mod:packages/core/src/index.ts`, `mod:packages/importer/src/tmdb.ts` | Vestigial from the original tracker. src/tmdb.ts is a shim re-exporting rawg.ts. |
 
 ## i18n & configuration
 
-Languages: en (176 keys), es (176 keys). Default English; EN is the source of truth — other locales are typed against it so `tsc` catches missing keys. Add strings in `src/i18n/{en,es}.ts` and reference them with the t() helper.
+Languages: en (822 keys), es (822 keys). Default English; EN is the source of truth — other locales are typed against it so `tsc` catches missing keys. Add strings in `src/i18n/{en,es}.ts` and reference them with the t() helper.
 
 Environment variables (names only; see `.env.example`): `EXPO_PUBLIC_BACKEND`, `EXPO_PUBLIC_RAWG_KEY`.
 
@@ -308,7 +410,7 @@ Environment variables (names only; see `.env.example`): `EXPO_PUBLIC_BACKEND`, `
 > Edit this file freely; `generate.mjs` injects it verbatim into `MAP.md`.
 
 ### North star & positioning
-GamerHoard is a **local, single-user video-game library**. One JSON file (`~/.gamerhoard/library.json`) is shared by a web app (served by `server/index.mjs`), the Faustus MCP tools (`mcp/server.mjs`) and, separately, a native Expo app with its own SQLite. No accounts, no cloud, no public site. Metadata comes from **RAWG**; the hero import is your **Steam** library. User docs: `README.md` / `README.es.md`; REST and copilot routes: `docs/API.md`; product tour (Spanish): `GAMERHOARD.md`.
+GamerHoard is a **local, single-user video-game library**. One JSON file (`~/.gamerhoard/library.json`) is shared by a web app (served by `server/index.mjs`), the Faustus MCP tools (`mcp/server.mjs`) and, separately, a native Expo app with its own SQLite. Shared mode opens without login; historical optional cloud mode is retained and public deployment is unchanged. Metadata comes from **RAWG**; the hero import is your **Steam** library. User docs: `README.md` / `README.es.md`; REST and copilot routes: `docs/API.md`; product tour (Spanish): `GAMERHOARD.md`.
 
 ### Inherited names, new semantics — the thing that trips everyone up
 The client began as an older series tracker and **kept its schema/method names** with game meaning. Internalise this map or every grep result will mislead you:
@@ -346,7 +448,7 @@ Read-only, in-flight deduped, two-tier cache (memory → AsyncStorage/IndexedDB,
 `window.hoardCopilot` (`src/copilot.ts`) is installed from the root layout (web only). Pure builders live in `src/copilotContext.ts`; mounted screens register what they show (visible games, unsaved form fields) with `useCopilotView` (`src/copilotRegistry.ts`). `onTurnEnd` and `hoard:copilot-turn-end` call `refreshAllQueries()` (debounced) so lists refresh without remounting forms. The launcher, the relay routes and the injection come from `server/hoard-commons` (vendored family helpers).
 
 ### Landmines
-- **Three backends, one contract.** Any `DataSource` method must exist in `local.ts`, `localapi.ts` and `memory.ts`. The coverage table in `MAP.md` catches a miss.
+- **Four data sources, one contract.** Any `DataSource` method must exist in `local.ts`, `localapi.ts`, `memory.ts` and `supabase.ts`. The coverage table in `MAP.md` catches a miss.
 - **One library file, two processes.** Only `mcp/library.mjs` touches it; both processes re-read it when mtime/size changes. REST calls are serialised.
 - **Web vs native split.** `src/db/index.ts` vs `src/db/index.web.ts` keep `expo-sqlite` out of the web bundle. Never import `./local` from web code.
 - **Real `node_modules` for the web build.** A junction to another checkout makes `expo export` write asset paths outside `dist`.

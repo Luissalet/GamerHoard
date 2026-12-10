@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-10-12T04:22:16.289Z",
+  "generatedAt": "2026-12-10T09:47:45.433Z",
   "repo": "GamerHoard",
   "stats": {
-    "routes": 9,
+    "routes": 33,
     "layouts": 4,
-    "modules": 38,
+    "modules": 96,
     "methods": 58,
-    "migrations": 0,
-    "tables": 0,
+    "migrations": 14,
+    "tables": 41,
     "apis": 4,
-    "functions": 0,
-    "edges": 127,
+    "functions": 1,
+    "edges": 448,
     "languages": 2,
-    "i18nKeys": 176
+    "i18nKeys": 822
   },
   "nodes": [
     {
@@ -33,7 +33,7 @@
       "host": "steampowered.com",
       "keyless": false,
       "desc": "Library import (owned games + playtime). Web: the local server makes the calls (no CORS in the browser); native: direct. The Web API key is typed per import and never written to the library file. Also store links + CDN header images.",
-      "deg": 2
+      "deg": 4
     },
     {
       "id": "api:localserver",
@@ -53,7 +53,7 @@
       "host": "image.tmdb.org",
       "keyless": false,
       "desc": "Vestigial from the original tracker. src/tmdb.ts is a shim re-exporting rawg.ts.",
-      "deg": 0
+      "deg": 2
     },
     {
       "id": "route:(tabs)/explore.tsx",
@@ -65,9 +65,9 @@
       "url": "/explore",
       "group": "tabs",
       "dynamic": false,
-      "loc": 372,
+      "loc": 461,
       "desc": "",
-      "deg": 6
+      "deg": 10
     },
     {
       "id": "route:(tabs)/index.tsx",
@@ -79,9 +79,23 @@
       "url": "/",
       "group": "tabs",
       "dynamic": false,
-      "loc": 389,
+      "loc": 555,
       "desc": "",
-      "deg": 11
+      "deg": 18
+    },
+    {
+      "id": "route:(tabs)/movies.tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/movies",
+      "file": "apps/mobile/app/(tabs)/movies.tsx",
+      "url": "/movies",
+      "group": "tabs",
+      "dynamic": false,
+      "loc": 263,
+      "desc": "",
+      "deg": 8
     },
     {
       "id": "route:(tabs)/profile.tsx",
@@ -93,9 +107,9 @@
       "url": "/profile",
       "group": "tabs",
       "dynamic": false,
-      "loc": 150,
+      "loc": 172,
       "desc": "",
-      "deg": 7
+      "deg": 11
     },
     {
       "id": "route:(tabs)/_layout.tsx",
@@ -107,7 +121,7 @@
       "url": null,
       "group": "tabs",
       "dynamic": false,
-      "loc": 35,
+      "loc": 37,
       "desc": "",
       "deg": 1
     },
@@ -121,7 +135,7 @@
       "url": null,
       "group": null,
       "dynamic": false,
-      "loc": 31,
+      "loc": 33,
       "desc": "",
       "deg": 0
     },
@@ -140,6 +154,160 @@
       "deg": 1
     },
     {
+      "id": "route:account.tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/account",
+      "file": "apps/mobile/app/account.tsx",
+      "url": "/account",
+      "group": null,
+      "dynamic": false,
+      "loc": 304,
+      "desc": "",
+      "deg": 6
+    },
+    {
+      "id": "route:badges.tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/badges",
+      "file": "apps/mobile/app/badges.tsx",
+      "url": "/badges",
+      "group": null,
+      "dynamic": false,
+      "loc": 57,
+      "desc": "",
+      "deg": 3
+    },
+    {
+      "id": "route:blocked.tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/blocked",
+      "file": "apps/mobile/app/blocked.tsx",
+      "url": "/blocked",
+      "group": null,
+      "dynamic": false,
+      "loc": 77,
+      "desc": "",
+      "deg": 3
+    },
+    {
+      "id": "route:calendar.tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/calendar",
+      "file": "apps/mobile/app/calendar.tsx",
+      "url": "/calendar",
+      "group": null,
+      "dynamic": false,
+      "loc": 197,
+      "desc": "",
+      "deg": 5
+    },
+    {
+      "id": "route:collections.tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/collections",
+      "file": "apps/mobile/app/collections.tsx",
+      "url": "/collections",
+      "group": null,
+      "dynamic": false,
+      "loc": 100,
+      "desc": "",
+      "deg": 5
+    },
+    {
+      "id": "route:company/[id].tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/company/[id]",
+      "file": "apps/mobile/app/company/[id].tsx",
+      "url": "/company/[id]",
+      "group": null,
+      "dynamic": true,
+      "loc": 103,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "route:discover/[kind]/[id].tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/discover/[kind]/[id]",
+      "file": "apps/mobile/app/discover/[kind]/[id].tsx",
+      "url": "/discover/[kind]/[id]",
+      "group": null,
+      "dynamic": true,
+      "loc": 3,
+      "desc": "",
+      "deg": 0
+    },
+    {
+      "id": "route:donate.tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/donate",
+      "file": "apps/mobile/app/donate.tsx",
+      "url": "/donate",
+      "group": null,
+      "dynamic": false,
+      "loc": 33,
+      "desc": "",
+      "deg": 1
+    },
+    {
+      "id": "route:episode/[key].tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/episode/[key]",
+      "file": "apps/mobile/app/episode/[key].tsx",
+      "url": "/episode/[key]",
+      "group": null,
+      "dynamic": true,
+      "loc": 26,
+      "desc": "Legacy episode route from the Watch Hoard base.",
+      "deg": 1
+    },
+    {
+      "id": "route:follows.tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/follows",
+      "file": "apps/mobile/app/follows.tsx",
+      "url": "/follows",
+      "group": null,
+      "dynamic": false,
+      "loc": 66,
+      "desc": "",
+      "deg": 2
+    },
+    {
+      "id": "route:guidelines.tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/guidelines",
+      "file": "apps/mobile/app/guidelines.tsx",
+      "url": "/guidelines",
+      "group": null,
+      "dynamic": false,
+      "loc": 53,
+      "desc": "",
+      "deg": 1
+    },
+    {
       "id": "route:history.tsx",
       "type": "route",
       "kind": "route",
@@ -149,9 +317,23 @@
       "url": "/history",
       "group": null,
       "dynamic": false,
-      "loc": 81,
+      "loc": 120,
       "desc": "",
-      "deg": 5
+      "deg": 7
+    },
+    {
+      "id": "route:import-steam-account.tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/import-steam-account",
+      "file": "apps/mobile/app/import-steam-account.tsx",
+      "url": "/import-steam-account",
+      "group": null,
+      "dynamic": false,
+      "loc": 168,
+      "desc": "",
+      "deg": 3
     },
     {
       "id": "route:import.tsx",
@@ -168,6 +350,20 @@
       "deg": 4
     },
     {
+      "id": "route:journal.tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/journal",
+      "file": "apps/mobile/app/journal.tsx",
+      "url": "/journal",
+      "group": null,
+      "dynamic": false,
+      "loc": 207,
+      "desc": "",
+      "deg": 8
+    },
+    {
       "id": "route:language.tsx",
       "type": "route",
       "kind": "route",
@@ -182,6 +378,104 @@
       "deg": 2
     },
     {
+      "id": "route:list/[id].tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/list/[id]",
+      "file": "apps/mobile/app/list/[id].tsx",
+      "url": "/list/[id]",
+      "group": null,
+      "dynamic": true,
+      "loc": 173,
+      "desc": "",
+      "deg": 8
+    },
+    {
+      "id": "route:moderation.tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/moderation",
+      "file": "apps/mobile/app/moderation.tsx",
+      "url": "/moderation",
+      "group": null,
+      "dynamic": false,
+      "loc": 166,
+      "desc": "",
+      "deg": 3
+    },
+    {
+      "id": "route:movie/[id].tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/movie/[id]",
+      "file": "apps/mobile/app/movie/[id].tsx",
+      "url": "/movie/[id]",
+      "group": null,
+      "dynamic": true,
+      "loc": 26,
+      "desc": "Legacy movie route from the Watch Hoard base.",
+      "deg": 1
+    },
+    {
+      "id": "route:notifications.tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/notifications",
+      "file": "apps/mobile/app/notifications.tsx",
+      "url": "/notifications",
+      "group": null,
+      "dynamic": false,
+      "loc": 88,
+      "desc": "",
+      "deg": 3
+    },
+    {
+      "id": "route:person/[id].tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/person/[id]",
+      "file": "apps/mobile/app/person/[id].tsx",
+      "url": "/person/[id]",
+      "group": null,
+      "dynamic": true,
+      "loc": 122,
+      "desc": "",
+      "deg": 3
+    },
+    {
+      "id": "route:requests.tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/requests",
+      "file": "apps/mobile/app/requests.tsx",
+      "url": "/requests",
+      "group": null,
+      "dynamic": false,
+      "loc": 72,
+      "desc": "",
+      "deg": 2
+    },
+    {
+      "id": "route:reset-password.tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/reset-password",
+      "file": "apps/mobile/app/reset-password.tsx",
+      "url": "/reset-password",
+      "group": null,
+      "dynamic": false,
+      "loc": 99,
+      "desc": "",
+      "deg": 2
+    },
+    {
       "id": "route:settings.tsx",
       "type": "route",
       "kind": "route",
@@ -191,9 +485,9 @@
       "url": "/settings",
       "group": null,
       "dynamic": false,
-      "loc": 85,
+      "loc": 211,
       "desc": "",
-      "deg": 4
+      "deg": 8
     },
     {
       "id": "route:show/[id].tsx",
@@ -205,9 +499,9 @@
       "url": "/show/[id]",
       "group": null,
       "dynamic": true,
-      "loc": 325,
+      "loc": 407,
       "desc": "",
-      "deg": 12
+      "deg": 23
     },
     {
       "id": "route:stats.tsx",
@@ -219,9 +513,51 @@
       "url": "/stats",
       "group": null,
       "dynamic": false,
-      "loc": 170,
+      "loc": 188,
       "desc": "",
-      "deg": 5
+      "deg": 7
+    },
+    {
+      "id": "route:tvtime-comments.tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/tvtime-comments",
+      "file": "apps/mobile/app/tvtime-comments.tsx",
+      "url": "/tvtime-comments",
+      "group": null,
+      "dynamic": false,
+      "loc": 99,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "route:u/[handle].tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/u/[handle]",
+      "file": "apps/mobile/app/u/[handle].tsx",
+      "url": "/u/[handle]",
+      "group": null,
+      "dynamic": true,
+      "loc": 241,
+      "desc": "",
+      "deg": 6
+    },
+    {
+      "id": "route:wishlist.tsx",
+      "type": "route",
+      "kind": "route",
+      "area": "route",
+      "label": "/wishlist",
+      "file": "apps/mobile/app/wishlist.tsx",
+      "url": "/wishlist",
+      "group": null,
+      "dynamic": false,
+      "loc": 241,
+      "desc": "",
+      "deg": 6
     },
     {
       "id": "route:_layout.tsx",
@@ -233,7 +569,67 @@
       "url": null,
       "group": null,
       "dynamic": false,
-      "loc": 47,
+      "loc": 69,
+      "desc": "",
+      "deg": 10
+    },
+    {
+      "id": "mod:apps/mobile/src/ActiveTimers.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "ActiveTimers.tsx",
+      "file": "apps/mobile/src/ActiveTimers.tsx",
+      "loc": 80,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/auth/AuthFlow.tsx",
+      "type": "module",
+      "area": "auth",
+      "label": "auth/AuthFlow.tsx",
+      "file": "apps/mobile/src/auth/AuthFlow.tsx",
+      "loc": 23,
+      "desc": "",
+      "deg": 5
+    },
+    {
+      "id": "mod:apps/mobile/src/auth/AuthScreen.tsx",
+      "type": "module",
+      "area": "auth",
+      "label": "auth/AuthScreen.tsx",
+      "file": "apps/mobile/src/auth/AuthScreen.tsx",
+      "loc": 326,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/auth/Landing.tsx",
+      "type": "module",
+      "area": "auth",
+      "label": "auth/Landing.tsx",
+      "file": "apps/mobile/src/auth/Landing.tsx",
+      "loc": 92,
+      "desc": "",
+      "deg": 2
+    },
+    {
+      "id": "mod:apps/mobile/src/auth/session.tsx",
+      "type": "module",
+      "area": "auth",
+      "label": "auth/session.tsx",
+      "file": "apps/mobile/src/auth/session.tsx",
+      "loc": 149,
+      "desc": "",
+      "deg": 11
+    },
+    {
+      "id": "mod:apps/mobile/src/auth/Suspended.tsx",
+      "type": "module",
+      "area": "auth",
+      "label": "auth/Suspended.tsx",
+      "file": "apps/mobile/src/auth/Suspended.tsx",
+      "loc": 36,
       "desc": "",
       "deg": 4
     },
@@ -263,9 +659,9 @@
       "area": "feature",
       "label": "copilot.ts",
       "file": "apps/mobile/src/copilot.ts",
-      "loc": 50,
+      "loc": 63,
       "desc": "",
-      "deg": 7
+      "deg": 9
     },
     {
       "id": "mod:apps/mobile/src/copilotContext.ts",
@@ -273,9 +669,9 @@
       "area": "feature",
       "label": "copilotContext.ts",
       "file": "apps/mobile/src/copilotContext.ts",
-      "loc": 108,
+      "loc": 119,
       "desc": "Pure context builders for the Faustus copilot (window.hoardCopilot.context).",
-      "deg": 3
+      "deg": 4
     },
     {
       "id": "mod:apps/mobile/src/copilotRegistry.ts",
@@ -285,7 +681,7 @@
       "file": "apps/mobile/src/copilotRegistry.ts",
       "loc": 21,
       "desc": "",
-      "deg": 8
+      "deg": 13
     },
     {
       "id": "mod:apps/mobile/src/data.ts",
@@ -293,7 +689,7 @@
       "area": "feature",
       "label": "data.ts",
       "file": "apps/mobile/src/data.ts",
-      "loc": 43,
+      "loc": 42,
       "desc": "Domain types (mirror the Postgres schema) + demo data.",
       "deg": 0
     },
@@ -305,7 +701,7 @@
       "file": "apps/mobile/src/dates.ts",
       "loc": 40,
       "desc": "Date-only helpers with LOCAL-day semantics.",
-      "deg": 4
+      "deg": 10
     },
     {
       "id": "mod:apps/mobile/src/db/index.ts",
@@ -313,9 +709,9 @@
       "area": "data",
       "label": "db/index.ts",
       "file": "apps/mobile/src/db/index.ts",
-      "loc": 7,
+      "loc": 10,
       "desc": "Native (iOS/Android) data source: on-device SQLite.",
-      "deg": 16
+      "deg": 31
     },
     {
       "id": "mod:apps/mobile/src/db/index.web.ts",
@@ -323,9 +719,9 @@
       "area": "data",
       "label": "db/index.web.ts",
       "file": "apps/mobile/src/db/index.web.ts",
-      "loc": 10,
+      "loc": 13,
       "desc": "Web data source. Never imports ./local (keeps expo-sqlite out of the web bundle). localapi (default) -> the local server and the shared library memory -> browser-only demo data",
-      "deg": 4
+      "deg": 5
     },
     {
       "id": "mod:apps/mobile/src/db/local.ts",
@@ -343,9 +739,9 @@
       "area": "data",
       "label": "db/localapi.ts",
       "file": "apps/mobile/src/db/localapi.ts",
-      "loc": 198,
+      "loc": 426,
       "desc": "Local web data source: the browser talks to server/index.mjs, which reads and writes the same library file as the Faustus MCP tools (~/.gamerhoard/library.json).",
-      "deg": 4
+      "deg": 24
     },
     {
       "id": "mod:apps/mobile/src/db/localapiMap.ts",
@@ -353,9 +749,9 @@
       "area": "data",
       "label": "db/localapiMap.ts",
       "file": "apps/mobile/src/db/localapiMap.ts",
-      "loc": 52,
+      "loc": 65,
       "desc": "Pure mapping between the library JSON served by server/index.mjs and the rows the screens use.",
-      "deg": 6
+      "deg": 8
     },
     {
       "id": "mod:apps/mobile/src/db/memory.ts",
@@ -363,9 +759,9 @@
       "area": "data",
       "label": "db/memory.ts",
       "file": "apps/mobile/src/db/memory.ts",
-      "loc": 350,
+      "loc": 349,
       "desc": "Web / SSR fallback: same DataSource contract, backed by the seed JSON held in memory.",
-      "deg": 3
+      "deg": 4
     },
     {
       "id": "mod:apps/mobile/src/db/schema.ts",
@@ -373,9 +769,19 @@
       "area": "data",
       "label": "db/schema.ts",
       "file": "apps/mobile/src/db/schema.ts",
-      "loc": 50,
-      "desc": "Local (on-device) SQLite schema used by the native app (see ./index.ts).",
+      "loc": 52,
+      "desc": "Local (on-device) SQLite schema — a pragmatic mirror of the Postgres schema in supabase/migrations.",
       "deg": 1
+    },
+    {
+      "id": "mod:apps/mobile/src/db/supabase.ts",
+      "type": "module",
+      "area": "data",
+      "label": "db/supabase.ts",
+      "file": "apps/mobile/src/db/supabase.ts",
+      "loc": 433,
+      "desc": "",
+      "deg": 6
     },
     {
       "id": "mod:apps/mobile/src/db/types.ts",
@@ -383,9 +789,9 @@
       "area": "data",
       "label": "db/types.ts",
       "file": "apps/mobile/src/db/types.ts",
-      "loc": 120,
+      "loc": 135,
       "desc": "",
-      "deg": 6
+      "deg": 13
     },
     {
       "id": "mod:apps/mobile/src/detail.tsx",
@@ -393,9 +799,9 @@
       "area": "ui",
       "label": "detail.tsx",
       "file": "apps/mobile/src/detail.tsx",
-      "loc": 372,
+      "loc": 373,
       "desc": "Shared building blocks for the game-detail screen (GamerHoard).",
-      "deg": 4
+      "deg": 5
     },
     {
       "id": "mod:apps/mobile/src/DragScrollView.tsx",
@@ -413,9 +819,29 @@
       "area": "feature",
       "label": "export.ts",
       "file": "apps/mobile/src/export.ts",
-      "loc": 25,
+      "loc": 39,
       "desc": "",
       "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "module",
+      "area": "feature",
+      "label": "familyOpen.ts",
+      "file": "apps/mobile/src/familyOpen.ts",
+      "loc": 19,
+      "desc": "",
+      "deg": 9
+    },
+    {
+      "id": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "FamilyRelated.tsx",
+      "file": "apps/mobile/src/FamilyRelated.tsx",
+      "loc": 150,
+      "desc": "",
+      "deg": 16
     },
     {
       "id": "mod:apps/mobile/src/Fireworks.tsx",
@@ -424,6 +850,16 @@
       "label": "Fireworks.tsx",
       "file": "apps/mobile/src/Fireworks.tsx",
       "loc": 70,
+      "desc": "",
+      "deg": 3
+    },
+    {
+      "id": "mod:apps/mobile/src/FriendsFeed.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "FriendsFeed.tsx",
+      "file": "apps/mobile/src/FriendsFeed.tsx",
+      "loc": 106,
       "desc": "",
       "deg": 3
     },
@@ -438,6 +874,66 @@
       "deg": 5
     },
     {
+      "id": "mod:apps/mobile/src/GameDeliveryLog.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "GameDeliveryLog.tsx",
+      "file": "apps/mobile/src/GameDeliveryLog.tsx",
+      "loc": 76,
+      "desc": "",
+      "deg": 5
+    },
+    {
+      "id": "mod:apps/mobile/src/GameGoals.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "GameGoals.tsx",
+      "file": "apps/mobile/src/GameGoals.tsx",
+      "loc": 116,
+      "desc": "",
+      "deg": 5
+    },
+    {
+      "id": "mod:apps/mobile/src/GameGuides.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "GameGuides.tsx",
+      "file": "apps/mobile/src/GameGuides.tsx",
+      "loc": 197,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/GameHandoffs.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "GameHandoffs.tsx",
+      "file": "apps/mobile/src/GameHandoffs.tsx",
+      "loc": 322,
+      "desc": "",
+      "deg": 8
+    },
+    {
+      "id": "mod:apps/mobile/src/GameMemory.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "GameMemory.tsx",
+      "file": "apps/mobile/src/GameMemory.tsx",
+      "loc": 100,
+      "desc": "",
+      "deg": 3
+    },
+    {
+      "id": "mod:apps/mobile/src/GameResources.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "GameResources.tsx",
+      "file": "apps/mobile/src/GameResources.tsx",
+      "loc": 130,
+      "desc": "",
+      "deg": 5
+    },
+    {
       "id": "mod:apps/mobile/src/genres.ts",
       "type": "module",
       "area": "feature",
@@ -445,7 +941,7 @@
       "file": "apps/mobile/src/genres.ts",
       "loc": 73,
       "desc": "Library genre support: id<->name maps (localized) + lazy TMDB backfill of the `genres` column (comma-joined TMDB genre ids; '' = resolved but none/unknown).",
-      "deg": 6
+      "deg": 7
     },
     {
       "id": "mod:apps/mobile/src/i18n/en.ts",
@@ -453,7 +949,7 @@
       "area": "i18n",
       "label": "i18n/en.ts",
       "file": "apps/mobile/src/i18n/en.ts",
-      "loc": 223,
+      "loc": 954,
       "desc": "English translations (default language).",
       "deg": 2
     },
@@ -463,7 +959,7 @@
       "area": "i18n",
       "label": "i18n/es.ts",
       "file": "apps/mobile/src/i18n/es.ts",
-      "loc": 224,
+      "loc": 955,
       "desc": "Spanish translations. Typed as `Dict` (the shape of en.ts) so tsc flags any missing OR extra key versus English — this is our \"nothing left behind\" guard.",
       "deg": 2
     },
@@ -473,9 +969,9 @@
       "area": "i18n",
       "label": "i18n/index.ts",
       "file": "apps/mobile/src/i18n/index.ts",
-      "loc": 67,
+      "loc": 70,
       "desc": "i18next setup for GamerHoard.",
-      "deg": 7
+      "deg": 10
     },
     {
       "id": "mod:apps/mobile/src/img.ts",
@@ -485,7 +981,57 @@
       "file": "apps/mobile/src/img.ts",
       "loc": 11,
       "desc": "Placeholder poster while the real TMDB artwork loads/backfills: a neutral dark tile with the title's initial.",
-      "deg": 7
+      "deg": 11
+    },
+    {
+      "id": "mod:apps/mobile/src/import/csv.ts",
+      "type": "module",
+      "area": "import",
+      "label": "import/csv.ts",
+      "file": "apps/mobile/src/import/csv.ts",
+      "loc": 44,
+      "desc": "Small RFC4180-ish CSV parser (quotes only open at field start, like csv-parse's relax mode).",
+      "deg": 1
+    },
+    {
+      "id": "mod:apps/mobile/src/import/parse.ts",
+      "type": "module",
+      "area": "import",
+      "label": "import/parse.ts",
+      "file": "apps/mobile/src/import/parse.ts",
+      "loc": 167,
+      "desc": "In-app port of packages/importer/src/parse.ts — same logic, but reads the CSVs from an in-memory map (basename → text) extracted from the user's GDPR zip.",
+      "deg": 2
+    },
+    {
+      "id": "mod:apps/mobile/src/import/seed.ts",
+      "type": "module",
+      "area": "import",
+      "label": "import/seed.ts",
+      "file": "apps/mobile/src/import/seed.ts",
+      "loc": 122,
+      "desc": "In-app port of packages/importer/src/seed.ts + stats.ts — builds the Seed the data sources load, straight from the parsed export (no TMDB required; posters and genres are backfilled lazily by the a…",
+      "deg": 1
+    },
+    {
+      "id": "mod:apps/mobile/src/import/zip.ts",
+      "type": "module",
+      "area": "import",
+      "label": "import/zip.ts",
+      "file": "apps/mobile/src/import/zip.ts",
+      "loc": 64,
+      "desc": "Minimal ZIP reader for the TV Time GDPR export — zero dependencies.",
+      "deg": 0
+    },
+    {
+      "id": "mod:apps/mobile/src/lib/authStorage.ts",
+      "type": "module",
+      "area": "lib",
+      "label": "lib/authStorage.ts",
+      "file": "apps/mobile/src/lib/authStorage.ts",
+      "loc": 96,
+      "desc": "",
+      "deg": 3
     },
     {
       "id": "mod:apps/mobile/src/lib/backend.ts",
@@ -493,9 +1039,59 @@
       "area": "lib",
       "label": "lib/backend.ts",
       "file": "apps/mobile/src/lib/backend.ts",
-      "loc": 14,
+      "loc": 27,
       "desc": "Single source of truth for which DataSource is active.",
-      "deg": 5
+      "deg": 15
+    },
+    {
+      "id": "mod:apps/mobile/src/lib/backendMode.ts",
+      "type": "module",
+      "area": "lib",
+      "label": "lib/backendMode.ts",
+      "file": "apps/mobile/src/lib/backendMode.ts",
+      "loc": 10,
+      "desc": "",
+      "deg": 1
+    },
+    {
+      "id": "mod:apps/mobile/src/lib/supabase.ts",
+      "type": "module",
+      "area": "lib",
+      "label": "lib/supabase.ts",
+      "file": "apps/mobile/src/lib/supabase.ts",
+      "loc": 54,
+      "desc": "",
+      "deg": 9
+    },
+    {
+      "id": "mod:apps/mobile/src/ListPickerModal.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "ListPickerModal.tsx",
+      "file": "apps/mobile/src/ListPickerModal.tsx",
+      "loc": 147,
+      "desc": "",
+      "deg": 6
+    },
+    {
+      "id": "mod:apps/mobile/src/MemoryPublication.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "MemoryPublication.tsx",
+      "file": "apps/mobile/src/MemoryPublication.tsx",
+      "loc": 66,
+      "desc": "",
+      "deg": 6
+    },
+    {
+      "id": "mod:apps/mobile/src/moderation.ts",
+      "type": "module",
+      "area": "feature",
+      "label": "moderation.ts",
+      "file": "apps/mobile/src/moderation.ts",
+      "loc": 135,
+      "desc": "Moderation & safety client (cloud only): user blocks, content reports, staff actions, account deletion.",
+      "deg": 10
     },
     {
       "id": "mod:apps/mobile/src/NextGameModal.tsx",
@@ -508,6 +1104,76 @@
       "deg": 5
     },
     {
+      "id": "mod:apps/mobile/src/NotificationBell.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "NotificationBell.tsx",
+      "file": "apps/mobile/src/NotificationBell.tsx",
+      "loc": 33,
+      "desc": "",
+      "deg": 6
+    },
+    {
+      "id": "mod:apps/mobile/src/notifications.ts",
+      "type": "module",
+      "area": "feature",
+      "label": "notifications.ts",
+      "file": "apps/mobile/src/notifications.ts",
+      "loc": 89,
+      "desc": "In-app announcements shown under the bell icon.",
+      "deg": 3
+    },
+    {
+      "id": "mod:apps/mobile/src/PendingFamilySends.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "PendingFamilySends.tsx",
+      "file": "apps/mobile/src/PendingFamilySends.tsx",
+      "loc": 45,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/PlayActivity.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "PlayActivity.tsx",
+      "file": "apps/mobile/src/PlayActivity.tsx",
+      "loc": 138,
+      "desc": "",
+      "deg": 6
+    },
+    {
+      "id": "mod:apps/mobile/src/PlayAgenda.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "PlayAgenda.tsx",
+      "file": "apps/mobile/src/PlayAgenda.tsx",
+      "loc": 63,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "PlayPlanEditor.tsx",
+      "file": "apps/mobile/src/PlayPlanEditor.tsx",
+      "loc": 341,
+      "desc": "",
+      "deg": 10
+    },
+    {
+      "id": "mod:apps/mobile/src/PlayQueue.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "PlayQueue.tsx",
+      "file": "apps/mobile/src/PlayQueue.tsx",
+      "loc": 112,
+      "desc": "",
+      "deg": 6
+    },
+    {
       "id": "mod:apps/mobile/src/posterSweep.ts",
       "type": "module",
       "area": "feature",
@@ -516,6 +1182,16 @@
       "loc": 78,
       "desc": "One-shot bulk poster/genre resolver for freshly imported libraries.",
       "deg": 2
+    },
+    {
+      "id": "mod:apps/mobile/src/PurchaseProgress.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "PurchaseProgress.tsx",
+      "file": "apps/mobile/src/PurchaseProgress.tsx",
+      "loc": 80,
+      "desc": "",
+      "deg": 6
     },
     {
       "id": "mod:apps/mobile/src/pwa.ts",
@@ -548,14 +1224,84 @@
       "deg": 6
     },
     {
+      "id": "mod:apps/mobile/src/ReplayLinks.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "ReplayLinks.tsx",
+      "file": "apps/mobile/src/ReplayLinks.tsx",
+      "loc": 37,
+      "desc": "",
+      "deg": 6
+    },
+    {
+      "id": "mod:apps/mobile/src/ReportSheet.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "ReportSheet.tsx",
+      "file": "apps/mobile/src/ReportSheet.tsx",
+      "loc": 94,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/ReservationDestinationLink.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "ReservationDestinationLink.tsx",
+      "file": "apps/mobile/src/ReservationDestinationLink.tsx",
+      "loc": 28,
+      "desc": "",
+      "deg": 5
+    },
+    {
+      "id": "mod:apps/mobile/src/ReviewsSection.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "ReviewsSection.tsx",
+      "file": "apps/mobile/src/ReviewsSection.tsx",
+      "loc": 191,
+      "desc": "",
+      "deg": 4
+    },
+    {
       "id": "mod:apps/mobile/src/SessionsCard.tsx",
       "type": "module",
       "area": "ui",
       "label": "SessionsCard.tsx",
       "file": "apps/mobile/src/SessionsCard.tsx",
-      "loc": 68,
+      "loc": 258,
       "desc": "",
-      "deg": 5
+      "deg": 10
+    },
+    {
+      "id": "mod:apps/mobile/src/sessionTimer.ts",
+      "type": "module",
+      "area": "feature",
+      "label": "sessionTimer.ts",
+      "file": "apps/mobile/src/sessionTimer.ts",
+      "loc": 53,
+      "desc": "",
+      "deg": 2
+    },
+    {
+      "id": "mod:apps/mobile/src/SessionTimerControls.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "SessionTimerControls.tsx",
+      "file": "apps/mobile/src/SessionTimerControls.tsx",
+      "loc": 158,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/ShareButton.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "ShareButton.tsx",
+      "file": "apps/mobile/src/ShareButton.tsx",
+      "loc": 29,
+      "desc": "",
+      "deg": 4
     },
     {
       "id": "mod:apps/mobile/src/Skeleton.tsx",
@@ -564,6 +1310,26 @@
       "label": "Skeleton.tsx",
       "file": "apps/mobile/src/Skeleton.tsx",
       "loc": 51,
+      "desc": "",
+      "deg": 3
+    },
+    {
+      "id": "mod:apps/mobile/src/social.ts",
+      "type": "module",
+      "area": "feature",
+      "label": "social.ts",
+      "file": "apps/mobile/src/social.ts",
+      "loc": 247,
+      "desc": "",
+      "deg": 12
+    },
+    {
+      "id": "mod:apps/mobile/src/sourceGame.ts",
+      "type": "module",
+      "area": "feature",
+      "label": "sourceGame.ts",
+      "file": "apps/mobile/src/sourceGame.ts",
+      "loc": 22,
       "desc": "",
       "deg": 3
     },
@@ -588,6 +1354,36 @@
       "deg": 6
     },
     {
+      "id": "mod:apps/mobile/src/SteamAchievementsCard.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "SteamAchievementsCard.tsx",
+      "file": "apps/mobile/src/SteamAchievementsCard.tsx",
+      "loc": 90,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/steamCloud.ts",
+      "type": "module",
+      "area": "feature",
+      "label": "steamCloud.ts",
+      "file": "apps/mobile/src/steamCloud.ts",
+      "loc": 140,
+      "desc": "Steam import for GamerHoard.",
+      "deg": 5
+    },
+    {
+      "id": "mod:apps/mobile/src/supabase.ts",
+      "type": "module",
+      "area": "feature",
+      "label": "supabase.ts",
+      "file": "apps/mobile/src/supabase.ts",
+      "loc": 7,
+      "desc": "",
+      "deg": 1
+    },
+    {
       "id": "mod:apps/mobile/src/theme.ts",
       "type": "module",
       "area": "feature",
@@ -595,7 +1391,7 @@
       "file": "apps/mobile/src/theme.ts",
       "loc": 25,
       "desc": "GamerHoard design tokens — dark, cover-forward, cyan + violet accents (gaming vibe).",
-      "deg": 20
+      "deg": 73
     },
     {
       "id": "mod:apps/mobile/src/tmdb.ts",
@@ -605,7 +1401,7 @@
       "file": "apps/mobile/src/tmdb.ts",
       "loc": 5,
       "desc": "Compatibility shim. GamerHoard reads game data from RAWG; the real implementation lives in ./rawg.ts. This file keeps the historical import path (`../src/tmdb`) working so screens that haven't been…",
-      "deg": 4
+      "deg": 11
     },
     {
       "id": "mod:apps/mobile/src/useData.ts",
@@ -615,13 +1411,133 @@
       "file": "apps/mobile/src/useData.ts",
       "loc": 33,
       "desc": "",
+      "deg": 25
+    },
+    {
+      "id": "mod:apps/mobile/src/WishEditor.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "WishEditor.tsx",
+      "file": "apps/mobile/src/WishEditor.tsx",
+      "loc": 165,
+      "desc": "",
+      "deg": 5
+    },
+    {
+      "id": "mod:packages/core/src/index.ts",
+      "type": "module",
+      "area": "core",
+      "label": "index.ts",
+      "file": "packages/core/src/index.ts",
+      "loc": 13,
+      "desc": "Shared domain types + helpers used by the app, importer, and (future) API.",
+      "deg": 1
+    },
+    {
+      "id": "mod:packages/importer/src/db.ts",
+      "type": "module",
+      "area": "importer",
+      "label": "db.ts",
+      "file": "packages/importer/src/db.ts",
+      "loc": 27,
+      "desc": "Upsert resolved catalog + a user's tracking into Supabase (service-role).",
+      "deg": 0
+    },
+    {
+      "id": "mod:packages/importer/src/enrich.ts",
+      "type": "module",
+      "area": "importer",
+      "label": "enrich.ts",
+      "file": "packages/importer/src/enrich.ts",
+      "loc": 76,
+      "desc": "Enrich a seed with poster art.",
+      "deg": 2
+    },
+    {
+      "id": "mod:packages/importer/src/meta.ts",
+      "type": "module",
+      "area": "importer",
+      "label": "meta.ts",
+      "file": "packages/importer/src/meta.ts",
+      "loc": 45,
+      "desc": "Enrich shows with TMDB status + total episodes + genres + network (for categories & stats).",
+      "deg": 2
+    },
+    {
+      "id": "mod:packages/importer/src/parse.ts",
+      "type": "module",
+      "area": "importer",
+      "label": "parse.ts",
+      "file": "packages/importer/src/parse.ts",
+      "loc": 182,
+      "desc": "",
+      "deg": 2
+    },
+    {
+      "id": "mod:packages/importer/src/push.ts",
+      "type": "module",
+      "area": "importer",
+      "label": "push.ts",
+      "file": "packages/importer/src/push.ts",
+      "loc": 90,
+      "desc": "Push a local seed.json into the cloud app_* tables (0003) for one user.",
+      "deg": 1
+    },
+    {
+      "id": "mod:packages/importer/src/run.ts",
+      "type": "module",
+      "area": "importer",
+      "label": "run.ts",
+      "file": "packages/importer/src/run.ts",
+      "loc": 125,
+      "desc": "Watch Hoard importer CLI.",
       "deg": 7
+    },
+    {
+      "id": "mod:packages/importer/src/seed.ts",
+      "type": "module",
+      "area": "importer",
+      "label": "seed.ts",
+      "file": "packages/importer/src/seed.ts",
+      "loc": 118,
+      "desc": "Build a compact, on-device seed from a TV Time export — no cloud, no TMDB required.",
+      "deg": 3
+    },
+    {
+      "id": "mod:packages/importer/src/stats.ts",
+      "type": "module",
+      "area": "importer",
+      "label": "stats.ts",
+      "file": "packages/importer/src/stats.ts",
+      "loc": 66,
+      "desc": "",
+      "deg": 3
+    },
+    {
+      "id": "mod:packages/importer/src/tmdb.ts",
+      "type": "module",
+      "area": "importer",
+      "label": "tmdb.ts",
+      "file": "packages/importer/src/tmdb.ts",
+      "loc": 52,
+      "desc": "Minimal TMDB client. Resolves TheTVDB ids and movie titles -> TMDB posters/metadata. Auth: TMDB v4 read token (TMDB_ACCESS_TOKEN) or v3 key (TMDB_API_KEY). Disk-cached.",
+      "deg": 4
+    },
+    {
+      "id": "mod:packages/importer/src/types.ts",
+      "type": "module",
+      "area": "importer",
+      "label": "types.ts",
+      "file": "packages/importer/src/types.ts",
+      "loc": 88,
+      "desc": "Normalized shapes the importer produces from a TV Time GDPR export.",
+      "deg": 3
     },
     {
       "id": "pkg:core",
       "type": "package",
       "area": "core",
-      "label": "@gamerhoard/core",
+      "label": "@watchhoard/core",
       "file": "packages/core",
       "deg": 0
     },
@@ -629,15 +1545,777 @@
       "id": "pkg:importer",
       "type": "package",
       "area": "importer",
-      "label": "@gamerhoard/importer",
+      "label": "@watchhoard/importer",
       "file": "packages/importer",
+      "deg": 0
+    },
+    {
+      "id": "fn:steam-auth",
+      "type": "function",
+      "area": "edge",
+      "label": "steam-auth",
+      "file": "supabase/functions/steam-auth/index.ts",
+      "loc": 177,
+      "desc": "GamerHoard — Steam import backend.",
+      "deg": 1
+    },
+    {
+      "id": "mig:0001_init.sql",
+      "type": "migration",
+      "area": "db",
+      "label": "0001_init.sql",
+      "file": "supabase/migrations/0001_init.sql",
+      "tables": [
+        "profiles",
+        "shows",
+        "seasons",
+        "episodes",
+        "movies",
+        "characters",
+        "follows",
+        "watches",
+        "watchlist",
+        "ratings",
+        "emotion_votes",
+        "character_votes",
+        "comments",
+        "comment_likes",
+        "comment_translations",
+        "lists",
+        "list_items",
+        "friendships",
+        "activities",
+        "badge_awards",
+        "notifications",
+        "where_to_watch_votes",
+        "profile_settings",
+        "import_jobs",
+        "id_map"
+      ],
+      "funcs": [],
+      "policies": 0,
+      "triggers": [],
+      "loc": 311,
+      "deg": 25
+    },
+    {
+      "id": "tbl:profiles",
+      "type": "table",
+      "area": "db",
+      "label": "profiles",
+      "deg": 1
+    },
+    {
+      "id": "tbl:shows",
+      "type": "table",
+      "area": "db",
+      "label": "shows",
+      "deg": 1
+    },
+    {
+      "id": "tbl:seasons",
+      "type": "table",
+      "area": "db",
+      "label": "seasons",
+      "deg": 1
+    },
+    {
+      "id": "tbl:episodes",
+      "type": "table",
+      "area": "db",
+      "label": "episodes",
+      "deg": 1
+    },
+    {
+      "id": "tbl:movies",
+      "type": "table",
+      "area": "db",
+      "label": "movies",
+      "deg": 1
+    },
+    {
+      "id": "tbl:characters",
+      "type": "table",
+      "area": "db",
+      "label": "characters",
+      "deg": 1
+    },
+    {
+      "id": "tbl:follows",
+      "type": "table",
+      "area": "db",
+      "label": "follows",
+      "deg": 1
+    },
+    {
+      "id": "tbl:watches",
+      "type": "table",
+      "area": "db",
+      "label": "watches",
+      "deg": 1
+    },
+    {
+      "id": "tbl:watchlist",
+      "type": "table",
+      "area": "db",
+      "label": "watchlist",
+      "deg": 1
+    },
+    {
+      "id": "tbl:ratings",
+      "type": "table",
+      "area": "db",
+      "label": "ratings",
+      "deg": 1
+    },
+    {
+      "id": "tbl:emotion_votes",
+      "type": "table",
+      "area": "db",
+      "label": "emotion_votes",
+      "deg": 1
+    },
+    {
+      "id": "tbl:character_votes",
+      "type": "table",
+      "area": "db",
+      "label": "character_votes",
+      "deg": 1
+    },
+    {
+      "id": "tbl:comments",
+      "type": "table",
+      "area": "db",
+      "label": "comments",
+      "deg": 1
+    },
+    {
+      "id": "tbl:comment_likes",
+      "type": "table",
+      "area": "db",
+      "label": "comment_likes",
+      "deg": 1
+    },
+    {
+      "id": "tbl:comment_translations",
+      "type": "table",
+      "area": "db",
+      "label": "comment_translations",
+      "deg": 1
+    },
+    {
+      "id": "tbl:lists",
+      "type": "table",
+      "area": "db",
+      "label": "lists",
+      "deg": 1
+    },
+    {
+      "id": "tbl:list_items",
+      "type": "table",
+      "area": "db",
+      "label": "list_items",
+      "deg": 1
+    },
+    {
+      "id": "tbl:friendships",
+      "type": "table",
+      "area": "db",
+      "label": "friendships",
+      "deg": 1
+    },
+    {
+      "id": "tbl:activities",
+      "type": "table",
+      "area": "db",
+      "label": "activities",
+      "deg": 1
+    },
+    {
+      "id": "tbl:badge_awards",
+      "type": "table",
+      "area": "db",
+      "label": "badge_awards",
+      "deg": 1
+    },
+    {
+      "id": "tbl:notifications",
+      "type": "table",
+      "area": "db",
+      "label": "notifications",
+      "deg": 1
+    },
+    {
+      "id": "tbl:where_to_watch_votes",
+      "type": "table",
+      "area": "db",
+      "label": "where_to_watch_votes",
+      "deg": 1
+    },
+    {
+      "id": "tbl:profile_settings",
+      "type": "table",
+      "area": "db",
+      "label": "profile_settings",
+      "deg": 1
+    },
+    {
+      "id": "tbl:import_jobs",
+      "type": "table",
+      "area": "db",
+      "label": "import_jobs",
+      "deg": 1
+    },
+    {
+      "id": "tbl:id_map",
+      "type": "table",
+      "area": "db",
+      "label": "id_map",
+      "deg": 1
+    },
+    {
+      "id": "mig:0002_rls.sql",
+      "type": "migration",
+      "area": "db",
+      "label": "0002_rls.sql",
+      "file": "supabase/migrations/0002_rls.sql",
+      "tables": [],
+      "funcs": [],
+      "policies": 15,
+      "triggers": [],
+      "loc": 64,
+      "deg": 0
+    },
+    {
+      "id": "mig:0003_app_user_data.sql",
+      "type": "migration",
+      "area": "db",
+      "label": "0003_app_user_data.sql",
+      "file": "supabase/migrations/0003_app_user_data.sql",
+      "tables": [
+        "app_profile",
+        "app_shows",
+        "app_ep_state",
+        "app_movies",
+        "app_reviews",
+        "app_badges",
+        "app_lists",
+        "app_recent"
+      ],
+      "funcs": [],
+      "policies": 1,
+      "triggers": [],
+      "loc": 138,
+      "deg": 8
+    },
+    {
+      "id": "tbl:app_profile",
+      "type": "table",
+      "area": "db",
+      "label": "app_profile",
+      "deg": 1
+    },
+    {
+      "id": "tbl:app_shows",
+      "type": "table",
+      "area": "db",
+      "label": "app_shows",
+      "deg": 1
+    },
+    {
+      "id": "tbl:app_ep_state",
+      "type": "table",
+      "area": "db",
+      "label": "app_ep_state",
+      "deg": 1
+    },
+    {
+      "id": "tbl:app_movies",
+      "type": "table",
+      "area": "db",
+      "label": "app_movies",
+      "deg": 1
+    },
+    {
+      "id": "tbl:app_reviews",
+      "type": "table",
+      "area": "db",
+      "label": "app_reviews",
+      "deg": 1
+    },
+    {
+      "id": "tbl:app_badges",
+      "type": "table",
+      "area": "db",
+      "label": "app_badges",
+      "deg": 1
+    },
+    {
+      "id": "tbl:app_lists",
+      "type": "table",
+      "area": "db",
+      "label": "app_lists",
+      "deg": 1
+    },
+    {
+      "id": "tbl:app_recent",
+      "type": "table",
+      "area": "db",
+      "label": "app_recent",
+      "deg": 1
+    },
+    {
+      "id": "mig:0004_accounts.sql",
+      "type": "migration",
+      "area": "db",
+      "label": "0004_accounts.sql",
+      "file": "supabase/migrations/0004_accounts.sql",
+      "tables": [],
+      "funcs": [
+        "is_handle_available",
+        "handle_new_user"
+      ],
+      "policies": 0,
+      "triggers": [
+        "on_auth_user_created"
+      ],
+      "loc": 56,
+      "deg": 0
+    },
+    {
+      "id": "mig:0005_social_graph_and_reviews.sql",
+      "type": "migration",
+      "area": "db",
+      "label": "0005_social_graph_and_reviews.sql",
+      "file": "supabase/migrations/0005_social_graph_and_reviews.sql",
+      "tables": [
+        "user_follows",
+        "content_reviews",
+        "review_likes"
+      ],
+      "funcs": [
+        "follow_user",
+        "unfollow_user",
+        "respond_follow_request",
+        "follow_counts",
+        "bump_review_like"
+      ],
+      "policies": 7,
+      "triggers": [
+        "review_like_count"
+      ],
+      "loc": 145,
+      "deg": 3
+    },
+    {
+      "id": "tbl:user_follows",
+      "type": "table",
+      "area": "db",
+      "label": "user_follows",
+      "deg": 1
+    },
+    {
+      "id": "tbl:content_reviews",
+      "type": "table",
+      "area": "db",
+      "label": "content_reviews",
+      "deg": 1
+    },
+    {
+      "id": "tbl:review_likes",
+      "type": "table",
+      "area": "db",
+      "label": "review_likes",
+      "deg": 1
+    },
+    {
+      "id": "mig:0006_favorites_and_list_items.sql",
+      "type": "migration",
+      "area": "db",
+      "label": "0006_favorites_and_list_items.sql",
+      "file": "supabase/migrations/0006_favorites_and_list_items.sql",
+      "tables": [
+        "app_list_items"
+      ],
+      "funcs": [],
+      "policies": 1,
+      "triggers": [],
+      "loc": 23,
+      "deg": 1
+    },
+    {
+      "id": "tbl:app_list_items",
+      "type": "table",
+      "area": "db",
+      "label": "app_list_items",
+      "deg": 1
+    },
+    {
+      "id": "mig:0007_phase4_social_plus.sql",
+      "type": "migration",
+      "area": "db",
+      "label": "0007_phase4_social_plus.sql",
+      "file": "supabase/migrations/0007_phase4_social_plus.sql",
+      "tables": [
+        "activity_events"
+      ],
+      "funcs": [],
+      "policies": 7,
+      "triggers": [],
+      "loc": 63,
+      "deg": 1
+    },
+    {
+      "id": "tbl:activity_events",
+      "type": "table",
+      "area": "db",
+      "label": "activity_events",
+      "deg": 1
+    },
+    {
+      "id": "mig:0008_movie_rewatch.sql",
+      "type": "migration",
+      "area": "db",
+      "label": "0008_movie_rewatch.sql",
+      "file": "supabase/migrations/0008_movie_rewatch.sql",
+      "tables": [],
+      "funcs": [],
+      "policies": 0,
+      "triggers": [],
+      "loc": 3,
+      "deg": 0
+    },
+    {
+      "id": "mig:0009_recent_entity_and_movie_tmdb.sql",
+      "type": "migration",
+      "area": "db",
+      "label": "0009_recent_entity_and_movie_tmdb.sql",
+      "file": "supabase/migrations/0009_recent_entity_and_movie_tmdb.sql",
+      "tables": [],
+      "funcs": [],
+      "policies": 0,
+      "triggers": [],
+      "loc": 6,
+      "deg": 0
+    },
+    {
+      "id": "mig:0010_episode_rewatch.sql",
+      "type": "migration",
+      "area": "db",
+      "label": "0010_episode_rewatch.sql",
+      "file": "supabase/migrations/0010_episode_rewatch.sql",
+      "tables": [],
+      "funcs": [],
+      "policies": 0,
+      "triggers": [],
+      "loc": 5,
+      "deg": 0
+    },
+    {
+      "id": "mig:0011_announcements.sql",
+      "type": "migration",
+      "area": "db",
+      "label": "0011_announcements.sql",
+      "file": "supabase/migrations/0011_announcements.sql",
+      "tables": [
+        "announcements"
+      ],
+      "funcs": [],
+      "policies": 1,
+      "triggers": [],
+      "loc": 34,
+      "deg": 1
+    },
+    {
+      "id": "tbl:announcements",
+      "type": "table",
+      "area": "db",
+      "label": "announcements",
+      "deg": 1
+    },
+    {
+      "id": "mig:0012_moderation.sql",
+      "type": "migration",
+      "area": "db",
+      "label": "0012_moderation.sql",
+      "file": "supabase/migrations/0012_moderation.sql",
+      "tables": [
+        "user_blocks",
+        "reports"
+      ],
+      "funcs": [
+        "is_staff",
+        "is_banned",
+        "blocked_between",
+        "block_user",
+        "unblock_user",
+        "follow_user",
+        "submit_report",
+        "mod_resolve_report",
+        "mod_set_ban",
+        "admin_set_role",
+        "delete_account"
+      ],
+      "policies": 7,
+      "triggers": [],
+      "loc": 259,
+      "deg": 2
+    },
+    {
+      "id": "tbl:user_blocks",
+      "type": "table",
+      "area": "db",
+      "label": "user_blocks",
+      "deg": 1
+    },
+    {
+      "id": "tbl:reports",
+      "type": "table",
+      "area": "db",
+      "label": "reports",
+      "deg": 1
+    },
+    {
+      "id": "mig:0013_gamerhoard_game_fields.sql",
+      "type": "migration",
+      "area": "db",
+      "label": "0013_gamerhoard_game_fields.sql",
+      "file": "supabase/migrations/0013_gamerhoard_game_fields.sql",
+      "tables": [],
+      "funcs": [],
+      "policies": 0,
+      "triggers": [],
+      "loc": 10,
+      "deg": 0
+    },
+    {
+      "id": "mig:0014_gamerhoard_rating_notes.sql",
+      "type": "migration",
+      "area": "db",
+      "label": "0014_gamerhoard_rating_notes.sql",
+      "file": "supabase/migrations/0014_gamerhoard_rating_notes.sql",
+      "tables": [],
+      "funcs": [],
+      "policies": 0,
+      "triggers": [],
+      "loc": 5,
       "deg": 0
     }
   ],
   "edges": [
     {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:profiles",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:shows",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:seasons",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:episodes",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:movies",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:characters",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:follows",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:watches",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:watchlist",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:ratings",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:emotion_votes",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:character_votes",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:comments",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:comment_likes",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:comment_translations",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:lists",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:list_items",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:friendships",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:activities",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:badge_awards",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:notifications",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:where_to_watch_votes",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:profile_settings",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:import_jobs",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0001_init.sql",
+      "to": "tbl:id_map",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0003_app_user_data.sql",
+      "to": "tbl:app_profile",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0003_app_user_data.sql",
+      "to": "tbl:app_shows",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0003_app_user_data.sql",
+      "to": "tbl:app_ep_state",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0003_app_user_data.sql",
+      "to": "tbl:app_movies",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0003_app_user_data.sql",
+      "to": "tbl:app_reviews",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0003_app_user_data.sql",
+      "to": "tbl:app_badges",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0003_app_user_data.sql",
+      "to": "tbl:app_lists",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0003_app_user_data.sql",
+      "to": "tbl:app_recent",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0005_social_graph_and_reviews.sql",
+      "to": "tbl:user_follows",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0005_social_graph_and_reviews.sql",
+      "to": "tbl:content_reviews",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0005_social_graph_and_reviews.sql",
+      "to": "tbl:review_likes",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0006_favorites_and_list_items.sql",
+      "to": "tbl:app_list_items",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0007_phase4_social_plus.sql",
+      "to": "tbl:activity_events",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0011_announcements.sql",
+      "to": "tbl:announcements",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0012_moderation.sql",
+      "to": "tbl:user_blocks",
+      "type": "defines"
+    },
+    {
+      "from": "mig:0012_moderation.sql",
+      "to": "tbl:reports",
+      "type": "defines"
+    },
+    {
       "from": "route:(tabs)/explore.tsx",
       "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/explore.tsx",
+      "to": "mod:apps/mobile/src/NotificationBell.tsx",
       "type": "imports"
     },
     {
@@ -662,12 +2340,57 @@
     },
     {
       "from": "route:(tabs)/explore.tsx",
+      "to": "mod:apps/mobile/src/lib/backend.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/explore.tsx",
+      "to": "mod:apps/mobile/src/social.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/explore.tsx",
+      "to": "mod:apps/mobile/src/FriendsFeed.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/explore.tsx",
       "to": "mod:apps/mobile/src/Skeleton.tsx",
       "type": "imports"
     },
     {
       "from": "route:(tabs)/index.tsx",
+      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/index.tsx",
+      "to": "mod:apps/mobile/src/PlayQueue.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/index.tsx",
+      "to": "mod:apps/mobile/src/PlayAgenda.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/index.tsx",
+      "to": "mod:apps/mobile/src/PendingFamilySends.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/index.tsx",
+      "to": "mod:apps/mobile/src/ActiveTimers.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/index.tsx",
       "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/index.tsx",
+      "to": "mod:apps/mobile/src/NotificationBell.tsx",
       "type": "imports"
     },
     {
@@ -683,6 +2406,11 @@
     {
       "from": "route:(tabs)/index.tsx",
       "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/index.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
       "type": "imports"
     },
     {
@@ -721,8 +2449,53 @@
       "type": "imports"
     },
     {
+      "from": "route:(tabs)/movies.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/movies.tsx",
+      "to": "mod:apps/mobile/src/NotificationBell.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/movies.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/movies.tsx",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/movies.tsx",
+      "to": "mod:apps/mobile/src/img.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/movies.tsx",
+      "to": "mod:apps/mobile/src/tmdb.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/movies.tsx",
+      "to": "mod:apps/mobile/src/genres.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/movies.tsx",
+      "to": "mod:apps/mobile/src/dates.ts",
+      "type": "imports"
+    },
+    {
       "from": "route:(tabs)/profile.tsx",
       "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/profile.tsx",
+      "to": "mod:apps/mobile/src/NotificationBell.tsx",
       "type": "imports"
     },
     {
@@ -747,6 +2520,21 @@
     },
     {
       "from": "route:(tabs)/profile.tsx",
+      "to": "mod:apps/mobile/src/lib/backend.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/profile.tsx",
+      "to": "mod:apps/mobile/src/auth/session.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/profile.tsx",
+      "to": "mod:apps/mobile/src/social.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/profile.tsx",
       "to": "mod:apps/mobile/src/categories.ts",
       "type": "imports"
     },
@@ -766,6 +2554,161 @@
       "type": "imports"
     },
     {
+      "from": "route:account.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:account.tsx",
+      "to": "mod:apps/mobile/src/auth/session.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:account.tsx",
+      "to": "mod:apps/mobile/src/lib/supabase.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:account.tsx",
+      "to": "mod:apps/mobile/src/moderation.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:account.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:account.tsx",
+      "to": "mod:apps/mobile/src/tmdb.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:badges.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:badges.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:badges.tsx",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:blocked.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:blocked.tsx",
+      "to": "mod:apps/mobile/src/moderation.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:blocked.tsx",
+      "to": "mod:apps/mobile/src/social.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:calendar.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:calendar.tsx",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:calendar.tsx",
+      "to": "mod:apps/mobile/src/img.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:calendar.tsx",
+      "to": "mod:apps/mobile/src/tmdb.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:calendar.tsx",
+      "to": "mod:apps/mobile/src/dates.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:collections.tsx",
+      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:collections.tsx",
+      "to": "mod:apps/mobile/src/copilotRegistry.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:collections.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:collections.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:collections.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:company/[id].tsx",
+      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:company/[id].tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:company/[id].tsx",
+      "to": "mod:apps/mobile/src/tmdb.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:company/[id].tsx",
+      "to": "mod:apps/mobile/src/detail.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:donate.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:episode/[key].tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:follows.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:follows.tsx",
+      "to": "mod:apps/mobile/src/social.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:guidelines.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
       "from": "route:history.tsx",
       "to": "mod:apps/mobile/src/theme.ts",
       "type": "imports"
@@ -773,6 +2716,11 @@
     {
       "from": "route:history.tsx",
       "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:history.tsx",
+      "to": "mod:apps/mobile/src/copilotRegistry.ts",
       "type": "imports"
     },
     {
@@ -789,6 +2737,26 @@
       "from": "route:history.tsx",
       "to": "mod:apps/mobile/src/dates.ts",
       "type": "imports"
+    },
+    {
+      "from": "route:history.tsx",
+      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:import-steam-account.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:import-steam-account.tsx",
+      "to": "mod:apps/mobile/src/steamCloud.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:import-steam-account.tsx",
+      "to": "api:steam",
+      "type": "uses-api"
     },
     {
       "from": "route:import.tsx",
@@ -811,6 +2779,46 @@
       "type": "uses-api"
     },
     {
+      "from": "route:journal.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:journal.tsx",
+      "to": "mod:apps/mobile/src/dates.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:journal.tsx",
+      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:journal.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:journal.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:journal.tsx",
+      "to": "mod:apps/mobile/src/ReservationDestinationLink.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:journal.tsx",
+      "to": "mod:apps/mobile/src/ReplayLinks.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:journal.tsx",
+      "to": "mod:apps/mobile/src/MemoryPublication.tsx",
+      "type": "imports"
+    },
+    {
       "from": "route:language.tsx",
       "to": "mod:apps/mobile/src/theme.ts",
       "type": "imports"
@@ -821,13 +2829,138 @@
       "type": "imports"
     },
     {
+      "from": "route:list/[id].tsx",
+      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:list/[id].tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:list/[id].tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:list/[id].tsx",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:list/[id].tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:list/[id].tsx",
+      "to": "mod:apps/mobile/src/img.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:list/[id].tsx",
+      "to": "mod:apps/mobile/src/copilotRegistry.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:list/[id].tsx",
+      "to": "mod:apps/mobile/src/MemoryPublication.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:moderation.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:moderation.tsx",
+      "to": "mod:apps/mobile/src/auth/session.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:moderation.tsx",
+      "to": "mod:apps/mobile/src/moderation.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:movie/[id].tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:notifications.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:notifications.tsx",
+      "to": "mod:apps/mobile/src/notifications.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:notifications.tsx",
+      "to": "mod:apps/mobile/src/dates.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:person/[id].tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:person/[id].tsx",
+      "to": "mod:apps/mobile/src/tmdb.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:person/[id].tsx",
+      "to": "mod:apps/mobile/src/ShareButton.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:requests.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:requests.tsx",
+      "to": "mod:apps/mobile/src/social.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:reset-password.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:reset-password.tsx",
+      "to": "mod:apps/mobile/src/lib/supabase.ts",
+      "type": "imports"
+    },
+    {
       "from": "route:settings.tsx",
       "to": "mod:apps/mobile/src/theme.ts",
       "type": "imports"
     },
     {
       "from": "route:settings.tsx",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:settings.tsx",
       "to": "mod:apps/mobile/src/export.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:settings.tsx",
+      "to": "mod:apps/mobile/src/lib/backend.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:settings.tsx",
+      "to": "mod:apps/mobile/src/auth/session.tsx",
       "type": "imports"
     },
     {
@@ -838,6 +2971,11 @@
     {
       "from": "route:settings.tsx",
       "to": "mod:apps/mobile/src/pwa.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:settings.tsx",
+      "to": "mod:apps/mobile/src/tmdb.ts",
       "type": "imports"
     },
     {
@@ -887,7 +3025,57 @@
     },
     {
       "from": "route:show/[id].tsx",
+      "to": "mod:apps/mobile/src/WishEditor.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:show/[id].tsx",
+      "to": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:show/[id].tsx",
+      "to": "mod:apps/mobile/src/GameGoals.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:show/[id].tsx",
+      "to": "mod:apps/mobile/src/GameResources.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:show/[id].tsx",
+      "to": "mod:apps/mobile/src/PlayQueue.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:show/[id].tsx",
+      "to": "mod:apps/mobile/src/GameGuides.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:show/[id].tsx",
+      "to": "mod:apps/mobile/src/GameMemory.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:show/[id].tsx",
+      "to": "mod:apps/mobile/src/SteamAchievementsCard.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:show/[id].tsx",
       "to": "mod:apps/mobile/src/copilotRegistry.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:show/[id].tsx",
+      "to": "mod:apps/mobile/src/ShareButton.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:show/[id].tsx",
+      "to": "mod:apps/mobile/src/ListPickerModal.tsx",
       "type": "imports"
     },
     {
@@ -898,6 +3086,11 @@
     {
       "from": "route:show/[id].tsx",
       "to": "mod:apps/mobile/src/categories.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:show/[id].tsx",
+      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
       "type": "imports"
     },
     {
@@ -926,6 +3119,96 @@
       "type": "imports"
     },
     {
+      "from": "route:stats.tsx",
+      "to": "mod:apps/mobile/src/PlayActivity.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:stats.tsx",
+      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:tvtime-comments.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:tvtime-comments.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:tvtime-comments.tsx",
+      "to": "mod:apps/mobile/src/img.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:tvtime-comments.tsx",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:u/[handle].tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:u/[handle].tsx",
+      "to": "mod:apps/mobile/src/social.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:u/[handle].tsx",
+      "to": "mod:apps/mobile/src/auth/session.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:u/[handle].tsx",
+      "to": "mod:apps/mobile/src/ShareButton.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:u/[handle].tsx",
+      "to": "mod:apps/mobile/src/moderation.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:u/[handle].tsx",
+      "to": "mod:apps/mobile/src/ReportSheet.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:wishlist.tsx",
+      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:wishlist.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:wishlist.tsx",
+      "to": "mod:apps/mobile/src/PurchaseProgress.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:wishlist.tsx",
+      "to": "mod:apps/mobile/src/MemoryPublication.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:wishlist.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:wishlist.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
       "from": "route:_layout.tsx",
       "to": "mod:apps/mobile/src/pwa.ts",
       "type": "imports"
@@ -937,12 +3220,127 @@
     },
     {
       "from": "route:_layout.tsx",
+      "to": "mod:apps/mobile/src/auth/session.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:_layout.tsx",
+      "to": "mod:apps/mobile/src/auth/AuthFlow.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:_layout.tsx",
+      "to": "mod:apps/mobile/src/auth/Suspended.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:_layout.tsx",
+      "to": "mod:apps/mobile/src/moderation.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:_layout.tsx",
       "to": "mod:apps/mobile/src/i18n/index.ts",
       "type": "imports"
     },
     {
       "from": "route:_layout.tsx",
       "to": "mod:apps/mobile/src/copilot.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:_layout.tsx",
+      "to": "mod:apps/mobile/src/tmdb.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:_layout.tsx",
+      "to": "mod:apps/mobile/src/lib/backend.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ActiveTimers.tsx",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ActiveTimers.tsx",
+      "to": "mod:apps/mobile/src/sessionTimer.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ActiveTimers.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/auth/AuthFlow.tsx",
+      "to": "mod:apps/mobile/src/auth/Landing.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/auth/AuthFlow.tsx",
+      "to": "mod:apps/mobile/src/auth/AuthScreen.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/auth/AuthFlow.tsx",
+      "to": "mod:apps/mobile/src/lib/backend.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/auth/AuthFlow.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/auth/AuthScreen.tsx",
+      "to": "mod:apps/mobile/src/lib/supabase.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/auth/AuthScreen.tsx",
+      "to": "mod:apps/mobile/src/lib/authStorage.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/auth/AuthScreen.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/auth/Landing.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/auth/session.tsx",
+      "to": "mod:apps/mobile/src/lib/supabase.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/auth/session.tsx",
+      "to": "mod:apps/mobile/src/lib/authStorage.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/auth/session.tsx",
+      "to": "mod:apps/mobile/src/i18n/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/auth/Suspended.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/auth/Suspended.tsx",
+      "to": "mod:apps/mobile/src/auth/session.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/auth/Suspended.tsx",
+      "to": "mod:apps/mobile/src/moderation.ts",
       "type": "imports"
     },
     {
@@ -982,12 +3380,27 @@
     },
     {
       "from": "mod:apps/mobile/src/copilot.ts",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/copilot.ts",
+      "to": "mod:apps/mobile/src/sourceGame.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/copilot.ts",
       "to": "api:localserver",
       "type": "uses-api"
     },
     {
       "from": "mod:apps/mobile/src/copilotContext.ts",
       "to": "mod:apps/mobile/src/db/localapiMap.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/copilotContext.ts",
+      "to": "mod:apps/mobile/src/db/types.ts",
       "type": "imports"
     },
     {
@@ -1003,6 +3416,16 @@
     {
       "from": "mod:apps/mobile/src/db/index.ts",
       "to": "mod:apps/mobile/src/db/local.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/db/index.ts",
+      "to": "mod:apps/mobile/src/db/supabase.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/db/index.ts",
+      "to": "mod:apps/mobile/src/lib/backend.ts",
       "type": "imports"
     },
     {
@@ -1023,6 +3446,11 @@
     {
       "from": "mod:apps/mobile/src/db/index.web.ts",
       "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/db/index.web.ts",
+      "to": "mod:apps/mobile/src/db/supabase.ts",
       "type": "imports"
     },
     {
@@ -1052,6 +3480,11 @@
     },
     {
       "from": "mod:apps/mobile/src/db/localapi.ts",
+      "to": "mod:apps/mobile/src/db/memory.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/db/localapi.ts",
       "to": "api:localserver",
       "type": "uses-api"
     },
@@ -1073,6 +3506,26 @@
     {
       "from": "mod:apps/mobile/src/db/memory.ts",
       "to": "mod:apps/mobile/src/dates.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/db/supabase.ts",
+      "to": "mod:apps/mobile/src/lib/supabase.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/db/supabase.ts",
+      "to": "mod:apps/mobile/src/i18n/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/db/supabase.ts",
+      "to": "mod:apps/mobile/src/dates.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/db/supabase.ts",
+      "to": "mod:apps/mobile/src/db/types.ts",
       "type": "imports"
     },
     {
@@ -1106,6 +3559,21 @@
       "type": "uses-api"
     },
     {
+      "from": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "to": "mod:apps/mobile/src/lib/backend.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "to": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
       "from": "mod:apps/mobile/src/Fireworks.tsx",
       "to": "mod:apps/mobile/src/theme.ts",
       "type": "imports"
@@ -1113,6 +3581,16 @@
     {
       "from": "mod:apps/mobile/src/Fireworks.tsx",
       "to": "mod:apps/mobile/src/i18n/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/FriendsFeed.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/FriendsFeed.tsx",
+      "to": "mod:apps/mobile/src/social.ts",
       "type": "imports"
     },
     {
@@ -1133,6 +3611,126 @@
     {
       "from": "mod:apps/mobile/src/GameActionsModal.tsx",
       "to": "mod:apps/mobile/src/categories.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameDeliveryLog.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameDeliveryLog.tsx",
+      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameDeliveryLog.tsx",
+      "to": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameDeliveryLog.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameGoals.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameGoals.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameGoals.tsx",
+      "to": "mod:apps/mobile/src/copilotRegistry.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameGoals.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameGuides.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameGuides.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameGuides.tsx",
+      "to": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
+      "to": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
+      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
+      "to": "mod:apps/mobile/src/GameDeliveryLog.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
+      "to": "mod:apps/mobile/src/PurchaseProgress.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameMemory.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameMemory.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameResources.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameResources.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameResources.tsx",
+      "to": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameResources.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
       "type": "imports"
     },
     {
@@ -1166,6 +3764,71 @@
       "type": "imports"
     },
     {
+      "from": "mod:apps/mobile/src/import/parse.ts",
+      "to": "mod:apps/mobile/src/import/csv.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/import/seed.ts",
+      "to": "mod:apps/mobile/src/import/parse.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/lib/backend.ts",
+      "to": "mod:apps/mobile/src/lib/backendMode.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/lib/supabase.ts",
+      "to": "mod:apps/mobile/src/lib/authStorage.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/lib/supabase.ts",
+      "to": "mod:apps/mobile/src/lib/backend.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ListPickerModal.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ListPickerModal.tsx",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ListPickerModal.tsx",
+      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ListPickerModal.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ListPickerModal.tsx",
+      "to": "mod:apps/mobile/src/copilotRegistry.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/MemoryPublication.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/moderation.ts",
+      "to": "mod:apps/mobile/src/lib/supabase.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/moderation.ts",
+      "to": "mod:apps/mobile/src/social.ts",
+      "type": "imports"
+    },
+    {
       "from": "mod:apps/mobile/src/NextGameModal.tsx",
       "to": "mod:apps/mobile/src/theme.ts",
       "type": "imports"
@@ -1186,6 +3849,141 @@
       "type": "imports"
     },
     {
+      "from": "mod:apps/mobile/src/NotificationBell.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/NotificationBell.tsx",
+      "to": "mod:apps/mobile/src/notifications.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/notifications.ts",
+      "to": "mod:apps/mobile/src/supabase.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PendingFamilySends.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PendingFamilySends.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PendingFamilySends.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayActivity.tsx",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayActivity.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayActivity.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayActivity.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayActivity.tsx",
+      "to": "mod:apps/mobile/src/MemoryPublication.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayAgenda.tsx",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayAgenda.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayAgenda.tsx",
+      "to": "mod:apps/mobile/src/ReservationDestinationLink.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "to": "mod:apps/mobile/src/db/types.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "to": "mod:apps/mobile/src/dates.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "to": "mod:apps/mobile/src/ReplayLinks.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "to": "mod:apps/mobile/src/SessionTimerControls.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "to": "mod:apps/mobile/src/GameHandoffs.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "to": "mod:apps/mobile/src/MemoryPublication.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayQueue.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayQueue.tsx",
+      "to": "mod:apps/mobile/src/db/localapiMap.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayQueue.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayQueue.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
       "from": "mod:apps/mobile/src/posterSweep.ts",
       "to": "mod:apps/mobile/src/db/index.ts",
       "type": "imports"
@@ -1193,6 +3991,26 @@
     {
       "from": "mod:apps/mobile/src/posterSweep.ts",
       "to": "mod:apps/mobile/src/tmdb.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PurchaseProgress.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PurchaseProgress.tsx",
+      "to": "mod:apps/mobile/src/db/types.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PurchaseProgress.tsx",
+      "to": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PurchaseProgress.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
       "type": "imports"
     },
     {
@@ -1209,6 +4027,71 @@
       "from": "mod:apps/mobile/src/rawg.ts",
       "to": "api:localserver",
       "type": "uses-api"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReplayLinks.tsx",
+      "to": "mod:apps/mobile/src/db/types.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReplayLinks.tsx",
+      "to": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReplayLinks.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReportSheet.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReportSheet.tsx",
+      "to": "mod:apps/mobile/src/moderation.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReservationDestinationLink.tsx",
+      "to": "mod:apps/mobile/src/db/types.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReservationDestinationLink.tsx",
+      "to": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReservationDestinationLink.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReviewsSection.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReviewsSection.tsx",
+      "to": "mod:apps/mobile/src/auth/session.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReviewsSection.tsx",
+      "to": "mod:apps/mobile/src/social.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReviewsSection.tsx",
+      "to": "mod:apps/mobile/src/ReportSheet.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SessionsCard.tsx",
+      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "type": "imports"
     },
     {
       "from": "mod:apps/mobile/src/SessionsCard.tsx",
@@ -1231,8 +4114,68 @@
       "type": "imports"
     },
     {
+      "from": "mod:apps/mobile/src/SessionsCard.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SessionsCard.tsx",
+      "to": "mod:apps/mobile/src/SessionTimerControls.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SessionsCard.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SessionsCard.tsx",
+      "to": "mod:apps/mobile/src/ReplayLinks.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SessionTimerControls.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SessionTimerControls.tsx",
+      "to": "mod:apps/mobile/src/sessionTimer.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ShareButton.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
       "from": "mod:apps/mobile/src/Skeleton.tsx",
       "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/social.ts",
+      "to": "mod:apps/mobile/src/lib/supabase.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/social.ts",
+      "to": "mod:apps/mobile/src/i18n/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/social.ts",
+      "to": "mod:apps/mobile/src/moderation.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/sourceGame.ts",
+      "to": "mod:apps/mobile/src/db/types.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/sourceGame.ts",
+      "to": "mod:apps/mobile/src/db/localapiMap.ts",
       "type": "imports"
     },
     {
@@ -1261,6 +4204,41 @@
       "type": "uses-api"
     },
     {
+      "from": "mod:apps/mobile/src/SteamAchievementsCard.tsx",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SteamAchievementsCard.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SteamAchievementsCard.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/steamCloud.ts",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/steamCloud.ts",
+      "to": "mod:apps/mobile/src/lib/backend.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/steamCloud.ts",
+      "to": "api:steam",
+      "type": "uses-api"
+    },
+    {
+      "from": "mod:apps/mobile/src/steamCloud.ts",
+      "to": "fn:steam-auth",
+      "type": "calls"
+    },
+    {
       "from": "mod:apps/mobile/src/tmdb.ts",
       "to": "mod:apps/mobile/src/rawg.ts",
       "type": "imports"
@@ -1269,6 +4247,101 @@
       "from": "mod:apps/mobile/src/useData.ts",
       "to": "mod:apps/mobile/src/db/index.ts",
       "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/WishEditor.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/WishEditor.tsx",
+      "to": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/WishEditor.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/WishEditor.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:packages/core/src/index.ts",
+      "to": "api:tmdb",
+      "type": "uses-api"
+    },
+    {
+      "from": "mod:packages/importer/src/enrich.ts",
+      "to": "mod:packages/importer/src/tmdb.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:packages/importer/src/meta.ts",
+      "to": "mod:packages/importer/src/tmdb.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:packages/importer/src/parse.ts",
+      "to": "mod:packages/importer/src/types.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:packages/importer/src/run.ts",
+      "to": "mod:packages/importer/src/parse.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:packages/importer/src/run.ts",
+      "to": "mod:packages/importer/src/stats.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:packages/importer/src/run.ts",
+      "to": "mod:packages/importer/src/seed.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:packages/importer/src/run.ts",
+      "to": "mod:packages/importer/src/tmdb.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:packages/importer/src/run.ts",
+      "to": "mod:packages/importer/src/enrich.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:packages/importer/src/run.ts",
+      "to": "mod:packages/importer/src/meta.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:packages/importer/src/run.ts",
+      "to": "mod:packages/importer/src/push.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:packages/importer/src/seed.ts",
+      "to": "mod:packages/importer/src/types.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:packages/importer/src/seed.ts",
+      "to": "mod:packages/importer/src/stats.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:packages/importer/src/stats.ts",
+      "to": "mod:packages/importer/src/types.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:packages/importer/src/tmdb.ts",
+      "to": "api:tmdb",
+      "type": "uses-api"
     }
   ],
   "dataSource": {
@@ -1285,7 +4358,7 @@
         "name": "clearData",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1293,7 +4366,7 @@
         "name": "reimport",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1309,7 +4382,7 @@
         "name": "getProfile",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1333,7 +4406,7 @@
         "name": "getMovies",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1341,7 +4414,7 @@
         "name": "getUpcomingMovies",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1349,7 +4422,7 @@
         "name": "getMovieByUuid",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1357,7 +4430,7 @@
         "name": "getReviews",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1365,7 +4438,7 @@
         "name": "getBadges",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1389,7 +4462,7 @@
         "name": "getFavoriteMovies",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1429,7 +4502,7 @@
         "name": "createList",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1469,7 +4542,7 @@
         "name": "logRecent",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1485,7 +4558,7 @@
         "name": "rewatchMovie",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1525,7 +4598,7 @@
         "name": "setMovieFavorite",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1589,7 +4662,7 @@
         "name": "addMovie",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1597,7 +4670,7 @@
         "name": "setMovieWatched",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1605,7 +4678,7 @@
         "name": "setMovieReleaseDate",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1613,7 +4686,7 @@
         "name": "getUncheckedPendientes",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1621,7 +4694,7 @@
         "name": "markMovieChecked",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1629,7 +4702,7 @@
         "name": "setMoviePoster",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1637,7 +4710,7 @@
         "name": "setMovieTmdbId",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1701,7 +4774,7 @@
         "name": "setMovieGenres",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1717,7 +4790,7 @@
         "name": "isMovieInLibrary",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       },
@@ -1733,7 +4806,7 @@
         "name": "removeMovie",
         "cov": {
           "local": true,
-          "localapi": true,
+          "localapi": false,
           "memory": true
         }
       }
@@ -1759,7 +4832,9 @@
       "Profile",
       "ShowRow",
       "RecentRow",
-      "GameSession",
+      "SessionReplays",
+      "SteamAchievement",
+      "SteamAchievements",
       "MovieRow",
       "ReviewRow",
       "BadgeRow",
@@ -1770,7 +4845,231 @@
       "SteamGame"
     ]
   },
-  "migrations": [],
+  "migrations": [
+    {
+      "file": "0001_init.sql",
+      "tables": [
+        "profiles",
+        "shows",
+        "seasons",
+        "episodes",
+        "movies",
+        "characters",
+        "follows",
+        "watches",
+        "watchlist",
+        "ratings",
+        "emotion_votes",
+        "character_votes",
+        "comments",
+        "comment_likes",
+        "comment_translations",
+        "lists",
+        "list_items",
+        "friendships",
+        "activities",
+        "badge_awards",
+        "notifications",
+        "where_to_watch_votes",
+        "profile_settings",
+        "import_jobs",
+        "id_map"
+      ],
+      "funcs": [],
+      "policies": 0,
+      "triggers": [],
+      "alters": []
+    },
+    {
+      "file": "0002_rls.sql",
+      "tables": [],
+      "funcs": [],
+      "policies": 15,
+      "triggers": [],
+      "alters": [
+        "profiles",
+        "shows",
+        "seasons",
+        "episodes",
+        "movies",
+        "characters",
+        "comments",
+        "list_items"
+      ]
+    },
+    {
+      "file": "0003_app_user_data.sql",
+      "tables": [
+        "app_profile",
+        "app_shows",
+        "app_ep_state",
+        "app_movies",
+        "app_reviews",
+        "app_badges",
+        "app_lists",
+        "app_recent"
+      ],
+      "funcs": [],
+      "policies": 1,
+      "triggers": [],
+      "alters": []
+    },
+    {
+      "file": "0004_accounts.sql",
+      "tables": [],
+      "funcs": [
+        "is_handle_available",
+        "handle_new_user"
+      ],
+      "policies": 0,
+      "triggers": [
+        "on_auth_user_created"
+      ],
+      "alters": []
+    },
+    {
+      "file": "0005_social_graph_and_reviews.sql",
+      "tables": [
+        "user_follows",
+        "content_reviews",
+        "review_likes"
+      ],
+      "funcs": [
+        "follow_user",
+        "unfollow_user",
+        "respond_follow_request",
+        "follow_counts",
+        "bump_review_like"
+      ],
+      "policies": 7,
+      "triggers": [
+        "review_like_count"
+      ],
+      "alters": [
+        "user_follows",
+        "content_reviews",
+        "review_likes"
+      ]
+    },
+    {
+      "file": "0006_favorites_and_list_items.sql",
+      "tables": [
+        "app_list_items"
+      ],
+      "funcs": [],
+      "policies": 1,
+      "triggers": [],
+      "alters": [
+        "app_movies",
+        "app_list_items"
+      ]
+    },
+    {
+      "file": "0007_phase4_social_plus.sql",
+      "tables": [
+        "activity_events"
+      ],
+      "funcs": [],
+      "policies": 7,
+      "triggers": [],
+      "alters": [
+        "content_reviews",
+        "activity_events",
+        "app_shows",
+        "app_movies"
+      ]
+    },
+    {
+      "file": "0008_movie_rewatch.sql",
+      "tables": [],
+      "funcs": [],
+      "policies": 0,
+      "triggers": [],
+      "alters": [
+        "app_movies"
+      ]
+    },
+    {
+      "file": "0009_recent_entity_and_movie_tmdb.sql",
+      "tables": [],
+      "funcs": [],
+      "policies": 0,
+      "triggers": [],
+      "alters": [
+        "app_recent",
+        "app_movies"
+      ]
+    },
+    {
+      "file": "0010_episode_rewatch.sql",
+      "tables": [],
+      "funcs": [],
+      "policies": 0,
+      "triggers": [],
+      "alters": [
+        "app_ep_state"
+      ]
+    },
+    {
+      "file": "0011_announcements.sql",
+      "tables": [
+        "announcements"
+      ],
+      "funcs": [],
+      "policies": 1,
+      "triggers": [],
+      "alters": [
+        "announcements"
+      ]
+    },
+    {
+      "file": "0012_moderation.sql",
+      "tables": [
+        "user_blocks",
+        "reports"
+      ],
+      "funcs": [
+        "is_staff",
+        "is_banned",
+        "blocked_between",
+        "block_user",
+        "unblock_user",
+        "follow_user",
+        "submit_report",
+        "mod_resolve_report",
+        "mod_set_ban",
+        "admin_set_role",
+        "delete_account"
+      ],
+      "policies": 7,
+      "triggers": [],
+      "alters": [
+        "profiles",
+        "user_blocks",
+        "reports"
+      ]
+    },
+    {
+      "file": "0013_gamerhoard_game_fields.sql",
+      "tables": [],
+      "funcs": [],
+      "policies": 0,
+      "triggers": [],
+      "alters": [
+        "app_shows"
+      ]
+    },
+    {
+      "file": "0014_gamerhoard_rating_notes.sql",
+      "tables": [],
+      "funcs": [],
+      "policies": 0,
+      "triggers": [],
+      "alters": [
+        "app_shows"
+      ]
+    }
+  ],
   "packages": [
     {
       "id": "pkg:root",
@@ -1807,6 +5106,7 @@
         "@expo/vector-icons",
         "@react-native-async-storage/async-storage",
         "@shopify/flash-list",
+        "@supabase/supabase-js",
         "@tanstack/react-query",
         "expo",
         "expo-constants",
@@ -1833,17 +5133,53 @@
       ],
       "dir": "apps/mobile",
       "description": ""
+    },
+    {
+      "id": "pkg:core",
+      "name": "@watchhoard/core",
+      "version": "0.1.0",
+      "scripts": [],
+      "deps": [
+        "@supabase/supabase-js"
+      ],
+      "dir": "packages/core",
+      "description": ""
+    },
+    {
+      "id": "pkg:importer",
+      "name": "@watchhoard/importer",
+      "version": "0.1.0",
+      "scripts": [
+        "validate",
+        "import",
+        "seed",
+        "favorites",
+        "enrich",
+        "push"
+      ],
+      "deps": [
+        "csv-parse",
+        "@supabase/supabase-js"
+      ],
+      "dir": "packages/importer",
+      "description": "Import a TV Time GDPR export into Watch Hoard (parse → resolve TVDB/IMDb→TMDB → upsert)."
     }
   ],
-  "functions": [],
+  "functions": [
+    {
+      "name": "steam-auth",
+      "loc": 177,
+      "desc": "GamerHoard — Steam import backend."
+    }
+  ],
   "i18n": [
     {
       "code": "en",
-      "keys": 176
+      "keys": 822
     },
     {
       "code": "es",
-      "keys": 176
+      "keys": 822
     }
   ],
   "envVars": [
