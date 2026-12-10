@@ -125,7 +125,7 @@ function hubResolve(t, cases) {
 }
 
 test('the declared pattern is valid for the Hub and a game URI resolves to the open route', (t) => {
-  const kinds = ['game', 'catalog-game', 'studio', 'list', 'activity', 'session', 'plan'];
+  const kinds = ['game', 'catalog-game', 'studio', 'list', 'activity', 'session', 'purchase', 'plan'];
   const open = manifest['x-family'].open;
   assert.deepEqual(open.filter((item) => !item.path.includes('{locator}')), kinds.map((kind) => ({
     uri: 'hoard://gamerhoard/' + kind + '/{id}', path: '/open/' + kind + '/{id}',
@@ -135,6 +135,7 @@ test('the declared pattern is valid for the Hub and a game URI resolves to the o
     ['hoard://gamerhoard/game/steam%3A620', '/open/game/steam%3A620'],
     ['hoard://gamerhoard/activity/2026-04-04--2026-04-10', '/open/activity/2026-04-04--2026-04-10'],
     ['hoard://gamerhoard/session/fiction', '/open/session/fiction'],
+    ['hoard://gamerhoard/purchase/fiction', '/open/purchase/fiction'],
     ['hoard://gamerhoard/plan/g_1a2b', '/open/plan/g_1a2b'],
     ['hoard://gamerhoard/plan/g_1a2b#closed-slot', '/open/plan/g_1a2b?locator=closed-slot'],
     ...kinds.slice(1, 4).map((kind) => ['hoard://gamerhoard/' + kind + '/1', '/open/' + kind + '/1']),
@@ -919,6 +920,28 @@ test('one multi-game dispatch keeps the same result and each quantity when recov
   assert.deepEqual(Object.fromEntries(order.lines.map((line) => [line.gameId, line.quantity])), { [first.id]: 3, [second.id]: 5, [third.id]: 2 });
   const { json: { deliveries } } = await call('GET', '/api/games/' + second.tvdbId + '/family-actions');
   assert.equal(deliveries.find((row) => row.requestId === pending.request_id).quantity, 5);
+});
+
+test('a tracked order opens with its own stable family address', async () => {
+  const { json: { game: bought } } = await call('POST', '/api/games', { title: 'Fictional Linked Parcel' });
+  const ref = { uri: 'hoard://hermes/shipment/fictional-linked-parcel', locator: 'lines', revision: '1' };
+  hub.tools.track_purchase_lines = (args) => ({ status: 'done', request_id: args.request_id, result: ref });
+  const input = {
+    action: 'purchase', orderRef: 'fictional-linked-parcel', currency: 'EUR', quantity: 2,
+    project: { uri: 'hoard://atlas/project/fictional', revision: '1' }, scope: { sphere: 'personal' },
+  };
+  await call('POST', '/api/games/' + bought.tvdbId + '/family-actions', input);
+  const { orders } = await callMcp('gamer_tracked_purchases');
+  const { id, familyUri } = orders.find((order) => order.result.uri === ref.uri);
+  assert.equal(familyUri, 'hoard://gamerhoard/purchase/' + id);
+  await call('POST', '/api/games/' + bought.tvdbId + '/family-actions', { ...input, quantity: 5 });
+  const exact = (await call('GET', '/api/purchases/tracked/' + id)).json.order;
+  assert.equal(exact.familyUri, familyUri);
+  assert.equal(exact.lines[0].quantity, 5);
+  assert.deepEqual((await callMcp('gamer_tracked_order', { id })).order, exact);
+  const opened = await call('GET', '/open/purchase/' + id);
+  assert.equal(opened.status, 302);
+  assert.equal(opened.location, '/wishlist?view=purchases&order=' + id);
 });
 
 test('tracked purchases lists the latest confirmed quantity for each order regardless of wishes', async () => {

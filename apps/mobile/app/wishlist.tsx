@@ -1,25 +1,26 @@
-﻿import React, { useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { familyWeb } from '../src/FamilyRelated';
+import { familyWeb, focusSection } from '../src/FamilyRelated';
 import { loadTrackedPurchases, loadWishlist, refreshOrderReceipts, type TrackedPurchaseOrder } from '../src/db/localapi';
 import { PurchaseProgress } from '../src/PurchaseProgress';
+import { MemoryPublication } from '../src/MemoryPublication';
 import { colors, font, radius, space } from '../src/theme';
 import { useQuery } from '../src/useData';
 
 export default function WishlistScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const { view } = useLocalSearchParams<{ view?: string }>();
+  const { view, order } = useLocalSearchParams<{ view?: string; order?: string }>();
   const showPurchases = familyWeb && view === 'purchases';
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
       <View style={s.header}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('journal.back')} style={s.action}
-          onPress={() => router.canGoBack() ? router.back() : router.replace('/')}>
+          onPress={() => order ? router.setParams({ order: '' }) : router.canGoBack() ? router.back() : router.replace('/')}>
           <Ionicons name="chevron-back" size={24} color={colors.text} />
         </Pressable>
         <Text accessibilityRole="header" style={font.h1}>{t(showPurchases ? 'wish.trackedPurchases' : 'wish.title')}</Text>
@@ -28,10 +29,10 @@ export default function WishlistScreen() {
         {familyWeb ? (
           <>
             <Pressable accessibilityRole="link" style={s.action}
-              onPress={() => router.setParams({ view: showPurchases ? '' : 'purchases' })}>
-              <Text style={s.link}>{t(showPurchases ? 'wish.title' : 'wish.trackedPurchases')}</Text>
+              onPress={() => router.setParams({ view: showPurchases && !order ? '' : 'purchases', order: '' })}>
+              <Text style={s.link}>{t(showPurchases && !order ? 'wish.title' : 'wish.trackedPurchases')}</Text>
             </Pressable>
-            {showPurchases ? <TrackedPurchases /> : <Wishes />}
+            {showPurchases ? <TrackedPurchases orderId={order} /> : <Wishes />}
           </>
         ) : <Text style={font.muted}>{t('wish.webOnly')}</Text>}
       </ScrollView>
@@ -86,9 +87,8 @@ function receiptStatus(order: TrackedPurchaseOrder): Exclude<ReceiptFilter, 'all
   return matched.every((line) => line?.pending === 0) ? 'received' : 'unchecked';
 }
 
-function TrackedPurchases() {
-  const router = useRouter();
-  const { t, i18n } = useTranslation();
+function TrackedPurchases({ orderId }: { orderId?: string }) {
+  const { t } = useTranslation();
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<ReceiptFilter>('all');
@@ -97,11 +97,11 @@ function TrackedPurchases() {
   const [refreshSummary, setRefreshSummary] = useState<{ updated: number; failed: number }>();
   const [failedOrders, setFailedOrders] = useState<string[]>([]);
   const { data, loading, error } = useQuery(loadTrackedPurchases, [attempt]);
-  const format = new Intl.NumberFormat(i18n.language);
   const normalize = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
   const term = normalize(query.trim());
   const orders = data?.orders ?? [];
-  const visible = orders.filter((order) => (filter === 'all' || receiptStatus(order) === filter) &&
+  const visible = orderId ? orders.filter((order) => order.id === orderId)
+    : orders.filter((order) => (filter === 'all' || receiptStatus(order) === filter) &&
     (!term || normalize(order.orderRef ?? order.result.locator ?? order.result.uri).includes(term)
       || order.lines.some((line) => normalize(line.title).includes(term))));
   const refreshVisible = async () => {
@@ -128,7 +128,7 @@ function TrackedPurchases() {
           </Pressable>
         </View>
       ) : null}
-      {orders.length ? (
+      {!orderId && orders.length ? (
         <View style={s.purchases}>
           <View style={s.searchRow}>
             <TextInput value={query} onChangeText={setQuery} accessibilityLabel={t('wish.searchPurchases')}
@@ -150,53 +150,77 @@ function TrackedPurchases() {
           </View>
         </View>
       ) : null}
-      {data?.orders.length === 0 ? <Text style={font.muted}>{t('wish.noPurchases')}</Text> : null}
-      {orders.length > 0 && visible.length === 0 ? (
+      {!orderId && data?.orders.length === 0 ? <Text style={font.muted}>{t('wish.noPurchases')}</Text> : null}
+      {orderId && data && visible.length === 0 ? <Text accessibilityRole="alert" style={font.muted}>{t('wish.missingPurchase')}</Text> : null}
+      {!orderId && orders.length > 0 && visible.length === 0 ? (
         <Text accessibilityLiveRegion="polite" style={font.muted}>
           {t(filter === 'all' ? 'wish.noMatchingPurchases' : 'wish.noPurchasesWithStatus')}
         </Text>
       ) : null}
-      {visible.length ? (
+      {!orderId && visible.length ? (
         <Pressable accessibilityRole="button" disabled={refreshing} style={s.action} onPress={() => void refreshVisible()}>
           <Text style={s.link}>{t(refreshing ? 'wish.refreshingReceipts' : 'wish.refreshReceipts')}</Text>
         </Pressable>
       ) : null}
-      {refreshSummary ? <Text style={font.muted} accessibilityLiveRegion="polite">{t('wish.receiptRefreshSummary', refreshSummary)}</Text> : null}
-      {refreshError ? <Text style={font.muted} accessibilityRole="alert">{t('wish.receiptRefreshError')}</Text> : null}
+      {!orderId && refreshSummary ? <Text style={font.muted} accessibilityLiveRegion="polite">{t('wish.receiptRefreshSummary', refreshSummary)}</Text> : null}
+      {!orderId && refreshError ? <Text style={font.muted} accessibilityRole="alert">{t('wish.receiptRefreshError')}</Text> : null}
       {visible.map((order) => (
-        <View key={order.key} testID="tracked-purchase" style={[s.item, s.purchase]}>
-          <Text style={font.muted}>{t('wish.receiptStatus_' + receiptStatus(order))}</Text>
-          {order.lines.length > 1 ? (
-            <Text accessibilityRole="header" style={font.h2}>
-              {order.orderRef ?? order.result.locator ?? order.result.uri}{order.currency ? ' · ' + order.currency : ''}
-            </Text>
-          ) : null}
-          {order.lines.map(({ key, gameId, title, tvdbId, orderRef, quantity, result }) => (
-            <View key={JSON.stringify([gameId, key])} testID="tracked-purchase-line">
-              <Pressable accessibilityRole="link" style={s.purchaseTitle}
-                onPress={() => router.push({ pathname: '/show/[id]', params: {
-                  id: String(tvdbId), section: 'purchase', purchase: key,
-                } })}>
-                <View style={s.content}>
-                  <Text style={order.lines.length > 1 ? font.body : font.h2}>{title}</Text>
-                  {order.lines.length === 1 ? <Text style={font.body}>{orderRef ?? result.locator ?? key}</Text> : null}
-                  {quantity !== undefined ? <Text style={font.muted}>{t('handoffs.ordered', { quantity: format.format(quantity) })}</Text> : null}
-                </View>
-                <Ionicons name="chevron-forward" size={18} color={colors.accent} />
-              </Pressable>
-            </View>
-          ))}
-          {failedOrders.includes(order.key) ? <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.purchaseError')}</Text> : null}
-          <PurchaseProgress orderKey={order.key} showGameNames={order.lines.length > 1} destination={order.result}
-            receipt={order.receipt} onReceipt={() => {
-              setFailedOrders((keys) => keys.filter((key) => key !== order.key));
-              setAttempt((n) => n + 1);
-            }} />
-        </View>
+        <TrackedOrderCard key={order.key} order={order} exact={Boolean(orderId)} failed={failedOrders.includes(order.key)}
+          onReceipt={() => {
+            setFailedOrders((keys) => keys.filter((key) => key !== order.key));
+            setAttempt((n) => n + 1);
+          }} />
       ))}
     </View>
   );
 }
+function TrackedOrderCard({ order, exact, failed, onReceipt }: {
+  order: TrackedPurchaseOrder; exact: boolean; failed: boolean; onReceipt: () => void;
+}) {
+  const router = useRouter();
+  const { t, i18n } = useTranslation();
+  const target = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (exact && target.current) focusSection(target.current);
+  }, [exact, order.id]);
+  const format = new Intl.NumberFormat(i18n.language);
+  const hasHeading = exact || order.lines.length > 1;
+  const card = (
+    <View testID="tracked-purchase" style={[s.item, s.purchase]}>
+      <Text style={font.muted}>{t('wish.receiptStatus_' + receiptStatus(order))}</Text>
+      {hasHeading ? (
+        <Text accessibilityRole="header" style={font.h2}>
+          {order.orderRef ?? order.result.locator ?? order.result.uri}{order.currency ? ' · ' + order.currency : ''}
+        </Text>
+      ) : null}
+      {order.lines.map(({ key, gameId, title, tvdbId, orderRef, quantity, result }) => (
+        <View key={JSON.stringify([gameId, key])} testID="tracked-purchase-line">
+          <Pressable accessibilityRole="link" style={s.purchaseTitle}
+            onPress={() => router.push({ pathname: '/show/[id]', params: {
+              id: String(tvdbId), section: 'purchase', purchase: key,
+            } })}>
+            <View style={s.content}>
+              <Text style={hasHeading ? font.body : font.h2}>{title}</Text>
+              {!hasHeading ? <Text style={font.body}>{orderRef ?? result.locator ?? key}</Text> : null}
+              {quantity !== undefined ? <Text style={font.muted}>{t('handoffs.ordered', { quantity: format.format(quantity) })}</Text> : null}
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.accent} />
+          </Pressable>
+        </View>
+      ))}
+      {failed ? <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.purchaseError')}</Text> : null}
+      <PurchaseProgress orderKey={order.key} showGameNames={order.lines.length > 1} destination={order.result}
+        receipt={order.receipt} onReceipt={onReceipt} />
+      {exact ? <MemoryPublication kind="orderMemory" address={order.familyUri} /> : (
+        <Pressable accessibilityRole="link" style={s.action} onPress={() => router.setParams({ order: order.id })}>
+          <Text style={s.link}>{t('wish.viewOrder')}</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+  return exact ? React.createElement('div', { ref: target, tabIndex: -1, 'data-testid': 'tracked-order-exact' }, card) : card;
+}
+
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', gap: space(3), paddingHorizontal: space(4), borderBottomWidth: 1, borderColor: colors.border },

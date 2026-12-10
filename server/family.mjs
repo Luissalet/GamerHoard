@@ -137,6 +137,9 @@ export function installGameFamily(app, { library, ask = related, open = openTarg
     const address = sessionAddress(req.params.id);
     res.set('Cache-Control', 'no-store').redirect(302, address ? '/journal?' + new URLSearchParams(address) : '/?family=missing');
   });
+  app.get('/open/purchase/:id', (req, res) => {
+    res.set('Cache-Control', 'no-store').redirect(302, '/wishlist?' + new URLSearchParams({ view: 'purchases', order: req.params.id }));
+  });
   app.get('/open/activity/:id', (req, res) => {
     const dates = activityDates(req.params.id);
     res.set('Cache-Control', 'no-store').redirect(302, dates ? '/stats?' + new URLSearchParams(dates) : '/?family=missing');

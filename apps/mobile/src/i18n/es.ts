@@ -596,11 +596,15 @@ const es: Dict = {
     cancelled: 'Reserva cancelada.', loadError: 'No se ha podido cargar la reserva.',
     saveError: 'No se ha podido cambiar la reserva. Inténtalo de nuevo.',
   },
+  orderMemory: {
+    copy: 'Copiar dirección de familia', copied: 'Dirección copiada.', copyError: 'Copia la dirección que aparece debajo.',
+  },
   wish: {
     title: 'Lista de deseos', target: 'Precio objetivo', currency: 'Moneda', store: 'URL de la tienda', add: 'Añadir a la lista de deseos',
     trackedPurchases: 'Pedidos en seguimiento', loadingPurchases: 'Cargando pedidos en seguimiento…',
     purchasesError: 'No se han podido cargar los pedidos en seguimiento.', noPurchases: 'Aún no hay pedidos confirmados.',
     missingPurchase: 'No se ha encontrado este pedido en seguimiento.',
+    viewOrder: 'Ver pedido',
     searchPurchases: 'Buscar por referencia o juego', clearPurchaseSearch: 'Borrar búsqueda de pedidos',
     noMatchingPurchases: 'No hay pedidos que coincidan con la búsqueda.',
     refreshReceipts: 'Actualizar recepciones', refreshingReceipts: 'Actualizando recepciones…',

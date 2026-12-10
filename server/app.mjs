@@ -19,7 +19,7 @@ import { attachGameResource, detachGameResource, listGameResources, searchFamily
 import { readGameMemory, publishGameMemory } from './game-memory.mjs';
 import { watchWish, wishNews } from './wish-watch.mjs';
 import { publishCollection } from './collection-memory.mjs';
-import { changePlanWithAgenda, gameDeliveries, gameFamilyOutputs, groupTrackedPurchases, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, readTrackedOrderProgress, refreshTrackedOrderReceipts, resumeGameHandoff, sendGameHandoff, trackedGamePurchases } from './game-handoffs.mjs';
+import { changePlanWithAgenda, findTrackedOrder, gameDeliveries, gameFamilyOutputs, groupTrackedPurchases, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, readTrackedOrderProgress, refreshTrackedOrderReceipts, resumeGameHandoff, sendGameHandoff, trackedGamePurchases } from './game-handoffs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.join(HERE, '..');
@@ -146,6 +146,11 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     const ids = new Map(games.map((game) => [game.id, tvdbIdOf(game)]));
     const purchases = trackedGamePurchases(games).map((purchase) => ({ ...purchase, tvdbId: ids.get(purchase.gameId) }));
     res.json({ purchases, orders: groupTrackedPurchases(purchases, orderReceipts) });
+  }));
+  api.get('/purchases/tracked/:id', route(async (req, res) => {
+    const order = await findTrackedOrder(library, req.params.id);
+    if (!order) return res.status(404).json({ error: 'Pedido no encontrado.' });
+    res.json({ order });
   }));
   api.get('/purchases/receipt', route(async (req, res) => {
     res.json(await readTrackedOrderProgress(library, req.query.order));

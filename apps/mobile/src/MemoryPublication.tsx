@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { colors, font, space } from './theme';
 
 export function MemoryPublication({ kind, publish, address }: {
-  kind: 'activity' | 'journal' | 'collections';
+  kind: 'activity' | 'journal' | 'collections' | 'orderMemory';
   address?: string;
-  publish: (language: string, requestId: string) => Promise<{ ok: true; uri: string } | { ok: false; queued?: boolean }>;
+  publish?: (language: string, requestId: string) => Promise<{ ok: true; uri: string } | { ok: false; queued?: boolean }>;
 }) {
   const { t, i18n } = useTranslation();
   const [publishing, setPublishing] = useState(false);
@@ -15,7 +15,7 @@ export function MemoryPublication({ kind, publish, address }: {
   const pending = useRef(false);
   const key = useRef<string>(undefined);
   const submit = async () => {
-    if (pending.current) return;
+    if (!publish || pending.current) return;
     pending.current = true;
     setPublishing(true);
     setStatus(undefined);
@@ -46,9 +46,9 @@ export function MemoryPublication({ kind, publish, address }: {
   return (
     <View style={s.publication} testID={kind + '-publication'}>
       <View style={s.controls}>
-        <Pressable accessibilityRole="button" disabled={publishing} onPress={submit} style={s.action}>
+        {publish ? <Pressable accessibilityRole="button" disabled={publishing} onPress={submit} style={s.action}>
           <Text style={s.link}>{t(kind + (publishing ? '.publishing' : uri ? '.republish' : '.publish'))}</Text>
-        </Pressable>
+        </Pressable> : null}
         {copyAddress && <Pressable accessibilityRole="button" onPress={copy} style={s.action}><Text style={s.link}>{t(kind + '.copy')}</Text></Pressable>}
       </View>
       {status ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t(kind + '.' + status)}</Text> : null}

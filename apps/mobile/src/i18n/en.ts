@@ -594,11 +594,15 @@ const en = {
     cancelled: 'Play plan cancelled.', loadError: 'The play plan could not be loaded.',
     saveError: 'The play plan could not be changed. Try again.',
   },
+  orderMemory: {
+    copy: 'Copy family address', copied: 'Address copied.', copyError: 'Copy the address below.',
+  },
   wish: {
     title: 'Wishlist', target: 'Target price', currency: 'Currency', store: 'Store page URL', add: 'Add to wishlist',
     trackedPurchases: 'Tracked orders', loadingPurchases: 'Loading tracked orders…',
     purchasesError: 'Tracked orders could not be loaded.', noPurchases: 'No confirmed orders yet.',
     missingPurchase: 'This tracked order could not be found.',
+    viewOrder: 'View order',
     searchPurchases: 'Search by order reference or game', clearPurchaseSearch: 'Clear order search',
     noMatchingPurchases: 'No orders match your search.',
     refreshReceipts: 'Refresh receipts', refreshingReceipts: 'Refreshing receipts…',

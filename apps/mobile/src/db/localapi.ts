@@ -95,7 +95,8 @@ export type TrackedPurchase = {
 export type OrderReceiptLine = PurchaseQuantity & { gameId: string; title: string };
 export type OrderReceipt = { checkedAt: string; lines: OrderReceiptLine[] };
 export type TrackedPurchaseOrder = {
-  key: string; result: FamilyRef; currency?: string; orderRef?: string; lines: TrackedPurchase[]; receipt?: OrderReceipt;
+  key: string; id: string; familyUri: string; result: FamilyRef; currency?: string; orderRef?: string;
+  lines: TrackedPurchase[]; receipt?: OrderReceipt;
 };
 export const loadTrackedPurchases = () => request<{ orders: TrackedPurchaseOrder[] }>('GET', '/api/purchases/tracked');
 export const loadPurchaseProgress = (gameId: number, shipment: string) =>

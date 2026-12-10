@@ -66,6 +66,8 @@ Desde la ficha, añade un juego a **Lista de deseos**. Puedes guardar un precio 
 
 **Actualizar recepciones** consulta los pedidos que están visibles en la lista. Muestra cuántos se actualizaron y señala los que no han respondido. Cada pedido conserva su última consulta si falla la actualización. Los filtros **Pendientes de recibir**, **Recibidos** y **Por consultar** se combinan con el buscador. Un pedido figura como recibido cuando la última consulta incluye todas sus líneas confirmadas y no quedan unidades pendientes.
 
+**Ver pedido** abre la ficha del pedido agrupado. **Copiar dirección de familia** permite volver a esa ficha desde otra aplicación. La ficha reúne las líneas de juego, la última recepción y el enlace al gestor de envíos.
+
 Al seguir un pedido desde la ficha, **Añadir otros juegos** permite incluir más juegos de la biblioteca con sus propias cantidades. **Seguir pedido** envía todas las líneas juntas y conserva el seguimiento en cada ficha. **Ver pedido confirmado** lleva al seguimiento exacto tras enviar. Si queda pendiente, **Ver envío pendiente** abre su entrada en el historial. En un pedido confirmado, **Editar seguimiento** recupera su referencia, moneda, cantidad y proyecto guardados. Desde ahí se puede actualizar la cantidad del juego abierto o incluir más juegos. Por MCP, `gamer_send_family_action` acepta `additionalLines` con `gameId` y `quantity` para cada juego adicional.
 
 Una vez guardada la URL de la tienda, pulsa **Vigilar página de tienda** para activar el seguimiento en el gestor de enlaces. La ficha muestra los últimos cambios detectados y abre las entradas guardadas con el Hub. El seguimiento detecta cambios en el texto de la página. El precio objetivo es una referencia de la lista. Puedes gestionar el seguimiento en el gestor de enlaces aunque quites el deseo.
@@ -103,6 +105,7 @@ En **Estadísticas**, elige los últimos 7, 30 o 90 días para ver las sesiones 
 | Enviar a la familia y recuperar enlaces | `POST /api/games/{id}/family-actions` y `GET /api/games/{id}/family-actions` | `gamer_send_family_action` y `gamer_get` |
 | Consultar las unidades de un pedido | `GET /api/games/{id}/purchase-progress?shipment={uri}` | `gamer_purchase_progress` |
 | Listar pedidos confirmados | `GET /api/purchases/tracked` | `gamer_tracked_purchases` |
+| Leer un pedido por su identificador de familia | `GET /api/purchases/tracked/{id}` | `gamer_tracked_order` |
 | Consultar la recepción de todos los juegos de un pedido | `GET /api/purchases/receipt?order={clave}` | `gamer_order_receipt` |
 | Actualizar las recepciones de varios pedidos | `POST /api/purchases/receipts` con `orderKeys` | `gamer_refresh_order_receipts` |
 | Consultar los envíos pendientes | `GET /api/family-actions/pending` | `gamer_pending_family_sends` |

@@ -80,10 +80,18 @@ export function groupTrackedPurchases(purchases, receipts = {}) {
   for (const purchase of purchases) {
     const { result, currency, orderRef } = purchase;
     const key = JSON.stringify([result.uri, currency ?? '']);
-    if (!orders.has(key)) orders.set(key, { key, result, currency, orderRef, lines: [], receipt: receipts[key] });
+    if (!orders.has(key)) {
+      const id = familyFingerprint(key);
+      orders.set(key, { key, id, familyUri: 'hoard://gamerhoard/purchase/' + id, result, currency, orderRef, lines: [], receipt: receipts[key] });
+    }
     orders.get(key).lines.push(purchase);
   }
   return [...orders.values()];
+}
+
+export async function findTrackedOrder(library, id) {
+  const { games, orderReceipts } = await library.load();
+  return groupTrackedPurchases(trackedGamePurchases(games), orderReceipts).find((order) => order.id === id);
 }
 
 function orderReceipt(order, lines, checkedAt) {
