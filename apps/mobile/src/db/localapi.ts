@@ -99,6 +99,10 @@ export type TrackedPurchaseOrder = {
   lines: TrackedPurchase[]; receipt?: OrderReceipt;
 };
 export const loadTrackedPurchases = () => request<{ orders: TrackedPurchaseOrder[] }>('GET', '/api/purchases/tracked');
+export const publishOrder = (id: string, language: string, requestId: string) =>
+  request<{ ok: true; uri: string } | { ok: false; queued?: boolean }>(
+    'POST', '/api/purchases/tracked/' + encodeURIComponent(id) + '/memory', { language, requestId },
+  );
 export const loadPurchaseProgress = (gameId: number, shipment: string) =>
   request<{ ok: true; lines: PurchaseQuantity[] } | { ok: false }>(
     'GET', '/api/games/' + gameId + '/purchase-progress?' + new URLSearchParams({ shipment }),

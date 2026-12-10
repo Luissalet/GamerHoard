@@ -596,6 +596,9 @@ const en = {
   },
   orderMemory: {
     copy: 'Copy family address', copied: 'Address copied.', copyError: 'Copy the address below.',
+    publish: 'Publish order', publishing: 'Publishing order…', republish: 'Update publication',
+    published: 'Order published in central memory.', pending: 'Publication is pending. Publish again to retry.',
+    publishError: 'The order could not be published.',
   },
   wish: {
     title: 'Wishlist', target: 'Target price', currency: 'Currency', store: 'Store page URL', add: 'Add to wishlist',

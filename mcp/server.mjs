@@ -11,6 +11,7 @@ import { watchWish, wishNews } from '../server/wish-watch.mjs';
 import { publishCollection } from '../server/collection-memory.mjs';
 import { changePlanWithAgenda, findTrackedOrder, gameDeliveries, gameFamilyOutputs, groupTrackedPurchases, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, readTrackedOrderProgress, refreshTrackedOrderReceipts, resumeGameHandoff, sendGameHandoff, trackedGamePurchases } from '../server/game-handoffs.mjs';
 import { publishGameSession, readGameSession } from '../server/session-memory.mjs';
+import { publishTrackedOrder } from '../server/order-memory.mjs';
 import { publishPlayActivity } from '../server/activity-memory.mjs';
 import { configure } from '../server/hoard-link.js';
 import { deliveryTools, isDeliveryTool, runDeliveryTool } from './family-delivery.mjs';
@@ -55,6 +56,9 @@ const tools = [
   ['gamer_pending_family_sends', 'Consultar los envíos pendientes y reintentables de toda la biblioteca.', object({})],
   ['gamer_tracked_purchases', 'Listar las líneas confirmadas de la biblioteca y los pedidos agrupados por envío y moneda.', object({})],
   ['gamer_tracked_order', 'Leer el pedido exacto por su identificador de familia, con los juegos y su última recepción.', object({ id: S }, ['id'])],
+  ['gamer_publish_order', 'Publicar el pedido exacto en la memoria común con sus juegos, cantidades y última recepción.', object({
+    id: S, language: S, requestId: S,
+  }, ['id'])],
   ['gamer_order_receipt', 'Consultar en una sola llamada las cantidades recibidas de las líneas de un pedido agrupado.', object({
     orderKey: { type: 'string', description: 'Clave orders[].key devuelta por gamer_tracked_purchases.' },
   }, ['orderKey'])],
@@ -169,6 +173,7 @@ export async function call(name, a = {}) {
       return { purchases, orders: groupTrackedPurchases(purchases, orderReceipts) };
     }
     case 'gamer_tracked_order': return { order: await findTrackedOrder(db, a.id) ?? null };
+    case 'gamer_publish_order': return publishTrackedOrder(db, a);
     case 'gamer_purchase_progress': return readPurchaseProgress(await db.find(a.id), a.shipment);
     case 'gamer_order_receipt': return readTrackedOrderProgress(db, a.orderKey);
     case 'gamer_refresh_order_receipts': return refreshTrackedOrderReceipts(db, a.orderKeys);

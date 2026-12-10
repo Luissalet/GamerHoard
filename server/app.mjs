@@ -12,6 +12,7 @@ import * as family from './hoard-link.js';
 import { createGuard, installSpa, installErrorHandlers } from './hoard-commons/express.js';
 import { findGame, view, tvdbIdOf } from './mapping.mjs';
 import { publishGameSession, readGameSession } from './session-memory.mjs';
+import { publishTrackedOrder } from './order-memory.mjs';
 import { publishPlayActivity } from './activity-memory.mjs';
 import { installGameFamily } from './family.mjs';
 import { attachGameGuide, listGameGuides, saveGameGuide, searchSavedGuides } from './game-guides.mjs';
@@ -151,6 +152,9 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     const order = await findTrackedOrder(library, req.params.id);
     if (!order) return res.status(404).json({ error: 'Pedido no encontrado.' });
     res.json({ order });
+  }));
+  api.post('/purchases/tracked/:id/memory', route(async (req, res) => {
+    res.json(await publishTrackedOrder(library, { ...req.body, id: req.params.id }));
   }));
   api.get('/purchases/receipt', route(async (req, res) => {
     res.json(await readTrackedOrderProgress(library, req.query.order));

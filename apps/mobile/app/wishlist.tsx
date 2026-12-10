@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { familyWeb, focusSection } from '../src/FamilyRelated';
-import { loadTrackedPurchases, loadWishlist, refreshOrderReceipts, type TrackedPurchaseOrder } from '../src/db/localapi';
+import { loadTrackedPurchases, loadWishlist, publishOrder, refreshOrderReceipts, type TrackedPurchaseOrder } from '../src/db/localapi';
 import { PurchaseProgress } from '../src/PurchaseProgress';
 import { MemoryPublication } from '../src/MemoryPublication';
 import { colors, font, radius, space } from '../src/theme';
@@ -211,7 +211,8 @@ function TrackedOrderCard({ order, exact, failed, onReceipt }: {
       {failed ? <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.purchaseError')}</Text> : null}
       <PurchaseProgress orderKey={order.key} showGameNames={order.lines.length > 1} destination={order.result}
         receipt={order.receipt} onReceipt={onReceipt} />
-      {exact ? <MemoryPublication kind="orderMemory" address={order.familyUri} /> : (
+      {exact ? <MemoryPublication kind="orderMemory" address={order.familyUri}
+        publish={(language, requestId) => publishOrder(order.id, language, requestId)} /> : (
         <Pressable accessibilityRole="link" style={s.action} onPress={() => router.setParams({ order: order.id })}>
           <Text style={s.link}>{t('wish.viewOrder')}</Text>
         </Pressable>

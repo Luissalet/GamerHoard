@@ -944,6 +944,37 @@ test('a tracked order opens with its own stable family address', async () => {
   assert.equal(opened.location, '/wishlist?view=purchases&order=' + id);
 });
 
+test('publishing a tracked order uses its exact address and the last checked receipt', async () => {
+  const { json: { game: bought } } = await call('POST', '/api/games', { title: 'Fictional Published Parcel' });
+  const result = { uri: 'hoard://hermes/shipment/fictional-published-parcel', locator: 'lines', revision: '1' };
+  hub.tools.track_purchase_lines = (args) => ({ status: 'done', request_id: args.request_id, result });
+  await call('POST', '/api/games/' + bought.tvdbId + '/family-actions', {
+    action: 'purchase', orderRef: 'fictional-published-parcel', currency: 'EUR', quantity: 3,
+    project: { uri: 'hoard://atlas/project/fictional', revision: '1' }, scope: { sphere: 'personal' },
+  });
+  const { orders } = await callMcp('gamer_tracked_purchases');
+  const order = orders.find((row) => row.result.uri === result.uri);
+  hub.tools.shipment_purchase_lines = () => ({ order: { lines: [{ line_id: bought.id, quantity: 3, received: 1, pending: 2 }] } });
+  const receipt = await callMcp('gamer_order_receipt', { orderKey: order.key });
+  const items = [];
+  hub.tools.mopple_remember = ({ item }) => {
+    items.push(item);
+    return { uri: item.uri };
+  };
+  const fromRest = await call('POST', '/api/purchases/tracked/' + order.id + '/memory', { language: 'es', requestId: 'published-rest' });
+  const fromMcp = await callMcp('gamer_publish_order', { id: order.id, language: 'en', requestId: 'published-mcp' });
+  assert.deepEqual(fromRest.json, { ok: true, uri: order.familyUri });
+  assert.deepEqual(fromMcp, fromRest.json);
+  assert.deepEqual(items.map((item) => item.title), ['Pedido · fictional-published-parcel', 'Order · fictional-published-parcel']);
+  const { kind, meta } = items[0];
+  assert.equal(kind, 'purchase');
+  assert.deepEqual(meta, {
+    order_ref: 'fictional-published-parcel', currency: 'EUR', shipment: result, checked_at: receipt.checkedAt,
+    games: [{ uri: gameUri(bought.id), title: bought.title, quantity: 3, received: 1, pending: 2 }],
+  });
+  assert.equal(hub.calls.filter((entry) => entry.tool === 'shipment_purchase_lines').length, 1);
+});
+
 test('tracked purchases lists the latest confirmed quantity for each order regardless of wishes', async () => {
   const { json: { game: bought } } = await call('POST', '/api/games', { title: 'Fictional Parcel Game' });
   const { json: { game: another } } = await call('POST', '/api/games', { title: 'Fictional Second Parcel' });

@@ -598,6 +598,9 @@ const es: Dict = {
   },
   orderMemory: {
     copy: 'Copiar dirección de familia', copied: 'Dirección copiada.', copyError: 'Copia la dirección que aparece debajo.',
+    publish: 'Publicar pedido', publishing: 'Publicando pedido…', republish: 'Actualizar publicación',
+    published: 'Pedido publicado en la memoria central.', pending: 'La publicación está pendiente. Vuelve a publicar para reintentar.',
+    publishError: 'No se ha podido publicar el pedido.',
   },
   wish: {
     title: 'Lista de deseos', target: 'Precio objetivo', currency: 'Moneda', store: 'URL de la tienda', add: 'Añadir a la lista de deseos',
