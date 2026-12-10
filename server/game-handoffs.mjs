@@ -45,6 +45,20 @@ export function gameDeliveries(game) {
   return (game.familySends ?? []).map((entry) => deliveryView(entry, game.id)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
+export function gameFamilyOutputs(game) {
+  return (game.familyOutputs ?? []).map((output) => {
+    if (output.action !== 'purchase') return output;
+    const confirmed = game.familySends?.findLast((entry) => entry.key === output.key && entry.response?.status === 'done');
+    if (!confirmed) return output;
+    const { project, scope, payload } = confirmed.args;
+    return {
+      ...output, purchaseContext: {
+        project, scope, currency: payload.currency, quantity: payload.lines.find((line) => line.line_id === game.id)?.quantity,
+      },
+    };
+  });
+}
+
 export function trackedGamePurchases(games) {
   return games.flatMap((game) => {
     const confirmed = new Map((game.familySends ?? [])

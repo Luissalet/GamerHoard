@@ -110,7 +110,10 @@ export const refreshOrderReceipts = (orderKeys: string[]) =>
   request<{ receipts: { key: string; ok: boolean }[] }>('POST', '/api/purchases/receipts', { orderKeys });
 export const loadPendingFamilySends = () =>
   request<{ deliveries: (GameDelivery & { gameId: string; title: string; tvdbId: number })[] }>('GET', '/api/family-actions/pending');
-export type GameOutput = { key: string; action: GameHandoff; result: FamilyRef; orderRef?: string; start?: string };
+export type GameOutput = {
+  key: string; action: GameHandoff; result: FamilyRef; orderRef?: string; start?: string;
+  purchaseContext?: { currency: string; quantity?: number; project: FamilyRef; scope: PlayProject['scope'] };
+};
 export const loadPlayProjects = () => request<{ ok: true; projects: PlayProject[] } | { ok: false }>('GET', '/api/play-projects');
 export const loadGameOutputs = (gameId: number) =>
   request<{ outputs: GameOutput[]; deliveries: GameDelivery[]; currency: string }>('GET', '/api/games/' + gameId + '/family-actions');

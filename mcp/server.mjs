@@ -9,7 +9,7 @@ import { attachGameResource, detachGameResource, listGameResources, searchFamily
 import { readGameMemory, publishGameMemory } from '../server/game-memory.mjs';
 import { watchWish, wishNews } from '../server/wish-watch.mjs';
 import { publishCollection } from '../server/collection-memory.mjs';
-import { changePlanWithAgenda, gameDeliveries, groupTrackedPurchases, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, readTrackedOrderProgress, refreshTrackedOrderReceipts, resumeGameHandoff, sendGameHandoff, trackedGamePurchases } from '../server/game-handoffs.mjs';
+import { changePlanWithAgenda, gameDeliveries, gameFamilyOutputs, groupTrackedPurchases, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, readTrackedOrderProgress, refreshTrackedOrderReceipts, resumeGameHandoff, sendGameHandoff, trackedGamePurchases } from '../server/game-handoffs.mjs';
 import { publishGameSession, readGameSession } from '../server/session-memory.mjs';
 import { publishPlayActivity } from '../server/activity-memory.mjs';
 import { configure } from '../server/hoard-link.js';
@@ -170,7 +170,10 @@ export async function call(name, a = {}) {
     case 'gamer_purchase_progress': return readPurchaseProgress(await db.find(a.id), a.shipment);
     case 'gamer_order_receipt': return readTrackedOrderProgress(db, a.orderKey);
     case 'gamer_refresh_order_receipts': return refreshTrackedOrderReceipts(db, a.orderKeys);
-    case 'gamer_family_sends': return { deliveries: gameDeliveries(await db.find(a.id)) };
+    case 'gamer_family_sends': {
+      const game = await db.find(a.id);
+      return { deliveries: gameDeliveries(game), outputs: gameFamilyOutputs(game) };
+    }
     case 'gamer_play_projects': return playProjects();
     case 'gamer_send_family_action': return sendGameHandoff(db, await db.find(a.id), a);
     case 'gamer_reservation': return reservationView(await db.find(a.id), a.key);

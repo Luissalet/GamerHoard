@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
-import { loadGameOutputs, loadPlayProjects, loadPurchaseGames, sendGameAction, type GameHandoff, type GameOutput, type Reservation } from './db/localapi';
+import { loadGameOutputs, loadPlayProjects, loadPurchaseGames, sendGameAction, type GameHandoff, type GameOutput, type PlayProject, type Reservation } from './db/localapi';
 import { openFamilyItem } from './familyOpen';
 import { focusSection } from './FamilyRelated';
 import { GameDeliveryLog } from './GameDeliveryLog';
@@ -25,6 +25,7 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
   const projectsQuery = useQuery(() => showForm ? loadPlayProjects() : Promise.resolve(null), [showForm, attempt]);
   const outputsQuery = useQuery(() => loadOutputs ? loadGameOutputs(gameId) : Promise.resolve(null), [loadOutputs, gameId, outputVersion, refreshVersion]);
   const [projectUri, setProjectUri] = useState('');
+  const [savedProject, setSavedProject] = useState<PlayProject>();
   const [format, setFormat] = useState('');
   const [orderRef, setOrderRef] = useState('');
   const orderInput = useRef<TextInput>(null);
@@ -46,7 +47,9 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
   const [busy, setBusy] = useState<GameHandoff>();
   const pending = useRef(false);
   const [status, setStatus] = useState<'done' | 'pending' | 'failed' | 'unavailable' | 'openError' | 'lookup_unavailable'>();
-  const projects = projectsQuery.data?.ok ? projectsQuery.data.projects : undefined;
+  const activeProjects = projectsQuery.data?.ok ? projectsQuery.data.projects : undefined;
+  const projects = savedProject && !activeProjects?.some((entry) => entry.ref.uri === savedProject.ref.uri)
+    ? [...(activeProjects ?? []), savedProject] : activeProjects;
   const project = projects?.find((row) => row.ref.uri === projectUri) ?? (projects?.length === 1 ? projects[0] : undefined);
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
   const outputs = outputsQuery.data?.outputs ?? [];
@@ -61,7 +64,21 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
   useEffect(() => {
     if (visible && purchase?.key && purchasePanel.current) focusSection(purchasePanel.current);
   }, [visible, purchase?.key]);
-  useEffect(() => { if (outputsQuery.data?.currency) setCurrency(outputsQuery.data.currency); }, [outputsQuery.data?.currency]);
+  useEffect(() => {
+    if (!purchaseKey && outputsQuery.data?.currency) setCurrency(outputsQuery.data.currency);
+  }, [purchaseKey, outputsQuery.data?.currency]);
+
+  const openCompose = () => {
+    if (purchase) {
+      const context = purchase.purchaseContext;
+      setOrderRef(purchase.orderRef ?? '');
+      setCurrency(context?.currency ?? /^purchase:([^:]+):/.exec(purchase.key)?.[1] ?? '');
+      setUnits(String(context?.quantity ?? 1));
+      setProjectUri(context?.project.uri ?? '');
+      setSavedProject(context ? { name: t('handoffs.savedProject'), ref: context.project, scope: context.scope } : undefined);
+    }
+    setCompose(true);
+  };
 
   const send = async (action: GameHandoff) => {
     if (!project || pending.current) return;
@@ -134,7 +151,7 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
           }, outputLink(purchase), <PurchaseProgress key={purchase.result.uri} gameId={gameId} shipment={purchase.result.uri} />) : null}
           {showForm ? (
             <>
-              {projectsQuery.error || projectsQuery.data?.ok === false ? (
+              {!savedProject && (projectsQuery.error || projectsQuery.data?.ok === false) ? (
                 <View>
                   <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.projectError')}</Text>
                   <Pressable accessibilityRole="button" onPress={() => setAttempt((n) => n + 1)} style={s.button}>
@@ -210,8 +227,8 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
               )}
             </>
           ) : (
-            <Pressable accessibilityRole="button" onPress={() => setCompose(true)} style={s.button}>
-              <Text style={s.action}>{t('handoffs.newDelivery')}</Text>
+            <Pressable accessibilityRole="button" onPress={openCompose} style={s.button}>
+              <Text style={s.action}>{t(purchase ? 'handoffs.editOrder' : 'handoffs.newDelivery')}</Text>
             </Pressable>
           )}
           {deliveryId && !outputsQuery.data && !outputsQuery.error ? <Text style={font.muted}>{t('handoffs.loadingDelivery')}</Text> : null}
