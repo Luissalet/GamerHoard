@@ -53,13 +53,15 @@ process.env.HOARD_EVENTS = '0';
 const { createApp } = await import('./app.mjs');
 const { tvdbIdOf } = await import('./mapping.mjs');
 const { gameUri, gameIdOf, relatedQuery, relatedReader, RELATED_SCOPE } = await import('./family.mjs');
-const { forget } = await import('./hoard-commons/fam-related.js');
+const famRelated = await import('./hoard-commons/fam-related.js');
+const { forget } = famRelated;
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'gamerhoard-family-'));
 const dist = path.join(root, 'dist');
 fs.mkdirSync(dist);
 fs.writeFileSync(path.join(dist, 'index.html'), '<!doctype html><html><body><div id="root"></div></body></html>');
 const made = createApp({ libraryPath: path.join(root, 'data', 'library.json'), dataDir: path.join(root, 'data'), distDir: dist, env: {} });
+const allScopes = Object.hasOwn(famRelated, 'ALL_SCOPE');
 const SECRETS = ['Nota reservada', 'Sesion reservada', '321'];
 const hit = (uri, title, extra = {}) => ({ uri, title, kind: 'note', snippet: `${title} sobre Zebraquark`, scope: { sphere: 'personal' }, ...extra });
 const recalls = () => hub.calls.filter((c) => c.tool === 'mopple_recall');
@@ -166,10 +168,10 @@ test('/open/game/<id> redirects to the game page, by library id or by the page n
   assert.ok(fs.existsSync(path.join(ROOT, 'apps', 'mobile', 'app', 'show', '[id].tsx')));
 });
 
-test('the question about a game is only its URI, its title and the personal sphere', () => {
+test('the question about a game is only its URI, its title and the server scope', () => {
   const q = relatedQuery({ id: 'g 1', title: ' Zebraquark  Odyssey ', notes: 'Nota reservada', sessions: [{ notes: 'Sesion reservada', minutes: 321 }], rating: 4 });
-  assert.deepEqual(q, { uri: 'hoard://gamerhoard/game/g%201', title: 'Zebraquark Odyssey', text: null, scope: { sphere: 'personal' } });
-  assert.deepEqual({ ...RELATED_SCOPE }, { sphere: 'personal' });
+  assert.deepEqual(q, { uri: 'hoard://gamerhoard/game/g%201', title: 'Zebraquark Odyssey', text: null, scope: RELATED_SCOPE });
+  assert.deepEqual(RELATED_SCOPE, allScopes ? 'all' : { sphere: 'personal' });
   assert.equal(gameIdOf(gameUri("a b/c'd")), null);
   for (const other of ['hoard://links/link/7', 'hoard://gamerhoard/game/', 'hoard://gamerhoard/game/a/b', 'hoard://gamerhoard/session/1', '']) assert.equal(gameIdOf(other), null, other);
 });
@@ -191,12 +193,18 @@ test('GET /api/family/related asks the memory with the title only, in the impose
   assert.equal(recalls().length, 1);
   const args = recalls()[0].arguments;
   assert.equal(args.query, 'Zebraquark Odyssey');
-  assert.deepEqual(args.scope, { sphere: 'personal' });
+  if (allScopes) {
+    assert.equal(args.scope_mode, 'all');
+    assert.equal(args.scope, undefined);
+  } else {
+    assert.deepEqual(args.scope, { sphere: 'personal' });
+  }
   const sent = JSON.stringify(hub.calls);
   for (const secret of SECRETS) assert.ok(!sent.includes(secret), `sent ${secret}`);
   assert.ok(!/reservad|PC\b/i.test(sent), 'a note, a session or the platform left the app');
-  assert.deepEqual(r.json.items.map((i) => i.uri), ['hoard://links/link/7', 'hoard://links/link/8', 'hoard://darwin/source/3']);
-  assert.deepEqual(r.json.apps.map((a) => [a.app, a.count]), [['links', 2], ['darwin', 1]]);
+  assert.deepEqual(r.json.items.map((i) => i.uri), ['hoard://links/link/7', 'hoard://links/link/8', 'hoard://darwin/source/3', ...(allScopes ? ['hoard://kafka/document/5'] : [])]);
+  if (allScopes) assert.equal(r.json.items.at(-1).scope.sphere, 'work');
+  assert.deepEqual(r.json.apps.map((a) => [a.app, a.count]), [['links', 2], ['darwin', 1], ...(allScopes ? [['kafka', 1]] : [])]);
 });
 
 test('no game, an unknown game or a URI of another app asks nothing; a failing memory answers ok:false', async () => {

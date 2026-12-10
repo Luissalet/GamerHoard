@@ -5,10 +5,8 @@
 //  - «Related across the family» on a game: what the other apps keep about it (saved links, discoveries). The question
 //    is built here from the stored game; whatever the page sends besides the game's URI is ignored. Only the title
 //    leaves the app: never the notes, the sessions, the playtime, the rating, the state or the achievements. The scope
-//    is imposed: always the personal sphere, whatever `scope` the request carries.
-import {
-  related, openTarget, relatedScript, RELATED_PATH, OPEN_SUFFIX, SCRIPT_PATH, DEFAULT_LIMIT, MAX_LIMIT,
-} from './hoard-commons/fam-related.js';
+//    spans all spheres with the current shared client, whatever `scope` the request carries.
+import * as famRelated from './hoard-commons/fam-related.js';
 import { reservationAddress, sessionAddress } from '../mcp/session-ref.mjs';
 import { activityDates } from './activity-memory.mjs';
 import { installOpen } from './hoard-commons/fam-open.js';
@@ -16,8 +14,10 @@ import { AGENDA_PATH, agendaAnswer } from './hoard-link.js';
 import { gameUri } from '../mcp/library.mjs';
 import { findGame, tvdbIdOf } from './mapping.mjs';
 
+const { related, openTarget, relatedScript, RELATED_PATH, OPEN_SUFFIX, SCRIPT_PATH, DEFAULT_LIMIT, MAX_LIMIT } = famRelated;
 export { gameUri, RELATED_PATH, OPEN_SUFFIX, SCRIPT_PATH };
-export const RELATED_SCOPE = Object.freeze({ sphere: 'personal' });
+const AGENDA_SPHERE = 'personal';
+export const RELATED_SCOPE = famRelated.ALL_SCOPE ?? Object.freeze({ sphere: AGENDA_SPHERE });
 export const OPEN_GAME_PATH = '/open/game/:id';
 export const FAMILY_ITEMS = Object.freeze({ 'catalog-game': '/show', studio: '/company', list: '/list' });
 const FRESH_MS = 20_000;
@@ -41,11 +41,11 @@ export function gameIdOf(uri) {
 
 /** The whole question about `game` sent to the family memory: its URI and the title. No text at all. */
 export function relatedQuery(game) {
-  return { uri: gameUri(game.id), title: String(game.title || '').replace(/\s+/g, ' ').trim(), text: null, scope: { ...RELATED_SCOPE } };
+  return { uri: gameUri(game.id), title: String(game.title || '').replace(/\s+/g, ' ').trim(), text: null, scope: RELATED_SCOPE };
 }
 
 async function upcomingAgenda(library, from, to, sphere, origin) {
-  if (sphere && sphere !== RELATED_SCOPE.sphere) return [];
+  if (sphere && sphere !== AGENDA_SPHERE) return [];
   const first = new Date(from + 'T00:00:00');
   const last = new Date(to + 'T00:00:00');
   last.setDate(last.getDate() + 1);
@@ -63,7 +63,7 @@ async function upcomingAgenda(library, from, to, sphere, origin) {
       start: beginsAt,
       end: endsAt,
       kind: 'other',
-      sphere: RELATED_SCOPE.sphere,
+      sphere: AGENDA_SPHERE,
       url: url.href,
     });
   }
