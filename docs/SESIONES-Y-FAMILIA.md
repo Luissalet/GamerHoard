@@ -42,6 +42,8 @@ En la ficha, **Programar partida** reserva la próxima sesión del juego. Indica
 
 **Reservar las próximas 4 semanas** añade cuatro fechas con el mismo día, hora local y duración que la reserva abierta. Cada fecha se puede editar por separado. Si ya hay una reserva para el juego a esa hora, se conserva.
 
+En **Sesiones de juego**, pulsa **Abrir reserva** junto a una sesión reciente para volver a la fecha en la que se registró.
+
 **Partidas programadas** en Inicio muestra las reservas por orden de fecha. El título abre la reserva. **Abrir cronómetro** lleva a **Sesiones de juego** con la reserva seleccionada. Registra el tiempo y podrás volver a esa reserva desde el diario con **Abrir reserva**.
 
 La agenda de la familia recoge las reservas de Gamer Hoard mientras la aplicación está en marcha. Cada entrada incluye el juego, la hora y la duración prevista. Al abrir la entrada llegas a **Programar partida** en su ficha.

@@ -64,6 +64,10 @@ function GameScreen({ id, family, section, planKey, reservationKey, deliveryId, 
   const jumpToSessions = useCallback(() => {
     if (sessionsPanel.current) focusSection(sessionsPanel.current);
   }, []);
+  const openSessionReservation = (key: string) => {
+    router.setParams({ section: 'plan', reservation: key, plan: '', delivery: '', purchase: '' });
+    if (section === 'plan' && reservationKey === key && planPanel.current) focusSection(planPanel.current);
+  };
   const [relatedCount, setRelatedCount] = useState<number | null>(null);
   const { data: initial, loading, error } = useQuery((d) => d.getShowById(gameId), [id, detailRetry]);
   const [game, setGame] = useState<ShowRow | null>(null);
@@ -320,7 +324,7 @@ function GameScreen({ id, family, section, planKey, reservationKey, deliveryId, 
               {inLibrary ? (
                 familyWeb ? React.createElement('div', { ref: sessionsPanel, tabIndex: -1, 'data-testid': 'sessions-section' },
                   <SessionsCard gameId={game.tvdb_id} planKey={planKey} timerRefresh={timerRefresh}
-                    refreshVersion={sessionVersion} onLogged={refreshGame} />)
+                    refreshVersion={sessionVersion} onLogged={refreshGame} onOpenReservation={openSessionReservation} />)
                   : <SessionsCard gameId={game.tvdb_id} onLogged={refreshGame} />
               ) : null}
               {inLibrary && familyWeb ? React.createElement('div', { ref: planPanel, tabIndex: -1, 'data-testid': 'play-plan-section' },

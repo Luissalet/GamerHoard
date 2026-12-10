@@ -45,8 +45,9 @@ function SessionFields({ minutes, notes, onMinutes, onNotes }: {
   );
 }
 
-export function SessionsCard({ gameId, planKey, timerRefresh, refreshVersion, onLogged }: {
+export function SessionsCard({ gameId, planKey, timerRefresh, refreshVersion, onLogged, onOpenReservation }: {
   gameId: number; planKey?: string; timerRefresh?: string; refreshVersion?: number; onLogged?: () => void;
+  onOpenReservation?: (key: string) => void;
 }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -195,6 +196,11 @@ export function SessionsCard({ gameId, planKey, timerRefresh, refreshVersion, on
                     <Text style={s.actionText}>{t('sessions.openInDiary')}</Text>
                   </Pressable>
                 </Link>
+              ) : null}
+              {row.planned && onOpenReservation ? (
+                <Pressable accessibilityRole="link" style={s.action} onPress={onOpenReservation.bind(null, row.planned.key)}>
+                  <Text style={s.actionText}>{t('playPlan.openReservation')}</Text>
+                </Pressable>
               ) : null}
               <Pressable accessibilityRole="button" style={s.action} disabled={busy} onPress={() => {
                 setSaveError(false);
