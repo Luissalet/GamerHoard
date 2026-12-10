@@ -563,6 +563,7 @@ const en = {
     loadingOrderGames: 'Finding games…', noOrderGames: 'No more games match the search.',
     editOrder: 'Edit tracking', savedProject: 'Project used for this order',
     viewConfirmedOrder: 'View confirmed order', viewPendingOrder: 'View pending delivery',
+    prepareWith: 'Prepare with {{format}}',
     fromWish: 'Track from wishlist',
     quantity: 'Quantity', ordered: 'Ordered: {{quantity}}',
     order: 'Order reference', currency: 'Currency', sending: 'Sending…',

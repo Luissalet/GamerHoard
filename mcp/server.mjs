@@ -9,7 +9,7 @@ import { attachGameResource, detachGameResource, listGameResources, searchFamily
 import { readGameMemory, publishGameMemory } from '../server/game-memory.mjs';
 import { watchWish, wishNews } from '../server/wish-watch.mjs';
 import { publishCollection } from '../server/collection-memory.mjs';
-import { changePlanWithAgenda, findTrackedOrder, gameDeliveries, gameFamilyOutputs, groupTrackedPurchases, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, readTrackedOrderProgress, refreshTrackedOrderReceipts, resumeGameHandoff, sendGameHandoff, trackedGamePurchases } from '../server/game-handoffs.mjs';
+import { changePlanWithAgenda, findTrackedOrder, gameDeliveries, gameFamilyOutputs, groupTrackedPurchases, lastPreparation, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, readTrackedOrderProgress, refreshTrackedOrderReceipts, resumeGameHandoff, sendGameHandoff, trackedGamePurchases } from '../server/game-handoffs.mjs';
 import { publishGameSession, readGameSession } from '../server/session-memory.mjs';
 import { publishTrackedOrder } from '../server/order-memory.mjs';
 import { publishPlayActivity } from '../server/activity-memory.mjs';
@@ -70,13 +70,13 @@ const tools = [
   }, ['id', 'shipment'])],
   ['gamer_family_sends', 'Consultar los envíos de familia de un juego, sus estados y enlaces.', object({ id: S }, ['id'])],
   ['gamer_play_projects', 'Consultar los proyectos para enviar una reserva, una partida o un pedido.', object({})],
-  ['gamer_send_family_action', 'Enviar una reserva a la agenda, preparar una partida o seguir un pedido con uno o varios juegos. Conserva la dirección devuelta.', object({
+  ['gamer_send_family_action', 'Enviar una reserva a la agenda, preparar una partida o seguir un pedido. Indica project y scope al enviar con datos propios. Para usar la última preparación confirmada, indica action=prepare y reusePreparation=true.', object({
     id: S, action: { enum: ['agenda', 'prepare', 'purchase'] },
     project: object({ uri: S, revision: S, locator: S }, ['uri', 'revision']),
     scope: object({ sphere: S, project: S, world: S }, ['sphere']),
-    format: S, orderRef: S, currency: S, quantity: N, reservationKey: S,
+    format: S, orderRef: S, currency: S, quantity: N, reservationKey: S, reusePreparation: B,
     additionalLines: { type: 'array', items: object({ gameId: S, quantity: N }, ['gameId', 'quantity']) },
-  }, ['id', 'action', 'project', 'scope'])],
+  }, ['id', 'action'])],
   ['gamer_reservation', 'Consultar la reserva actual o una anterior por su clave, con su horario y la sesión jugada vinculada.', object({ id: S, key: S }, ['id'])],
   ['gamer_play_plan', 'Consultar la próxima partida reservada para un juego.', object({ id: S }, ['id'])],
   ['gamer_change_play_plan', 'Reservar, cambiar o cancelar una partida. create añade otra reserva y key selecciona una concreta. start es una fecha ISO 8601 con zona horaria. La duración prevista se indica en minutos.', object({
@@ -179,7 +179,7 @@ export async function call(name, a = {}) {
     case 'gamer_refresh_order_receipts': return refreshTrackedOrderReceipts(db, a.orderKeys);
     case 'gamer_family_sends': {
       const game = await db.find(a.id);
-      return { deliveries: gameDeliveries(game), outputs: gameFamilyOutputs(game) };
+      return { deliveries: gameDeliveries(game), outputs: gameFamilyOutputs(game), lastPreparation: lastPreparation(game) };
     }
     case 'gamer_play_projects': return playProjects();
     case 'gamer_send_family_action': return sendGameHandoff(db, await db.find(a.id), a);

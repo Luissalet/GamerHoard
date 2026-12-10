@@ -123,19 +123,22 @@ export type GameOutput = {
 };
 export const loadPlayProjects = () => request<{ ok: true; projects: PlayProject[] } | { ok: false }>('GET', '/api/play-projects');
 export const loadGameOutputs = (gameId: number) =>
-  request<{ outputs: GameOutput[]; deliveries: GameDelivery[]; currency: string }>('GET', '/api/games/' + gameId + '/family-actions');
+  request<{ outputs: GameOutput[]; deliveries: GameDelivery[]; currency: string; lastPreparation: { format: string } | null }>(
+    'GET', '/api/games/' + gameId + '/family-actions',
+  );
 export const resumeGameAction = (gameId: number, requestId: string) =>
   request<{ status: GameDelivery['status']; code?: string }>(
     'POST', '/api/games/' + gameId + '/family-actions/' + encodeURIComponent(requestId) + '/resume', {},
   );
 export const loadPurchaseGames = (query: string) =>
   request<{ games: Pick<ApiGame, 'id' | 'tvdbId' | 'title'>[] }>('GET', '/api/games?' + new URLSearchParams({ query, limit: '100' }));
-export const sendGameAction = (gameId: number, action: GameHandoff, project: PlayProject, fields: {
+export const sendGameAction = (gameId: number, action: GameHandoff, project: PlayProject | undefined, fields: {
   format: string; orderRef: string; currency: string; quantity?: number; reservationKey?: string;
+  reusePreparation?: boolean;
   additionalLines?: { gameId: string; quantity: number }[];
 }) =>
   request<{ status: 'done' | 'pending' | 'failed'; code?: string; request_id?: string }>('POST', '/api/games/' + gameId + '/family-actions',
-    { action, project: project.ref, scope: project.scope, ...fields });
+    { action, project: project?.ref, scope: project?.scope, ...fields });
 
 export type GameWish = { targetPrice: number | null; currency: string; url: string; watchId?: string };
 export type WishItem = { gameId: string; tvdbId: number; title: string; coverUrl: string | null; wish: GameWish };

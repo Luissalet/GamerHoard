@@ -565,6 +565,7 @@ const es: Dict = {
     loadingOrderGames: 'Buscando juegos…', noOrderGames: 'No hay más juegos que coincidan con la búsqueda.',
     editOrder: 'Editar seguimiento', savedProject: 'Proyecto de este pedido',
     viewConfirmedOrder: 'Ver pedido confirmado', viewPendingOrder: 'Ver envío pendiente',
+    prepareWith: 'Preparar con {{format}}',
     fromWish: 'Ir al seguimiento del pedido',
     quantity: 'Unidades', ordered: 'Pedidas: {{quantity}}',
     order: 'Referencia del pedido', currency: 'Moneda', sending: 'Enviando…',

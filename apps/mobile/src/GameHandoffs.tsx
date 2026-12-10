@@ -59,6 +59,8 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
     && output.key === output.action + ':' + reservation.key);
   const purchase = purchaseKey ? outputs.find((row) => row.action === 'purchase' && row.key === purchaseKey) : undefined;
   const reservationOutputs = purchaseKey ? [] : outputs.filter(isReservationOutput);
+  const savedFormat = reservation?.state === 'planned' && !purchaseKey && !deliveryId && !reservationOutputs.some((output) => output.action === 'prepare')
+    ? outputsQuery.data?.lastPreparation?.format : undefined;
   const otherOutputs = purchaseKey ? [] : outputs.filter((row) => !isReservationOutput(row) && (!selectedKey || row.key === row.action + ':' + selectedKey));
   const deliveries = (outputsQuery.data?.deliveries ?? []).filter((row) => purchaseKey ? row.key === purchaseKey
     : !selectedKey || row.reservationKey === selectedKey || row.requestId === deliveryId);
@@ -78,15 +80,16 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
     setCompose(true);
   };
 
-  const send = async (action: GameHandoff) => {
-    if (!project || pending.current) return;
+  const send = async (action: GameHandoff, reusePreparation = false) => {
+    if ((!project && !reusePreparation) || pending.current) return;
     pending.current = true;
     setBusy(action);
     setStatus(undefined);
     setPurchaseLink(undefined);
     try {
       const result = await sendGameAction(gameId, action, project, {
-        format, orderRef, currency, quantity, reservationKey: selectedKey,
+        format, orderRef, currency, quantity, reservationKey: reservation?.key ?? selectedKey,
+        ...(reusePreparation ? { reusePreparation } : {}),
         ...(action === 'purchase' && extraLines.length ? { additionalLines: extraLines } : {}),
       });
       setStatus(result.code === 'lookup_unavailable' ? 'lookup_unavailable'
@@ -128,6 +131,11 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
           {reservationOutputs.map(outputLink)}
         </View>
       ) : null}
+      {savedFormat ? (
+        <Pressable accessibilityRole="button" disabled={!!busy} style={s.button} onPress={() => void send('prepare', true)}>
+          <Text style={s.action}>{t(busy === 'prepare' ? 'handoffs.sending' : 'handoffs.prepareWith', { format: savedFormat })}</Text>
+        </Pressable>
+      ) : null}
       {outputsQuery.error && loadOutputs ? (
         <View style={s.row}>
           <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.outputsError')}</Text>
@@ -136,7 +144,8 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
           </Pressable>
         </View>
       ) : null}
-      {status === 'openError' ? <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.openError')}</Text> : null}
+      {status ? <Text accessibilityRole={status === 'openError' ? 'alert' : undefined}
+        accessibilityLiveRegion="polite" style={font.muted}>{t('handoffs.' + status)}</Text> : null}
       <Pressable accessibilityRole="button" aria-expanded={visible} style={s.button} onPress={() => setVisible((open) => !open)}>
         <Text style={s.action}>{t('handoffs.title')}</Text>
       </Pressable>
@@ -245,7 +254,6 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
               {output.action === 'purchase' ? <PurchaseProgress gameId={gameId} shipment={output.result.uri} /> : null}
             </React.Fragment>
           ))}
-          {status && status !== 'openError' ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('handoffs.' + status)}</Text> : null}
           {purchaseLink ? (
             <Pressable accessibilityRole="link" style={s.button} onPress={() => {
               if (purchaseLink.purchase && purchaseLink.purchase === purchaseKey && purchasePanel.current) focusSection(purchasePanel.current);

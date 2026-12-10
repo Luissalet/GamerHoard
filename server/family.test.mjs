@@ -922,6 +922,36 @@ test('one multi-game dispatch keeps the same result and each quantity when recov
   assert.equal(deliveries.find((row) => row.requestId === pending.request_id).quantity, 5);
 });
 
+test('preparing another reservation reuses the saved format and project with the new reservation key', async () => {
+  const { json: { game: chosen } } = await call('POST', '/api/games', { title: 'Fictional Rematch Game' });
+  const endpoint = '/api/games/' + chosen.tvdbId;
+  for (const [index, day] of [2, 3].entries()) {
+    await call('PUT', endpoint + '/play-plan', {
+      create: Boolean(index), plan: { start: '2039-10-0' + day + 'T20:00:00Z', minutes: 45 },
+    });
+  }
+  const [first, second] = (await call('GET', endpoint + '/reservation')).json.scheduled;
+  hub.tools.prepare_game_session = (args) => ({ status: 'done', request_id: args.request_id, result: {
+    uri: 'hoard://silver/battle/fictional-' + args.payload.session_key, locator: args.payload.format, revision: '1',
+  } });
+  const project = { uri: 'hoard://atlas/project/fictional-rematch', revision: '2' };
+  const scope = { sphere: 'personal', project: 'fictional-rematch' };
+  const initial = (await call('POST', endpoint + '/family-actions', {
+    action: 'prepare', reservationKey: first.key, format: 'invented-singles', project, scope,
+  })).json;
+  const input = { action: 'prepare', reservationKey: second.key, reusePreparation: true };
+  const repeated = await callMcp('gamer_send_family_action', { id: chosen.id, ...input });
+  assert.equal(repeated.status, 'done');
+  assert.notEqual(repeated.result.uri, initial.result.uri);
+  assert.deepEqual((await call('POST', endpoint + '/family-actions', input)).json, repeated);
+  const sent = hub.calls.filter((entry) => entry.tool === 'prepare_game_session').map((entry) => entry.arguments);
+  assert.deepEqual(sent.map((entry) => entry.payload.session_key), [first.key, second.key]);
+  assert.equal(sent[1].payload.format, 'invented-singles');
+  assert.deepEqual(sent[1].project, project);
+  assert.deepEqual(sent[1].scope, scope);
+  assert.deepEqual((await call('GET', endpoint + '/family-actions')).json.lastPreparation, { format: 'invented-singles' });
+});
+
 test('a tracked order opens with its own stable family address', async () => {
   const { json: { game: bought } } = await call('POST', '/api/games', { title: 'Fictional Linked Parcel' });
   const ref = { uri: 'hoard://hermes/shipment/fictional-linked-parcel', locator: 'lines', revision: '1' };

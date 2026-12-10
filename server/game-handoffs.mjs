@@ -45,6 +45,15 @@ export function gameDeliveries(game) {
   return (game.familySends ?? []).map((entry) => deliveryView(entry, game.id)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
+function confirmedPreparation(game) {
+  return game.familySends?.findLast((entry) => entry.action === 'prepare' && entry.response?.status === 'done');
+}
+
+export function lastPreparation(game) {
+  const format = confirmedPreparation(game)?.args.payload.format;
+  return format ? { format } : null;
+}
+
 export function gameFamilyOutputs(game) {
   return (game.familyOutputs ?? []).map((output) => {
     if (output.action !== 'purchase') return output;
@@ -228,8 +237,14 @@ function runHandoff(library, id, { entry, created = false }) {
 }
 
 export async function sendGameHandoff(library, game, input = {}) {
-  const { action, project, scope } = input;
+  const { action } = input;
   const fail = (code) => ({ status: 'failed', code, retryable: false });
+  if (action === 'prepare' && input.reusePreparation === true) {
+    const saved = confirmedPreparation(game);
+    if (!saved) return fail('preparation_missing');
+    input = { ...input, format: saved.args.payload.format, project: saved.args.project, scope: saved.args.scope };
+  }
+  const { project, scope } = input;
   if (!Object.hasOwn(tools, action) || !project?.uri || !project.revision || !scope?.sphere) return fail('invalid_arguments');
   const reservation = reservationOf(game, input.reservationKey);
   const gameRef = { uri: gameUri(game.id), revision: game.updatedAt };
