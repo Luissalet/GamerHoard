@@ -9,7 +9,7 @@ import { attachGameResource, detachGameResource, listGameResources, searchFamily
 import { readGameMemory, publishGameMemory } from '../server/game-memory.mjs';
 import { watchWish, wishNews } from '../server/wish-watch.mjs';
 import { publishCollection } from '../server/collection-memory.mjs';
-import { changePlanWithAgenda, gameDeliveries, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, resumeGameHandoff, sendGameHandoff, trackedGamePurchases } from '../server/game-handoffs.mjs';
+import { changePlanWithAgenda, gameDeliveries, groupTrackedPurchases, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, resumeGameHandoff, sendGameHandoff, trackedGamePurchases } from '../server/game-handoffs.mjs';
 import { publishGameSession, readGameSession } from '../server/session-memory.mjs';
 import { publishPlayActivity } from '../server/activity-memory.mjs';
 import { configure } from '../server/hoard-link.js';
@@ -53,7 +53,7 @@ const tools = [
     id: S, requestId: S,
   }, ['id', 'requestId'])],
   ['gamer_pending_family_sends', 'Consultar los envíos pendientes y reintentables de toda la biblioteca.', object({})],
-  ['gamer_tracked_purchases', 'Listar los pedidos confirmados de la biblioteca con las unidades y direcciones guardadas.', object({})],
+  ['gamer_tracked_purchases', 'Listar las líneas confirmadas de la biblioteca y los pedidos agrupados por envío y moneda.', object({})],
   ['gamer_purchase_progress', 'Consultar las unidades pedidas, recibidas y pendientes de un envío de un juego.', object({
     id: S, shipment: S,
   }, ['id', 'shipment'])],
@@ -155,7 +155,10 @@ export async function call(name, a = {}) {
     case 'gamer_remove_goal': return db.removeGoal(a.id, a.goalId);
     case 'gamer_resume_family_action': return resumeGameHandoff(db, await db.find(a.id), a.requestId);
     case 'gamer_pending_family_sends': return { deliveries: pendingGameDeliveries(await db.games()) };
-    case 'gamer_tracked_purchases': return { purchases: trackedGamePurchases(await db.games()) };
+    case 'gamer_tracked_purchases': {
+      const purchases = trackedGamePurchases(await db.games());
+      return { purchases, orders: groupTrackedPurchases(purchases) };
+    }
     case 'gamer_purchase_progress': return readPurchaseProgress(await db.find(a.id), a.shipment);
     case 'gamer_family_sends': return { deliveries: gameDeliveries(await db.find(a.id)) };
     case 'gamer_play_projects': return playProjects();

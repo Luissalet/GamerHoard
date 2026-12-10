@@ -922,6 +922,31 @@ test('tracked purchases lists the latest confirmed quantity for each order regar
   assert.deepEqual(agent.find((row) => row.gameId === bought.id), withoutWebId);
 });
 
+test('tracked purchases groups lines only when the confirmed shipment and currency match', async () => {
+  const uri = 'hoard://hermes/shipment/fictional-combined';
+  const orderRef = 'fictional-combined-reference';
+  const output = (currency, destination = uri) => ({
+    key: 'purchase:' + currency + ':' + orderRef, action: 'purchase', orderRef,
+    result: { uri: destination, revision: '1', locator: 'lines' },
+  });
+  const imported = await call('POST', '/api/import', { format: 'gamerhoard-library', version: 1, games: [
+    { title: 'Fictional Combined First', rawgId: 584991, familyOutputs: [output('EUR'), output('USD')] },
+    { title: 'Fictional Combined Second', rawgId: 584992, familyOutputs: [output('EUR')] },
+    { title: 'Fictional Separate Parcel', rawgId: 584993, familyOutputs: [output('EUR', uri + '-separate')] },
+  ] });
+  assert.equal(imported.status, 200);
+  const checkGroups = ({ orders }) => {
+    const matches = orders.filter((order) => order.orderRef === orderRef);
+    assert.equal(matches.length, 3);
+    const eur = matches.find((order) => order.currency === 'EUR' && order.result.uri === uri);
+    assert.deepEqual(eur.lines.map((line) => line.title).sort(), ['Fictional Combined First', 'Fictional Combined Second']);
+    assert.equal(matches.find((order) => order.currency === 'USD').lines.length, 1);
+    assert.equal(matches.find((order) => order.result.uri === uri + '-separate').lines.length, 1);
+  };
+  checkGroups((await call('GET', '/api/purchases/tracked')).json);
+  checkGroups(await callMcp('gamer_tracked_purchases'));
+});
+
 test('purchase progress reads partial receipts for the original game line', async () => {
   const { id, tvdbId } = game;
   const endpoint = '/api/games/' + tvdbId;

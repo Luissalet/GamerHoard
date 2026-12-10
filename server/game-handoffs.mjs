@@ -48,10 +48,22 @@ export function trackedGamePurchases(games) {
       const delivery = confirmed.get(output.key);
       return {
         key: output.key, gameId: game.id, title: game.title, orderRef: output.orderRef, result: output.result,
+        currency: /^purchase:([^:]+):/.exec(output.key)?.[1],
         requestId: delivery?.requestId, quantity: delivery?.quantity, updatedAt: delivery?.updatedAt,
       };
     });
   }).sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''));
+}
+
+export function groupTrackedPurchases(purchases) {
+  const orders = new Map();
+  for (const purchase of purchases) {
+    const { result, currency, orderRef } = purchase;
+    const key = JSON.stringify([result.uri, currency ?? '']);
+    if (!orders.has(key)) orders.set(key, { key, result, currency, orderRef, lines: [] });
+    orders.get(key).lines.push(purchase);
+  }
+  return [...orders.values()];
 }
 
 export function pendingGameDeliveries(games) {

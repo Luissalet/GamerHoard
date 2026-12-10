@@ -92,7 +92,8 @@ export type TrackedPurchase = {
   key: string; gameId: string; tvdbId: number; title: string; orderRef?: string; quantity?: number; requestId?: string;
   result: FamilyRef;
 };
-export const loadTrackedPurchases = () => request<{ purchases: TrackedPurchase[] }>('GET', '/api/purchases/tracked');
+export type TrackedPurchaseOrder = { key: string; result: FamilyRef; currency?: string; orderRef?: string; lines: TrackedPurchase[] };
+export const loadTrackedPurchases = () => request<{ orders: TrackedPurchaseOrder[] }>('GET', '/api/purchases/tracked');
 export const loadPurchaseProgress = (gameId: number, shipment: string) =>
   request<{ ok: true; lines: PurchaseQuantity[] } | { ok: false }>(
     'GET', '/api/games/' + gameId + '/purchase-progress?' + new URLSearchParams({ shipment }),

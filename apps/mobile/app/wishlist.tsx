@@ -92,21 +92,30 @@ function TrackedPurchases() {
           </Pressable>
         </View>
       ) : null}
-      {data?.purchases.length === 0 ? <Text style={font.muted}>{t('wish.noPurchases')}</Text> : null}
-      {data?.purchases.map(({ key, gameId, title, tvdbId, orderRef, quantity, result }) => (
-        <View key={JSON.stringify([gameId, key])} testID="tracked-purchase" style={[s.item, s.purchase]}>
-          <Pressable accessibilityRole="link" style={s.purchaseTitle}
-            onPress={() => router.push({ pathname: '/show/[id]', params: {
-              id: String(tvdbId), section: 'purchase', purchase: key,
-            } })}>
-            <View style={s.content}>
-              <Text style={font.h2}>{title}</Text>
-              <Text style={font.body}>{orderRef ?? result.locator ?? key}</Text>
-              {quantity !== undefined ? <Text style={font.muted}>{t('handoffs.ordered', { quantity: format.format(quantity) })}</Text> : null}
+      {data?.orders.length === 0 ? <Text style={font.muted}>{t('wish.noPurchases')}</Text> : null}
+      {data?.orders.map((order) => (
+        <View key={order.key} testID="tracked-purchase" style={[s.item, s.purchase]}>
+          {order.lines.length > 1 ? (
+            <Text accessibilityRole="header" style={font.h2}>
+              {order.orderRef ?? order.result.locator ?? order.result.uri}{order.currency ? ' · ' + order.currency : ''}
+            </Text>
+          ) : null}
+          {order.lines.map(({ key, gameId, title, tvdbId, orderRef, quantity, result }) => (
+            <View key={JSON.stringify([gameId, key])} testID="tracked-purchase-line">
+              <Pressable accessibilityRole="link" style={s.purchaseTitle}
+                onPress={() => router.push({ pathname: '/show/[id]', params: {
+                  id: String(tvdbId), section: 'purchase', purchase: key,
+                } })}>
+                <View style={s.content}>
+                  <Text style={order.lines.length > 1 ? font.body : font.h2}>{title}</Text>
+                  {order.lines.length === 1 ? <Text style={font.body}>{orderRef ?? result.locator ?? key}</Text> : null}
+                  {quantity !== undefined ? <Text style={font.muted}>{t('handoffs.ordered', { quantity: format.format(quantity) })}</Text> : null}
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.accent} />
+              </Pressable>
+              <PurchaseProgress gameId={tvdbId} shipment={result.uri} destination={result} />
             </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.accent} />
-          </Pressable>
-          <PurchaseProgress gameId={tvdbId} shipment={result.uri} destination={result} />
+          ))}
         </View>
       ))}
     </View>
