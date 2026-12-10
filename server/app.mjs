@@ -142,13 +142,13 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     })) });
   }));
   api.get('/purchases/tracked', route(async (req, res) => {
-    const games = await library.games();
+    const { games, orderReceipts } = await library.load();
     const ids = new Map(games.map((game) => [game.id, tvdbIdOf(game)]));
     const purchases = trackedGamePurchases(games).map((purchase) => ({ ...purchase, tvdbId: ids.get(purchase.gameId) }));
-    res.json({ purchases, orders: groupTrackedPurchases(purchases) });
+    res.json({ purchases, orders: groupTrackedPurchases(purchases, orderReceipts) });
   }));
   api.get('/purchases/receipt', route(async (req, res) => {
-    res.json(await readTrackedOrderProgress(await library.games(), req.query.order));
+    res.json(await readTrackedOrderProgress(library, req.query.order));
   }));
   api.get('/play-projects', async (req, res, next) => {
     try { res.json(await playProjects()); }

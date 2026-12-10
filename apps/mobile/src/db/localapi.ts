@@ -92,15 +92,18 @@ export type TrackedPurchase = {
   key: string; gameId: string; tvdbId: number; title: string; orderRef?: string; quantity?: number; requestId?: string;
   result: FamilyRef;
 };
-export type TrackedPurchaseOrder = { key: string; result: FamilyRef; currency?: string; orderRef?: string; lines: TrackedPurchase[] };
+export type OrderReceiptLine = PurchaseQuantity & { gameId: string; title: string };
+export type OrderReceipt = { checkedAt: string; lines: OrderReceiptLine[] };
+export type TrackedPurchaseOrder = {
+  key: string; result: FamilyRef; currency?: string; orderRef?: string; lines: TrackedPurchase[]; receipt?: OrderReceipt;
+};
 export const loadTrackedPurchases = () => request<{ orders: TrackedPurchaseOrder[] }>('GET', '/api/purchases/tracked');
 export const loadPurchaseProgress = (gameId: number, shipment: string) =>
   request<{ ok: true; lines: PurchaseQuantity[] } | { ok: false }>(
     'GET', '/api/games/' + gameId + '/purchase-progress?' + new URLSearchParams({ shipment }),
   );
-export type OrderReceiptLine = PurchaseQuantity & { gameId: string; title: string };
 export const loadOrderReceipt = (order: string) =>
-  request<{ ok: true; lines: OrderReceiptLine[] } | { ok: false }>(
+  request<({ ok: true } & OrderReceipt) | { ok: false }>(
     'GET', '/api/purchases/receipt?' + new URLSearchParams({ order }),
   );
 export const loadPendingFamilySends = () =>

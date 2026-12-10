@@ -968,13 +968,39 @@ test('a grouped receipt reads one shipment and returns only its tracked game lin
       { line_id: 'unrelated-item', quantity: 90, received: 12, pending: 78 },
     ] } };
   };
-  const { json: found } = await call('GET', '/api/purchases/receipt?' + new URLSearchParams({ order: order.key }));
+  const { json: { checkedAt, ...found } } = await call('GET', '/api/purchases/receipt?' + new URLSearchParams({ order: order.key }));
+  assert.ok(Number.isFinite(Date.parse(checkedAt)));
   assert.deepEqual(found, { ok: true, result, lines: [
     { lineId: first.gameId, gameId: first.gameId, title: first.title, quantity: 3, received: 2, pending: 1 },
     { lineId: 'invented-second-line', gameId: second.gameId, title: second.title, quantity: 5, received: 1, pending: 4 },
   ] });
   assert.equal(hub.calls.filter((entry) => entry.tool === 'shipment_purchase_lines').length, 1);
-  assert.deepEqual(await callMcp('gamer_order_receipt', { orderKey: order.key }), found);
+  const { checkedAt: agentCheckedAt, ...agent } = await callMcp('gamer_order_receipt', { orderKey: order.key });
+  assert.ok(agentCheckedAt >= checkedAt);
+  assert.deepEqual(agent, found);
+  assert.equal(hub.calls.filter((entry) => entry.tool === 'shipment_purchase_lines').length, 2);
+});
+
+test('the tracked list keeps the last receipt through a failed provider check', async () => {
+  const result = { uri: 'hoard://hermes/shipment/fictional-stored-receipt', revision: '1' };
+  await call('POST', '/api/import', { format: 'gamerhoard-library', version: 1, games: [{
+    title: 'Fictional Stored Receipt', rawgId: 585005, familyOutputs: [{
+      action: 'purchase', key: 'purchase:EUR:stored-receipt', orderRef: 'stored-receipt', result,
+    }],
+  }] });
+  const findOrder = ({ orders }) => orders.find((row) => row.result.uri === result.uri);
+  const order = findOrder((await call('GET', '/api/purchases/tracked')).json);
+  assert.equal(order.receipt, undefined);
+  const gameId = order.lines[0].gameId;
+  hub.tools.shipment_purchase_lines = () => ({ order: { lines: [{ line_id: gameId, quantity: 3, received: 1, pending: 2 }] } });
+  const checked = await callMcp('gamer_order_receipt', { orderKey: order.key });
+  assert.equal(checked.ok, true);
+  const stored = { checkedAt: checked.checkedAt, lines: checked.lines };
+  hub.tools.shipment_purchase_lines = () => ({ __error: { status: 503, error: 'invented provider unavailable' } });
+  const failed = (await call('GET', '/api/purchases/receipt?' + new URLSearchParams({ order: order.key }))).json;
+  assert.deepEqual(failed, { ok: false });
+  assert.deepEqual(findOrder((await call('GET', '/api/purchases/tracked')).json).receipt, stored);
+  assert.deepEqual(findOrder(await callMcp('gamer_tracked_purchases')).receipt, stored);
   assert.equal(hub.calls.filter((entry) => entry.tool === 'shipment_purchase_lines').length, 2);
 });
 

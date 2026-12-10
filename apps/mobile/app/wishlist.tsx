@@ -136,7 +136,8 @@ function TrackedPurchases() {
               </Pressable>
             </View>
           ))}
-          <PurchaseProgress orderKey={order.key} showGameNames={order.lines.length > 1} destination={order.result} />
+          <PurchaseProgress orderKey={order.key} showGameNames={order.lines.length > 1} destination={order.result}
+            receipt={order.receipt} onReceipt={() => setAttempt((n) => n + 1)} />
         </View>
       ))}
     </View>

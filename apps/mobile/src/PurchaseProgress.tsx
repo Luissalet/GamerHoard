@@ -1,18 +1,22 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { loadOrderReceipt, loadPurchaseProgress, type PurchaseQuantity } from './db/localapi';
+import { loadOrderReceipt, loadPurchaseProgress, type OrderReceipt, type PurchaseQuantity } from './db/localapi';
 import type { FamilyRef } from './db/types';
 import { openFamilyItem } from './familyOpen';
 import { colors, font, space } from './theme';
 
-type ReceiptTarget = { gameId: number; shipment: string } | { orderKey: string; showGameNames?: boolean };
+type ReceiptTarget = { gameId: number; shipment: string }
+  | { orderKey: string; showGameNames?: boolean; receipt?: OrderReceipt; onReceipt: () => void };
 
 export function PurchaseProgress(props: ReceiptTarget & { destination?: FamilyRef }) {
   const { t, i18n } = useTranslation();
   const { destination } = props;
   const showTitles = 'orderKey' in props && props.showGameNames;
-  const [lines, setLines] = useState<(PurchaseQuantity & { title?: string })[]>();
+  const saved = 'orderKey' in props ? props.receipt : undefined;
+  const [fetched, setFetched] = useState<{ lines: (PurchaseQuantity & { title?: string })[]; checkedAt?: string }>();
+  const receipt = !saved || (fetched?.checkedAt ?? '') > saved.checkedAt ? fetched : saved;
+  const lines = receipt?.lines;
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState(false);
   const [openError, setOpenError] = useState(false);
@@ -22,7 +26,10 @@ export function PurchaseProgress(props: ReceiptTarget & { destination?: FamilyRe
     try {
       const result = 'orderKey' in props ? await loadOrderReceipt(props.orderKey)
         : await loadPurchaseProgress(props.gameId, props.shipment);
-      if (result.ok) setLines(result.lines);
+      if (result.ok) {
+        setFetched(result);
+        if ('orderKey' in props) props.onReceipt();
+      }
       else setError(true);
     } catch { setError(true); }
     finally { setChecking(false); }
@@ -42,6 +49,11 @@ export function PurchaseProgress(props: ReceiptTarget & { destination?: FamilyRe
           </Pressable>
         ) : null}
       </View>
+      {receipt?.checkedAt ? (
+        <Text style={font.muted}>{t('handoffs.receiptCheckedAt', {
+          time: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(receipt.checkedAt)),
+        })}</Text>
+      ) : null}
       {lines?.length === 0 ? <Text style={font.muted}>{t('handoffs.noPurchaseLines')}</Text> : null}
       {lines?.map((line) => (
         <View key={line.lineId} accessibilityLiveRegion="polite" testID="purchase-receipt-line">

@@ -61,29 +61,36 @@ export function trackedGamePurchases(games) {
   }).sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''));
 }
 
-export function groupTrackedPurchases(purchases) {
+export function groupTrackedPurchases(purchases, receipts = {}) {
   const orders = new Map();
   for (const purchase of purchases) {
     const { result, currency, orderRef } = purchase;
     const key = JSON.stringify([result.uri, currency ?? '']);
-    if (!orders.has(key)) orders.set(key, { key, result, currency, orderRef, lines: [] });
+    if (!orders.has(key)) orders.set(key, { key, result, currency, orderRef, lines: [], receipt: receipts[key] });
     orders.get(key).lines.push(purchase);
   }
   return [...orders.values()];
 }
 
-export async function readTrackedOrderProgress(games, orderKey) {
-  const order = groupTrackedPurchases(trackedGamePurchases(games)).find((candidate) => candidate.key === orderKey);
-  if (!order) return { ok: false };
-  const lines = await shipmentLines(order.result.uri);
-  if (!lines) return { ok: false };
+function orderReceipt(order, lines, checkedAt) {
   const byId = new Map(order.lines.map((line) => [line.gameId, line]));
   const byUri = new Map(order.lines.map((line) => [gameUri(line.gameId), line]));
   const received = lines.flatMap((line) => {
     const purchase = byId.get(line.line_id) ?? byUri.get(line.item?.uri);
     return purchase ? [{ ...purchaseQuantities(line), gameId: purchase.gameId, title: purchase.title }] : [];
   });
-  return { ok: true, lines: received, result: order.result };
+  return { ok: true, lines: received, result: order.result, checkedAt };
+}
+
+export async function readTrackedOrderProgress(library, orderKey) {
+  const order = groupTrackedPurchases(trackedGamePurchases(await library.games())).find((candidate) => candidate.key === orderKey);
+  if (!order) return { ok: false };
+  const checkedAt = new Date().toISOString();
+  const lines = await shipmentLines(order.result.uri);
+  if (!lines) return { ok: false };
+  const receipt = orderReceipt(order, lines, checkedAt);
+  await library.saveOrderReceipts([{ key: orderKey, checkedAt, lines: receipt.lines }]);
+  return receipt;
 }
 
 export function pendingGameDeliveries(games) {

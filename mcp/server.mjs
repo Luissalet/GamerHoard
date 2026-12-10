@@ -159,11 +159,12 @@ export async function call(name, a = {}) {
     case 'gamer_resume_family_action': return resumeGameHandoff(db, await db.find(a.id), a.requestId);
     case 'gamer_pending_family_sends': return { deliveries: pendingGameDeliveries(await db.games()) };
     case 'gamer_tracked_purchases': {
-      const purchases = trackedGamePurchases(await db.games());
-      return { purchases, orders: groupTrackedPurchases(purchases) };
+      const { games, orderReceipts } = await db.load();
+      const purchases = trackedGamePurchases(games);
+      return { purchases, orders: groupTrackedPurchases(purchases, orderReceipts) };
     }
     case 'gamer_purchase_progress': return readPurchaseProgress(await db.find(a.id), a.shipment);
-    case 'gamer_order_receipt': return readTrackedOrderProgress(await db.games(), a.orderKey);
+    case 'gamer_order_receipt': return readTrackedOrderProgress(db, a.orderKey);
     case 'gamer_family_sends': return { deliveries: gameDeliveries(await db.find(a.id)) };
     case 'gamer_play_projects': return playProjects();
     case 'gamer_send_family_action': return sendGameHandoff(db, await db.find(a.id), a);

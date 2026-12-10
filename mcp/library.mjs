@@ -312,6 +312,18 @@ export class Library {
     return db.familyDeliveries?.[familyFingerprint(requestId)]?.response ?? { status: 'missing', request_id: requestId };
   }
 
+  async saveOrderReceipts(receipts) {
+    if (!receipts.length) return;
+    await this.#write((draft) => {
+      const saved = draft.db.orderReceipts ?? (draft.db.orderReceipts = {});
+      for (const { key, checkedAt, lines } of receipts) {
+        if (saved[key]?.checkedAt > checkedAt) continue;
+        saved[key] = { checkedAt, lines };
+        draft.changed = true;
+      }
+    });
+  }
+
   async receiveFamilyChange(operation, input) {
     const { v, request_id, flow_id, origin, project, scope, payload } = input ?? {};
     if (v !== 1 || !str(request_id) || !str(flow_id) || !refValid(origin) || !refValid(project) || !str(scope?.sphere) || !payload) {

@@ -556,6 +556,7 @@ const en = {
     checkPurchase: 'Check received quantities', checkingPurchase: 'Checking receipt…', refreshPurchase: 'Refresh received quantities',
     receivedUnits: 'Received: {{quantity}}', pendingUnits: 'Pending: {{quantity}}',
     noPurchaseLines: 'This shipment has no lines for this game.', purchaseError: 'The received quantities could not be loaded.',
+    receiptCheckedAt: 'Last checked {{time}}',
     fromWish: 'Track from wishlist',
     quantity: 'Quantity', ordered: 'Ordered: {{quantity}}',
     order: 'Order reference', currency: 'Currency', sending: 'Sending…',
