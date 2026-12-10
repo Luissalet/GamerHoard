@@ -44,12 +44,12 @@ const parseOwned = (json?: string | null): Set<string> => {
 };
 
 export default function GameDetail() {
-  const { id, family, section, plan, reservation, delivery, timerRefresh } = useLocalSearchParams<{ id: string; family?: string; section?: string; plan?: string; reservation?: string; delivery?: string; timerRefresh?: string }>();
-  return <GameScreen key={id} id={id} family={family} section={section} planKey={plan} reservationKey={reservation} deliveryId={delivery} timerRefresh={timerRefresh} />;
+  const { id, family, section, plan, reservation, delivery, purchase, timerRefresh } = useLocalSearchParams<{ id: string; family?: string; section?: string; plan?: string; reservation?: string; delivery?: string; purchase?: string; timerRefresh?: string }>();
+  return <GameScreen key={id} id={id} family={family} section={section} planKey={plan} reservationKey={reservation} deliveryId={delivery} purchaseKey={purchase} timerRefresh={timerRefresh} />;
 }
 
-function GameScreen({ id, family, section, planKey, reservationKey, deliveryId, timerRefresh }: {
-  id: string; family?: string; section?: string; planKey?: string; reservationKey?: string; deliveryId?: string; timerRefresh?: string;
+function GameScreen({ id, family, section, planKey, reservationKey, deliveryId, purchaseKey, timerRefresh }: {
+  id: string; family?: string; section?: string; planKey?: string; reservationKey?: string; deliveryId?: string; purchaseKey?: string; timerRefresh?: string;
 }) {
   const router = useRouter();
   const { t } = useTranslation();
@@ -322,7 +322,8 @@ function GameScreen({ id, family, section, planKey, reservationKey, deliveryId, 
                   : <SessionsCard gameId={game.tvdb_id} onLogged={refreshGame} />
               ) : null}
               {inLibrary && familyWeb ? React.createElement('div', { ref: planPanel, tabIndex: -1, 'data-testid': 'play-plan-section' },
-                <PlayPlanEditor key={game.tvdb_id + ":" + (reservationKey ?? "")} gameId={game.tvdb_id} selectedKey={reservationKey} deliveryId={deliveryId} focusPurchase={section === 'purchase'} />) : null}
+                <PlayPlanEditor key={game.tvdb_id + ":" + (reservationKey ?? "")} gameId={game.tvdb_id} selectedKey={reservationKey}
+                  deliveryId={deliveryId} focusPurchase={section === 'purchase'} purchaseKey={section === 'purchase' ? purchaseKey : undefined} />) : null}
               {inLibrary && familyWeb ? <GameGoals gameId={game.tvdb_id} /> : null}
               {inLibrary && familyWeb ? <GameGuides gameId={game.tvdb_id} /> : null}
               {inLibrary && familyWeb ? <GameMemory gameId={game.tvdb_id} uri={game.family_uri} /> : null}

@@ -9,9 +9,9 @@ const tools = {
 };
 
 function deliveryView(entry) {
-  const { action, orderRef, start, args, response, updatedAt } = entry;
+  const { key, action, orderRef, start, args, response, updatedAt } = entry;
   return {
-    action, orderRef, start, updatedAt, requestId: args.request_id, reservationKey: action === 'purchase' ? undefined : args.origin.locator,
+    key, action, orderRef, start, updatedAt, requestId: args.request_id, reservationKey: action === 'purchase' ? undefined : args.origin.locator,
     status: response?.status ?? 'pending', retryable: response?.retryable,
     code: response?.code, jobId: response?.job_id, result: response?.result, format: args.payload.format,
     quantity: action === 'purchase' ? args.payload.lines[0]?.quantity : undefined,

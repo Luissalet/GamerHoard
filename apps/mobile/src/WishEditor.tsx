@@ -83,7 +83,7 @@ export function WishEditor({ gameId }: { gameId: number }) {
               </Pressable>
             ) : null}
             <Pressable accessibilityRole="link" style={s.action}
-              onPress={() => router.setParams({ section: 'purchase', reservation: '', delivery: '' })}>
+              onPress={() => router.setParams({ section: 'purchase', reservation: '', delivery: '', purchase: '' })}>
               <Text style={s.link}>{t('handoffs.fromWish')}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => save(null)} disabled={busy} style={s.action}>

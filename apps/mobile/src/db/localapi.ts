@@ -83,7 +83,7 @@ export async function loadSharedList(id: number): Promise<{ list: ListRow | null
 export type GameHandoff = 'agenda' | 'prepare' | 'purchase';
 export type PlayProject = { name: string; ref: FamilyRef; scope: { sphere: string; project?: string } };
 export type GameDelivery = {
-  action: GameHandoff; requestId: string; updatedAt: string; status: 'pending' | 'done' | 'failed';
+  key: string; action: GameHandoff; requestId: string; updatedAt: string; status: 'pending' | 'done' | 'failed';
   reservationKey?: string; start?: string; orderRef?: string; format?: string; retryable?: boolean;
   code?: string; jobId?: string; result?: FamilyRef; quantity?: number;
 };

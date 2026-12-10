@@ -42,8 +42,8 @@ function CopyPlayLink({ address, label, copiedLabel }: { address: string; label:
   );
 }
 
-export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase }: {
-  gameId: number; selectedKey?: string; deliveryId?: string; focusPurchase?: boolean;
+export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase, purchaseKey }: {
+  gameId: number; selectedKey?: string; deliveryId?: string; focusPurchase?: boolean; purchaseKey?: string;
 }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -230,7 +230,11 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase 
           ) : null}
         </View>
       ) : null}
-      {!archived || reservation || deliveryId ? <GameHandoffs key={focusPurchase ? 'purchase' : 'default'} focusPurchase={focusPurchase} refreshVersion={attempt} gameId={gameId} reservation={reservation} selectedKey={archived ? selectedKey : undefined} deliveryId={deliveryId} /> : null}
+      {!archived || reservation || deliveryId || purchaseKey ? (
+        <GameHandoffs key={purchaseKey || (focusPurchase ? 'purchase' : 'default')} focusPurchase={focusPurchase}
+          refreshVersion={attempt} gameId={gameId} reservation={reservation} selectedKey={archived ? selectedKey : undefined}
+          deliveryId={deliveryId} purchaseKey={purchaseKey} />
+      ) : null}
       {data?.scheduled.length && (data.scheduled.length > 1 || data.scheduled[0].key !== reservation?.key) ? (
         <View style={s.history} testID="scheduled-reservations">
           <Text accessibilityRole="header" style={font.h2}>{t('playPlan.agenda')}</Text>

@@ -62,7 +62,7 @@ El **Historial de envíos** de la ficha conserva las peticiones y sus estados au
 
 Desde la ficha, añade un juego a **Lista de deseos**. Puedes guardar un precio objetivo, su moneda y la URL de la tienda. **Inicio** da acceso a la lista y cada entrada lleva a su ficha. La lista se guarda con la biblioteca y se incluye en su exportación. **Ir al seguimiento del pedido** abre el formulario con la moneda del deseo y el cursor en la referencia del pedido.
 
-**Pedidos en seguimiento** abre desde Inicio o desde la lista de deseos los pedidos confirmados de toda la biblioteca. Cada fila muestra el juego, la referencia y las unidades del último envío confirmado. El pedido sigue disponible aunque quites el deseo. Desde la lista puedes consultar las unidades recibidas o abrir directamente el envío en su aplicación.
+**Pedidos en seguimiento** abre desde Inicio o desde la lista de deseos los pedidos confirmados de toda la biblioteca. Cada fila muestra el juego, la referencia y las unidades del último envío confirmado. El pedido sigue disponible aunque quites el deseo. Desde la lista puedes consultar las unidades recibidas o abrir directamente el envío en su aplicación. Pulsa el título de la fila para llegar al seguimiento de ese pedido en la ficha. Desde allí también puedes volver a **Pedidos en seguimiento**.
 
 Una vez guardada la URL de la tienda, pulsa **Vigilar página de tienda** para activar el seguimiento en el gestor de enlaces. La ficha muestra los últimos cambios detectados y abre las entradas guardadas con el Hub. El seguimiento detecta cambios en el texto de la página. El precio objetivo es una referencia de la lista. Puedes gestionar el seguimiento en el gestor de enlaces aunque quites el deseo.
 

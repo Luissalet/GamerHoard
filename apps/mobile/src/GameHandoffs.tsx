@@ -1,23 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useRouter } from 'expo-router';
 import { loadGameOutputs, loadPlayProjects, sendGameAction, type GameHandoff, type GameOutput, type Reservation } from './db/localapi';
 import { openFamilyItem } from './familyOpen';
+import { focusSection } from './FamilyRelated';
 import { GameDeliveryLog } from './GameDeliveryLog';
 import { PurchaseProgress } from './PurchaseProgress';
 import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';
 
-export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, focusPurchase, refreshVersion }: {
-  gameId: number; reservation?: Reservation | null; selectedKey?: string; deliveryId?: string; focusPurchase?: boolean; refreshVersion?: number;
+export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, purchaseKey, focusPurchase, refreshVersion }: {
+  gameId: number; reservation?: Reservation | null; selectedKey?: string; deliveryId?: string; purchaseKey?: string; focusPurchase?: boolean; refreshVersion?: number;
 }) {
   const { t, i18n } = useTranslation();
-  const [visible, setVisible] = useState(Boolean(deliveryId || focusPurchase));
+  const router = useRouter();
+  const [visible, setVisible] = useState(Boolean(deliveryId || purchaseKey || focusPurchase));
   useEffect(() => { if (deliveryId) setVisible(true); }, [deliveryId]);
   const [attempt, setAttempt] = useState(0);
   const [outputVersion, setOutputVersion] = useState(0);
   const [compose, setCompose] = useState(false);
-  const showForm = visible && (!deliveryId || compose);
+  const showForm = visible && ((!deliveryId && !purchaseKey) || compose);
   const loadOutputs = visible || Boolean(reservation);
   const projectsQuery = useQuery(() => showForm ? loadPlayProjects() : Promise.resolve(null), [showForm, attempt]);
   const outputsQuery = useQuery(() => loadOutputs ? loadGameOutputs(gameId) : Promise.resolve(null), [loadOutputs, gameId, outputVersion, refreshVersion]);
@@ -40,8 +43,15 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, foc
   const outputs = outputsQuery.data?.outputs ?? [];
   const isReservationOutput = (output: GameOutput) => Boolean(reservation && output.action !== 'purchase'
     && output.key === output.action + ':' + reservation.key);
-  const reservationOutputs = outputs.filter(isReservationOutput);
-  const otherOutputs = outputs.filter((row) => !isReservationOutput(row) && (!selectedKey || row.key === row.action + ':' + selectedKey));
+  const purchase = purchaseKey ? outputs.find((row) => row.action === 'purchase' && row.key === purchaseKey) : undefined;
+  const reservationOutputs = purchaseKey ? [] : outputs.filter(isReservationOutput);
+  const otherOutputs = purchaseKey ? [] : outputs.filter((row) => !isReservationOutput(row) && (!selectedKey || row.key === row.action + ':' + selectedKey));
+  const deliveries = (outputsQuery.data?.deliveries ?? []).filter((row) => purchaseKey ? row.key === purchaseKey
+    : !selectedKey || row.reservationKey === selectedKey || row.requestId === deliveryId);
+  const purchasePanel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (visible && purchase?.key && purchasePanel.current) focusSection(purchasePanel.current);
+  }, [visible, purchase?.key]);
   useEffect(() => { if (outputsQuery.data?.currency) setCurrency(outputsQuery.data.currency); }, [outputsQuery.data?.currency]);
 
   const send = async (action: GameHandoff) => {
@@ -99,6 +109,17 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, foc
       </Pressable>
       {visible ? (
         <>
+          {purchaseKey ? (
+            <Pressable accessibilityRole="link" style={s.button}
+              onPress={() => router.dismissTo({ pathname: '/wishlist', params: { view: 'purchases' } })}>
+              <Text style={s.action}>{t('wish.trackedPurchases')}</Text>
+            </Pressable>
+          ) : null}
+          {purchaseKey && !outputsQuery.data && !outputsQuery.error ? <Text style={font.muted}>{t('wish.loadingPurchases')}</Text> : null}
+          {purchaseKey && outputsQuery.data && !purchase ? <Text style={font.muted}>{t('wish.missingPurchase')}</Text> : null}
+          {purchase ? React.createElement('div', {
+            ref: purchasePanel, tabIndex: -1, 'data-testid': 'purchase-detail',
+          }, outputLink(purchase), <PurchaseProgress key={purchase.result.uri} gameId={gameId} shipment={purchase.result.uri} />) : null}
           {showForm ? (
             <>
               {projectsQuery.error || projectsQuery.data?.ok === false ? (
@@ -149,8 +170,8 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, foc
             </React.Fragment>
           ))}
           {status && status !== 'openError' ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('handoffs.' + status)}</Text> : null}
-          <GameDeliveryLog gameId={gameId} deliveryId={deliveryId} onResume={() => setOutputVersion((value) => value + 1)}
-            deliveries={(outputsQuery.data?.deliveries ?? []).filter((row) => !selectedKey || row.reservationKey === selectedKey || row.requestId === deliveryId)} />
+          <GameDeliveryLog gameId={gameId} deliveryId={purchaseKey ? undefined : deliveryId}
+            onResume={() => setOutputVersion((value) => value + 1)} deliveries={deliveries} />
         </>
       ) : null}
     </View>

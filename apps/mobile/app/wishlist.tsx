@@ -93,11 +93,11 @@ function TrackedPurchases() {
         </View>
       ) : null}
       {data?.purchases.length === 0 ? <Text style={font.muted}>{t('wish.noPurchases')}</Text> : null}
-      {data?.purchases.map(({ key, gameId, title, tvdbId, orderRef, quantity, requestId, result }) => (
+      {data?.purchases.map(({ key, gameId, title, tvdbId, orderRef, quantity, result }) => (
         <View key={JSON.stringify([gameId, key])} testID="tracked-purchase" style={[s.item, s.purchase]}>
           <Pressable accessibilityRole="link" style={s.purchaseTitle}
             onPress={() => router.push({ pathname: '/show/[id]', params: {
-              id: String(tvdbId), section: 'purchase', ...(requestId ? { delivery: requestId } : {}),
+              id: String(tvdbId), section: 'purchase', purchase: key,
             } })}>
             <View style={s.content}>
               <Text style={font.h2}>{title}</Text>
