@@ -214,6 +214,10 @@ export async function logSessionWithAgenda(library, id, input) {
   return dispatchLinkedUpdate(library, id, await library.logSessionWithFamily(id, input, linkedAgendaDispatch));
 }
 
+export async function unlinkSessionWithAgenda(library, id, key, sessionId) {
+  return dispatchLinkedUpdate(library, id, await library.unlinkReservedSession(id, key, sessionId, linkedAgendaDispatch));
+}
+
 function dispatchLinkedUpdate(library, id, { queued, ...result }) {
   if (!queued) return result;
   void runHandoff(library, id, queued).catch(() => undefined);

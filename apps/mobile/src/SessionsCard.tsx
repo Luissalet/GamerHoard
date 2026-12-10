@@ -45,8 +45,8 @@ function SessionFields({ minutes, notes, onMinutes, onNotes }: {
   );
 }
 
-export function SessionsCard({ gameId, planKey, timerRefresh, onLogged }: {
-  gameId: number; planKey?: string; timerRefresh?: string; onLogged?: () => void;
+export function SessionsCard({ gameId, planKey, timerRefresh, refreshVersion, onLogged }: {
+  gameId: number; planKey?: string; timerRefresh?: string; refreshVersion?: number; onLogged?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -88,6 +88,9 @@ export function SessionsCard({ gameId, planKey, timerRefresh, onLogged }: {
     void load();
     return () => { request.current++; };
   }, [load]);
+  useEffect(() => {
+    if (refreshVersion) void load();
+  }, [load, refreshVersion]);
 
   if (!supported) return null;
   const n = Math.round(Number(minutes));

@@ -729,6 +729,29 @@ export class Library {
       (draft) => this.#logSession(draft, id, input));
   }
 
+  async unlinkReservedSession(id, key, sessionId, prepare) {
+    return this.#editReservationWithFamily(id, key, prepare, (draft) => {
+      const game = findGame(draft.db.games, id);
+      const session = game.sessions?.find((row) => row.sessionId === sessionId);
+      if (!session) throw new Error('Partida no encontrada');
+      if (session.planned?.key !== key) return { changed: false, session };
+
+      const reservation = reservationOf(game, key);
+      delete session.planned;
+      if (reservation && (!reservation.sessionId || reservation.sessionId === sessionId)) {
+        const { start, minutes } = reservation;
+        if (currentReservation(game)?.key === key) {
+          this.#setReservation(draft, game, { start, minutes }, 'planned', key);
+        } else {
+          this.#storeArchivedReservation(draft, game, { key, start, minutes, state: 'planned', revision: randomUUID() });
+        }
+      }
+      game.updatedAt = now();
+      draft.changed = true;
+      return { changed: true, session };
+    });
+  }
+
   async logSession(id, input) { return this.#write(draft => this.#logSession(draft, id, input)); }
   #logSession(draft, id, { sessionId, minutes, playedAt, notes, planKey } = {}) {
     sessionId = str(sessionId);

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
-import { addPlayPlans, changePlayPlan, loadReservation, type Reservation } from './db/localapi';
+import { addPlayPlans, changePlayPlan, loadReservation, unlinkReservedSession, type Reservation } from './db/localapi';
 import type { PlayPlan } from './db/types';
 import { localDay, localHm } from './dates';
 import { colors, font, radius, space } from './theme';
@@ -12,6 +12,7 @@ import { openReservedTimer } from './SessionTimerControls';
 import { GameHandoffs } from './GameHandoffs';
 
 const SERIES_WEEKS = 4;
+type PlanUpdate = 'save' | 'series' | 'unlink';
 
 function upcomingWeeks(start: string, count: number) {
   const original = new Date(start);
@@ -49,8 +50,9 @@ function CopyPlayLink({ address, label, copiedLabel }: { address: string; label:
   );
 }
 
-export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase, purchaseKey }: {
+export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase, purchaseKey, onSessionUnlinked }: {
   gameId: number; selectedKey?: string; deliveryId?: string; focusPurchase?: boolean; purchaseKey?: string;
+  onSessionUnlinked?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -76,8 +78,8 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase,
     setWhen(plan ? localDay(plan.start) + 'T' + localHm(plan.start) : '');
     setDuration(String(plan?.minutes ?? 60));
   };
-  const [busy, setBusy] = useState<'save' | 'series'>();
-  const [status, setStatus] = useState<'saved' | 'postponed' | 'cancelled' | 'saveError'>();
+  const [busy, setBusy] = useState<PlanUpdate>();
+  const [status, setStatus] = useState<'saved' | 'postponed' | 'cancelled' | 'saveError' | 'unlinked' | 'unlinkError'>();
   const [seriesCreated, setSeriesCreated] = useState<number>();
   const pending = useRef(false);
   const [agendaQueued, setAgendaQueued] = useState(false);
@@ -99,7 +101,7 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase,
     setDuration(String(plan?.minutes ?? 60));
   }, [plan?.start, plan?.minutes]);
 
-  const updatePlan = async (action: 'save' | 'series', update: () => Promise<void>) => {
+  const updatePlan = async (action: PlanUpdate, update: () => Promise<void>) => {
     if (pending.current) return;
     pending.current = true;
     setBusy(action);
@@ -109,7 +111,7 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase,
     try {
       await update();
       setAttempt((n) => n + 1);
-    } catch { setStatus('saveError'); }
+    } catch { setStatus(action === 'unlink' ? 'unlinkError' : 'saveError'); }
     finally {
       pending.current = false;
       setBusy(undefined);
@@ -129,6 +131,13 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase,
     const plans = upcomingWeeks(source.start, SERIES_WEEKS).map((start) => ({ start, minutes: source.minutes }));
     const result = await addPlayPlans(gameId, plans);
     setSeriesCreated(result.created);
+  });
+
+  const unlink = (key: string, sessionId: string) => updatePlan('unlink', async () => {
+    const result = await unlinkReservedSession(gameId, key, sessionId);
+    setStatus('unlinked');
+    setAgendaQueued(Boolean(result.agendaQueued));
+    onSessionUnlinked?.();
   });
 
   const reservation = data?.reservation;
@@ -253,12 +262,22 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase,
           </Pressable>
           <CopyPlayLink key={played.uri} address={played.uri} label={t('journal.copy')} copiedLabel={t('journal.copied')} />
           <ReplayLinks session={played} />
+          {reservation && played.planned?.key === reservation.key && !adding ? (
+            <Pressable accessibilityRole="button" disabled={!!busy} style={s.action}
+              onPress={() => void unlink(reservation.key, played.sessionId)}>
+              <Text style={s.link}>{t(busy === 'unlink' ? 'playPlan.saving' : 'playPlan.unlinkSession')}</Text>
+            </Pressable>
+          ) : null}
           {!adding ? (
             <Pressable accessibilityRole="button" style={s.action} onPress={() => startNew(planned)}>
               <Text style={s.link}>{t('playPlan.repeatReservation')}</Text>
             </Pressable>
           ) : null}
         </View>
+      ) : null}
+      {status === 'unlinked' || status === 'unlinkError' ? (
+        <Text accessibilityLiveRegion="polite" accessibilityRole={status === 'unlinkError' ? 'alert' : undefined}
+          style={status === 'unlinkError' ? s.error : font.muted}>{t('playPlan.' + status)}</Text>
       ) : null}
       {!archived || reservation || deliveryId || purchaseKey ? (
         <GameHandoffs key={purchaseKey || (focusPurchase ? 'purchase' : 'default')} focusPurchase={focusPurchase}
@@ -291,7 +310,9 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase,
       ) : null}
       {timerError ? <Text accessibilityRole="alert" style={s.error}>{t('playPlan.startTimerError')}</Text> : null}
       {agendaQueued ? <Text accessibilityLiveRegion="polite" style={font.muted}>{t('playPlan.agendaQueued')}</Text> : null}
-      {status ? <Text accessibilityLiveRegion="polite" style={status === 'saveError' ? s.error : font.muted}>{t('playPlan.' + status)}</Text> : null}
+      {status && status !== 'unlinked' && status !== 'unlinkError' ? (
+        <Text accessibilityLiveRegion="polite" style={status === 'saveError' ? s.error : font.muted}>{t('playPlan.' + status)}</Text>
+      ) : null}
     </View>
   );
 }

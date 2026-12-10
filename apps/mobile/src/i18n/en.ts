@@ -580,6 +580,8 @@ const en = {
     timedReservation: 'Open timed reservation',
     agendaQueued: 'The appointment update is in Family actions.',
     repeatReservation: 'Repeat reservation',
+    unlinkSession: 'Unlink session and reopen reservation', unlinked: 'The session was kept and the reservation is scheduled again.',
+    unlinkError: 'The session could not be unlinked. Try again.',
     bookSeries: 'Book the next {{count}} weeks',
     seriesCreated_one: '{{count}} weekly reservation added.', seriesCreated_other: '{{count}} weekly reservations added.',
     seriesExists: 'These weeks are already booked.',

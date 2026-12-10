@@ -50,6 +50,8 @@ La agenda de la familia recoge las reservas de Gamer Hoard mientras la aplicaci�
 
 **Jugar ahora** inicia el cronómetro de la reserva. Si ya hay un cronómetro para el juego, abre ese cronómetro con su tiempo y reserva. **Abrir reserva cronometrada** vuelve a la reserva asociada. **Registrar esta partida reservada** abre el registro de sesiones. Guarda los minutos manualmente o con el cronómetro. El cronómetro conserva la reserva con la que se inició al recargar o abrir otra reserva. Si la reserva se cancela durante el cronometraje, puedes guardar la partida que llegaste a jugar. La ficha muestra la hora prevista, la real y el enlace a la partida del diario.
 
+Si has vinculado una partida a la fecha equivocada, abre esa reserva y pulsa **Desvincular partida y reabrir reserva**. La partida conserva su fecha, minutos, notas y repeticiones. La misma reserva vuelve a estar programada con su horario y reabre su cita si ya la tenía. Puedes vincular la partida a la reserva que corresponda.
+
 Si la partida ya está registrada, abre **Registrar esta partida reservada** y pulsa **Vincular a esta reserva** en la sesión reciente correspondiente. La sesión mantiene su hora real, su duración y sus notas. Si la reserva tiene una cita confirmada, el vínculo cierra esa misma cita.
 
 Los cambios de agenda del gestor de personas se aplican por clave a su reserva, aunque ya haya otra programada. Si la agenda cierra la cita antes de que registres la partida, la reserva indica que falta registrar la sesión. Puedes guardarla desde **Registrar esta partida reservada** y se vincula a la misma reserva. **Copiar enlace de la reserva** incluye el localizador que abre precisamente esa entrada. La reserva jugada y el diario muestran las repeticiones de la sesión con sus turnos destacados. Una sesión puede reunir varias repeticiones. Volver a enviar una repetición con la misma dirección y localizador actualiza sus turnos. Las repeticiones se incluyen en la copia de la biblioteca. Si la reserva tenía una preparación confirmada, el diario también ofrece **Abrir partida jugable** y recupera el destino de esa reserva.
@@ -126,6 +128,7 @@ En **Estadísticas**, elige los últimos 7, 30 o 90 días para ver las sesiones 
 | Consultar la agenda de la familia | `GET /api/family/agenda` | — |
 | Cambiar una reserva | `PUT /api/games/{id}/play-plan` | `gamer_change_play_plan` |
 | Añadir varias fechas | `POST /api/games/{id}/play-plan/series` | `gamer_add_play_plans` |
+| Desvincular la partida y reabrir la reserva | `DELETE /api/games/{id}/reservation/{key}/session/{sessionId}` | `gamer_unlink_session_reservation` |
 | Enviar las próximas reservas a la agenda | `POST /api/games/{id}/family-actions/scheduled-agenda` | `gamer_send_scheduled_agenda` |
 | Consultar la lista de deseos | `GET /api/wishlist` | `gamer_wishlist` |
 | Cambiar un deseo | `PUT /api/games/{id}/wish` | `gamer_change_wish` |

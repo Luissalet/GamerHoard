@@ -20,7 +20,7 @@ import { attachGameResource, detachGameResource, listGameResources, searchFamily
 import { readGameMemory, publishGameMemory } from './game-memory.mjs';
 import { watchWish, wishNews } from './wish-watch.mjs';
 import { publishCollection } from './collection-memory.mjs';
-import { changePlanWithAgenda, findTrackedOrder, gameDeliveries, gameFamilyOutputs, groupTrackedPurchases, lastPreparation, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, readTrackedOrderProgress, refreshTrackedOrderReceipts, resumeGameHandoff, sendGameHandoff, sendUpcomingAgenda, trackedGamePurchases, trackedOrderCounts } from './game-handoffs.mjs';
+import { changePlanWithAgenda, findTrackedOrder, gameDeliveries, gameFamilyOutputs, groupTrackedPurchases, lastPreparation, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, readTrackedOrderProgress, refreshTrackedOrderReceipts, resumeGameHandoff, sendGameHandoff, sendUpcomingAgenda, trackedGamePurchases, trackedOrderCounts, unlinkSessionWithAgenda } from './game-handoffs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.join(HERE, '..');
@@ -198,6 +198,10 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     catch (error) { next(toHttp(error)); }
   });
   api.get('/games/:id/reservation', route(async (req, res) => res.json(reservationView(await gameById(req.params.id), typeof req.query.key === 'string' ? req.query.key : undefined))));
+  api.delete('/games/:id/reservation/:key/session/:sessionId', route(async (req, res) => {
+    const game = await gameById(req.params.id);
+    res.json(await unlinkSessionWithAgenda(library, game.id, req.params.key, req.params.sessionId));
+  }));
   api.get('/games/:id/play-plan', route(async (req, res) => {
     res.json({ plan: (await gameById(req.params.id)).playPlan ?? null });
   }));

@@ -56,6 +56,7 @@ function GameScreen({ id, family, section, planKey, reservationKey, deliveryId, 
   const insets = useSafeAreaInsets();
   const gameId = Number(id) || 0;
   const [detailRetry, setDetailRetry] = useState(0);
+  const [sessionVersion, setSessionVersion] = useState(0);
   const relatedPanel = useRef<HTMLElement>(null);
   const sessionsPanel = useRef<HTMLDivElement>(null);
   const wishPanel = useRef<HTMLDivElement>(null);
@@ -318,12 +319,14 @@ function GameScreen({ id, family, section, planKey, reservationKey, deliveryId, 
               <ListPickerModal visible={listPickerOpen} target={{ kind: 'series', tvdb: gameId }} onEnsure={ensureInLibrary} onClose={() => setListPickerOpen(false)} />
               {inLibrary ? (
                 familyWeb ? React.createElement('div', { ref: sessionsPanel, tabIndex: -1, 'data-testid': 'sessions-section' },
-                  <SessionsCard gameId={game.tvdb_id} planKey={planKey} timerRefresh={timerRefresh} onLogged={refreshGame} />)
+                  <SessionsCard gameId={game.tvdb_id} planKey={planKey} timerRefresh={timerRefresh}
+                    refreshVersion={sessionVersion} onLogged={refreshGame} />)
                   : <SessionsCard gameId={game.tvdb_id} onLogged={refreshGame} />
               ) : null}
               {inLibrary && familyWeb ? React.createElement('div', { ref: planPanel, tabIndex: -1, 'data-testid': 'play-plan-section' },
                 <PlayPlanEditor key={game.tvdb_id + ":" + (reservationKey ?? "")} gameId={game.tvdb_id} selectedKey={reservationKey}
-                  deliveryId={deliveryId} focusPurchase={section === 'purchase'} purchaseKey={section === 'purchase' ? purchaseKey : undefined} />) : null}
+                  deliveryId={deliveryId} focusPurchase={section === 'purchase'} purchaseKey={section === 'purchase' ? purchaseKey : undefined}
+                  onSessionUnlinked={() => setSessionVersion((version) => version + 1)} />) : null}
               {inLibrary && familyWeb ? <GameGoals gameId={game.tvdb_id} /> : null}
               {inLibrary && familyWeb ? <GameGuides gameId={game.tvdb_id} /> : null}
               {inLibrary && familyWeb ? <GameMemory gameId={game.tvdb_id} uri={game.family_uri} /> : null}

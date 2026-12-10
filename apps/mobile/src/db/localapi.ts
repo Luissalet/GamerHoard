@@ -53,6 +53,11 @@ export const addPlayPlans = (gameId: number, plans: PlayPlan[]) =>
 export const linkSessionToReservation = (gameId: number, session: { sessionId: string; planKey: string }) =>
   request<{ agendaQueued?: boolean }>('POST', '/api/games/' + gameId + '/sessions', session);
 
+export const unlinkReservedSession = (gameId: number, key: string, sessionId: string) =>
+  request<{ changed: boolean; agendaQueued?: boolean }>('DELETE',
+    '/api/games/' + gameId + '/reservation/' + encodeURIComponent(key) + '/session/' + encodeURIComponent(sessionId),
+  );
+
 type CollectionRow = { id: number; title: string; gameIds: string[] };
 export const isSharedCollection = (id: number) => id >= 1_000_000_000;
 export const loadCollections = () => request<{ collections: CollectionRow[] }>('GET', '/api/collections');

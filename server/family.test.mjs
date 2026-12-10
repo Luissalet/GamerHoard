@@ -1406,6 +1406,56 @@ test('linking a previously recorded session preserves the playtime and completes
   assert.ok(writes.every((row) => row.payload.key === key && row.origin.uri === writes[0].origin.uri));
 });
 
+test('unlinking a played session reopens its appointment and preserves the recorded session', async () => {
+  const { json: { game: chosen } } = await call('POST', '/api/games', { title: 'Fictional Released Reservation' });
+  const endpoint = '/api/games/' + chosen.tvdbId;
+  const start = '2039-10-25T18:00:00.000Z';
+  await call('PUT', endpoint + '/play-plan', { plan: { start, minutes: 45 } });
+  const { key } = (await call('GET', endpoint + '/reservation')).json.reservation;
+  const project = { uri: 'hoard://atlas/project/fictional', revision: '1' };
+  const scope = { sphere: 'personal' };
+  const appointment = { uri: 'hoard://people/reminder/fictional-unlink', locator: 'start', revision: '1' };
+  const writes = [];
+  hub.tools.agenda_put_milestone = (args) => {
+    writes.push(args.payload);
+    return { status: 'done', request_id: args.request_id, result: appointment };
+  };
+  await call('POST', endpoint + '/family-actions', { action: 'agenda', reservationKey: key, project, scope });
+  const played = { sessionId: 'fictional-unlinked-session', planKey: key, minutes: 27, playedAt: start, notes: 'Invented finishing notes' };
+  assert.equal((await call('POST', endpoint + '/sessions', played)).status, 201);
+  const query = new URLSearchParams({ game: chosen.id, session: played.sessionId });
+  const path = '/api/sessions/entry?' + query;
+  const entry = (await call('GET', path)).json;
+  const replay = { uri: 'hoard://silver/battle/fictional-unlink', locator: 'replay', revision: '1' };
+  const attached = await callMcp('attach_game_replay', {
+    v: 1, request_id: 'invented-unlink-replay', flow_id: 'invented-unlink-replay', origin: replay, scope, project,
+    payload: { session: { uri: entry.familyUri, revision: 'before' }, replay, turns: [] },
+  });
+  assert.equal(attached.status, 'done');
+
+  const result = await call('DELETE', endpoint + '/reservation/' + key + '/session/' + played.sessionId);
+  assert.equal(result.json.changed, true);
+  assert.equal(result.json.agendaQueued, true);
+  const retry = await callMcp('gamer_unlink_session_reservation', { id: chosen.id, key, sessionId: played.sessionId });
+  assert.equal(retry.changed, false);
+  const restored = (await call('GET', endpoint + '/reservation?key=' + key)).json;
+  assert.equal(restored.reservation.state, 'planned');
+  assert.equal(restored.reservation.sessionId, undefined);
+  assert.deepEqual(restored.plan, { start, minutes: 45 });
+  const { json: saved } = await call('GET', path);
+  assert.equal(saved.familyUri, entry.familyUri);
+  assert.equal(saved.notes, played.notes);
+  assert.equal(saved.minutes, played.minutes);
+  assert.equal(saved.playedAt, played.playedAt);
+  assert.equal(saved.planned, undefined);
+  assert.deepEqual(saved.replays[0].ref, replay);
+  for (let attempt = 0; attempt < 30 && writes.length < 3; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+  assert.deepEqual(writes.map((row) => row.state), ['planned', 'done', 'planned']);
+  assert.ok(writes.every((row) => row.key === key));
+});
+
 test('filtering by replays counts matching sessions before paginating the diary', async () => {
   const added = await call('POST', '/api/games', { title: 'Fictional Replay Filter Game' });
   const { id, tvdbId } = added.json.game;

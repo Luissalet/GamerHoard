@@ -582,6 +582,8 @@ const es: Dict = {
     timedReservation: 'Abrir reserva cronometrada',
     agendaQueued: 'La actualización de la cita está en Acciones de familia.',
     repeatReservation: 'Repetir reserva',
+    unlinkSession: 'Desvincular partida y reabrir reserva', unlinked: 'La partida se ha conservado y la reserva vuelve a estar programada.',
+    unlinkError: 'No se ha podido desvincular la partida. Inténtalo de nuevo.',
     bookSeries: 'Reservar las próximas {{count}} semanas',
     seriesCreated_one: 'Se ha añadido {{count}} reserva semanal.', seriesCreated_other: 'Se han añadido {{count}} reservas semanales.',
     seriesExists: 'Esas semanas ya están reservadas.',

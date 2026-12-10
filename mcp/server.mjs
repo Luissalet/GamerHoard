@@ -9,7 +9,7 @@ import { attachGameResource, detachGameResource, listGameResources, searchFamily
 import { readGameMemory, publishGameMemory } from '../server/game-memory.mjs';
 import { watchWish, wishNews } from '../server/wish-watch.mjs';
 import { publishCollection } from '../server/collection-memory.mjs';
-import { changePlanWithAgenda, findTrackedOrder, gameDeliveries, gameFamilyOutputs, groupTrackedPurchases, lastPreparation, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, readTrackedOrderProgress, refreshTrackedOrderReceipts, resumeGameHandoff, sendGameHandoff, sendUpcomingAgenda, trackedGamePurchases } from '../server/game-handoffs.mjs';
+import { changePlanWithAgenda, findTrackedOrder, gameDeliveries, gameFamilyOutputs, groupTrackedPurchases, lastPreparation, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, readTrackedOrderProgress, refreshTrackedOrderReceipts, resumeGameHandoff, sendGameHandoff, sendUpcomingAgenda, trackedGamePurchases, unlinkSessionWithAgenda } from '../server/game-handoffs.mjs';
 import { publishGameSession, readGameSession } from '../server/session-memory.mjs';
 import { publishTrackedOrder } from '../server/order-memory.mjs';
 import { publishPlayActivity } from '../server/activity-memory.mjs';
@@ -32,6 +32,9 @@ const tools = [
   ['gamer_log_session', 'Crear o corregir una sesión con minutos y fecha. Para vincular una sesión existente y conservar sus datos, envía id, sessionId y planKey. Repetir sessionId no suma tiempo dos veces.', object({ id: S, sessionId: { type: 'string', description: 'Identificador estable y único de esta sesión dentro del juego.' }, minutes: { type: 'number', description: 'Duración absoluta de la sesión en minutos; al corregir, indica el nuevo total.' }, playedAt: { type: 'string', description: 'Fecha y hora ISO 8601 con zona horaria, por ejemplo 2026-09-28T12:00:00Z.' }, notes: S, planKey: S }, ['id','sessionId'])],
   ['gamer_sessions', 'Buscar por título o notas, filtrar por fechas y repeticiones y paginar sesiones de un juego o de toda la biblioteca si se omite id.', object({ id: S, from: { type: 'string', description: 'Inicio inclusivo: día UTC YYYY-MM-DD o fecha/hora ISO 8601 con zona horaria.' }, to: { type: 'string', description: 'Fin inclusivo: día UTC YYYY-MM-DD completo o fecha/hora ISO 8601 con zona horaria.' }, limit: N, offset: N, query: S, withReplay: B })],
   ['gamer_session', 'Abrir una sesión concreta del diario con su dirección de familia.', object({ id: S, sessionId: S }, ['id', 'sessionId'])],
+  ['gamer_unlink_session_reservation', 'Desvincular una partida de una reserva. Conserva la partida, vuelve a programar la misma reserva y reabre su cita si estaba confirmada.', object({
+    id: S, key: S, sessionId: S,
+  }, ['id', 'key', 'sessionId'])],
   ['gamer_publish_session', 'Publicar una sesión concreta en la memoria central con la fecha, la duración y el juego.', object({ id: S, sessionId: S, language: S, requestId: S }, ['id', 'sessionId'])],
   ['gamer_guides', 'Ver las gu?as vinculadas al juego en la familia.', object({ id: S }, ['id'])],
   ['gamer_save_guide', 'Guardar la URL de una gu?a en el gestor de enlaces y vincularla al juego.', object({ id: S, url: S }, ['id', 'url'])],
@@ -153,6 +156,7 @@ export async function call(name, a = {}) {
     case 'gamer_log_session': { const { id, ...session } = a; return logSessionWithAgenda(db, id, session); }
     case 'gamer_sessions': { const { id, ...filters } = a; return db.sessions(id, filters); }
     case 'gamer_session': return readGameSession(db, a.id, a.sessionId);
+    case 'gamer_unlink_session_reservation': return unlinkSessionWithAgenda(db, a.id, a.key, a.sessionId);
     case 'gamer_publish_session': return publishGameSession(db, a);
     case 'gamer_guides': return listGameGuides(await db.find(a.id));
     case 'gamer_save_guide': return saveGameGuide(await db.find(a.id), a.url);
