@@ -66,3 +66,14 @@ Shared games and sessions use the REST/MCP library. Lists and other historical b
 The repository includes the shared packages and the cloud schema in `supabase/`. Cloud mode requires a configured backend.
 
 The shared data source's REST client reads `EXPO_PUBLIC_GAMERHOARD_URL` when present at runtime and otherwise uses relative URLs. In shared web mode, Steam profile import, RAWG catalogue requests, shared export and copilot use same-origin URLs. In browser and cloud modes, the client can query RAWG directly with the public build key.
+
+## Direcciones de familia
+
+| Tipo | Dirección | Llegada |
+| --- | --- | --- |
+| Juego de biblioteca | `hoard://gamerhoard/game/<id>` | `GET /open/game/:id`, que admite el identificador de biblioteca y el número de la ficha |
+| Juego de catálogo | `hoard://gamerhoard/catalog-game/<id>` | `GET /open/catalog-game/:id`, con identificador de catálogo |
+| Estudio | `hoard://gamerhoard/studio/<id>` | `GET /open/studio/:id`, con identificador de catálogo |
+| Lista | `hoard://gamerhoard/list/<id>` | `GET /open/list/:id`, con identificador de la lista del navegador |
+
+Las lecturas de juegos por REST y MCP incluyen `familyUri`. `GET /api/family/related?uri=<URI>` construye la consulta con el título guardado, consulta todos los ámbitos y devuelve el resultado o el motivo de indisponibilidad. `GET /api/family/open` resuelve la dirección y `POST /api/family/open` la abre a través del servicio de la familia. `GET /api/family/related.js` y `GET /api/family/uri-links.js` sirven los elementos de la interfaz web.

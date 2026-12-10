@@ -40,7 +40,9 @@ Faustus loads [`faustus-plugin.json`](faustus-plugin.json) with `GAMERHOARD_DIR`
 
 ### Family
 
-A library game has the address `hoard://gamerhoard/game/<id>`, with the library id. The manifest's `x-family.open` maps it to `/open/game/<id>`, and the server redirects that to the game page (`/show/<number>`), so the Hub and the other apps open the game itself. A game that is no longer in the library opens the library. With the shared library on the web, the game page shows **Related across the family**: what other apps keep about that game, such as saved links and discoveries. The server builds the question from the stored game and sends only the title, always in the personal sphere. Notes, sessions, playtime, rating, state and achievements stay in the app, and anything else the page sends is ignored. Routes: `GET /open/game/:id`, `GET /api/family/related`, `GET /api/family/related/open` and `GET /api/family/related.js`. Without the Hub or the family memory the block says so and the page keeps working. The code is in `server/family.mjs` and `apps/mobile/src/FamilyRelated.tsx`.
+The shared web app opens family addresses for saved games (`hoard://gamerhoard/game/<id>`), catalogue games (`catalog-game`), studios (`studio`) and browser lists (`list`). A family arrival focuses and highlights the item. Missing library entries and browser lists show a way back. Browser lists are available in the browser that created them. The REST API and MCP game reads include the saved game's `familyUri`.
+
+**Related across the family** sits at the end of the saved game's information. The server asks central memory across all spheres using the game's address and title. Notes, sessions, playtime, ratings, state and achievements stay in the app. A shortcut at the title reaches the panel, which distinguishes an empty answer from a slow or unavailable memory. Family addresses in read-only game descriptions use the same opener as related results. The manifest's `x-knowledge` block declares an empty set of writes and events.
 
 ### Faustus copilot
 
