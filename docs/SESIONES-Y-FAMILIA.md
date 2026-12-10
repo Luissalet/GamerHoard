@@ -62,7 +62,7 @@ El **Historial de envíos** de la ficha conserva las peticiones y sus estados au
 
 Desde la ficha, añade un juego a **Lista de deseos**. Puedes guardar un precio objetivo, su moneda y la URL de la tienda. **Inicio** da acceso a la lista y cada entrada lleva a su ficha. La lista se guarda con la biblioteca y se incluye en su exportación. **Ir al seguimiento del pedido** abre el formulario con la moneda del deseo y el cursor en la referencia del pedido.
 
-**Pedidos en seguimiento** abre desde Inicio o desde la lista de deseos los pedidos confirmados de toda la biblioteca. Los juegos del mismo envío y moneda aparecen juntos. Cada línea muestra el juego y las unidades confirmadas y permite abrir su seguimiento en la ficha. El pedido sigue disponible aunque quites el deseo. Desde la lista puedes consultar las unidades recibidas o abrir directamente el envío en su aplicación. Desde la ficha también puedes volver a **Pedidos en seguimiento**.
+**Pedidos en seguimiento** abre desde Inicio o desde la lista de deseos los pedidos confirmados de toda la biblioteca. Los juegos del mismo envío y moneda aparecen juntos. Cada línea muestra el juego y las unidades confirmadas y permite abrir su seguimiento en la ficha. El pedido sigue disponible aunque quites el deseo. **Consultar unidades recibidas** trae en una sola consulta la recepción de todos los juegos del pedido. También puedes abrir directamente el envío en su aplicación. Desde la ficha puedes volver a **Pedidos en seguimiento**.
 
 Una vez guardada la URL de la tienda, pulsa **Vigilar página de tienda** para activar el seguimiento en el gestor de enlaces. La ficha muestra los últimos cambios detectados y abre las entradas guardadas con el Hub. El seguimiento detecta cambios en el texto de la página. El precio objetivo es una referencia de la lista. Puedes gestionar el seguimiento en el gestor de enlaces aunque quites el deseo.
 
@@ -99,6 +99,7 @@ En **Estadísticas**, elige los últimos 7, 30 o 90 días para ver las sesiones 
 | Enviar a la familia y recuperar enlaces | `POST /api/games/{id}/family-actions` y `GET /api/games/{id}/family-actions` | `gamer_send_family_action` y `gamer_get` |
 | Consultar las unidades de un pedido | `GET /api/games/{id}/purchase-progress?shipment={uri}` | `gamer_purchase_progress` |
 | Listar pedidos confirmados | `GET /api/purchases/tracked` | `gamer_tracked_purchases` |
+| Consultar la recepción de todos los juegos de un pedido | `GET /api/purchases/receipt?order={clave}` | `gamer_order_receipt` |
 | Consultar los envíos pendientes | `GET /api/family-actions/pending` | `gamer_pending_family_sends` |
 | Consultar o reanudar un envío | `POST /api/games/{id}/family-actions/{requestId}/resume` | `gamer_resume_family_action` |
 | Recibir cambios de agenda y repeticiones | `POST /api/agent/call` | `agenda_apply_change`, `attach_game_replay`, `family_delivery_get` |

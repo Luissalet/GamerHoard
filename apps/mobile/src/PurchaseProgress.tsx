@@ -1,14 +1,18 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { loadPurchaseProgress, type PurchaseQuantity } from './db/localapi';
+import { loadOrderReceipt, loadPurchaseProgress, type PurchaseQuantity } from './db/localapi';
 import type { FamilyRef } from './db/types';
 import { openFamilyItem } from './familyOpen';
 import { colors, font, space } from './theme';
 
-export function PurchaseProgress({ gameId, shipment, destination }: { gameId: number; shipment: string; destination?: FamilyRef }) {
+type ReceiptTarget = { gameId: number; shipment: string } | { orderKey: string; showGameNames?: boolean };
+
+export function PurchaseProgress(props: ReceiptTarget & { destination?: FamilyRef }) {
   const { t, i18n } = useTranslation();
-  const [lines, setLines] = useState<PurchaseQuantity[]>();
+  const { destination } = props;
+  const showTitles = 'orderKey' in props && props.showGameNames;
+  const [lines, setLines] = useState<(PurchaseQuantity & { title?: string })[]>();
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState(false);
   const [openError, setOpenError] = useState(false);
@@ -16,7 +20,8 @@ export function PurchaseProgress({ gameId, shipment, destination }: { gameId: nu
     setChecking(true);
     setError(false);
     try {
-      const result = await loadPurchaseProgress(gameId, shipment);
+      const result = 'orderKey' in props ? await loadOrderReceipt(props.orderKey)
+        : await loadPurchaseProgress(props.gameId, props.shipment);
       if (result.ok) setLines(result.lines);
       else setError(true);
     } catch { setError(true); }
@@ -39,10 +44,13 @@ export function PurchaseProgress({ gameId, shipment, destination }: { gameId: nu
       </View>
       {lines?.length === 0 ? <Text style={font.muted}>{t('handoffs.noPurchaseLines')}</Text> : null}
       {lines?.map((line) => (
-        <View key={line.lineId} style={s.counts} accessibilityLiveRegion="polite">
-          <Text style={font.body}>{t('handoffs.ordered', { quantity: format.format(line.quantity) })}</Text>
-          <Text style={font.body}>{t('handoffs.receivedUnits', { quantity: format.format(line.received) })}</Text>
-          <Text style={font.body}>{t('handoffs.pendingUnits', { quantity: format.format(line.pending) })}</Text>
+        <View key={line.lineId} accessibilityLiveRegion="polite" testID="purchase-receipt-line">
+          {showTitles && line.title ? <Text style={font.muted}>{line.title}</Text> : null}
+          <View style={s.counts}>
+            <Text style={font.body}>{t('handoffs.ordered', { quantity: format.format(line.quantity) })}</Text>
+            <Text style={font.body}>{t('handoffs.receivedUnits', { quantity: format.format(line.received) })}</Text>
+            <Text style={font.body}>{t('handoffs.pendingUnits', { quantity: format.format(line.pending) })}</Text>
+          </View>
         </View>
       ))}
       {error ? <Text accessibilityRole="alert" style={font.muted}>{t('handoffs.purchaseError')}</Text> : null}

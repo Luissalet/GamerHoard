@@ -947,6 +947,37 @@ test('tracked purchases groups lines only when the confirmed shipment and curren
   checkGroups(await callMcp('gamer_tracked_purchases'));
 });
 
+test('a grouped receipt reads one shipment and returns only its tracked game lines', async () => {
+  const uri = 'hoard://hermes/shipment/fictional-grouped-receipt';
+  const result = { uri, revision: '1', locator: 'lines' };
+  const output = { action: 'purchase', key: 'purchase:EUR:grouped-receipt', orderRef: 'grouped-receipt', result };
+  const imported = await call('POST', '/api/import', { format: 'gamerhoard-library', version: 1, games: [
+    { title: 'Fictional Receipt First', rawgId: 585001, familyOutputs: [output] },
+    { title: 'Fictional Receipt Second', rawgId: 585002, familyOutputs: [output] },
+  ] });
+  assert.equal(imported.status, 200);
+  const { json: { orders } } = await call('GET', '/api/purchases/tracked');
+  const order = orders.find((row) => row.result.uri === uri);
+  const first = order.lines.find((line) => line.tvdbId === 585001);
+  const second = order.lines.find((line) => line.tvdbId === 585002);
+  hub.tools.shipment_purchase_lines = ({ shipment }) => {
+    assert.equal(shipment, 'fictional-grouped-receipt');
+    return { order: { lines: [
+      { line_id: first.gameId, quantity: 3, received: 2, pending: 1 },
+      { line_id: 'invented-second-line', item: { uri: gameUri(second.gameId) }, quantity: 5, received: 1, pending: 4 },
+      { line_id: 'unrelated-item', quantity: 90, received: 12, pending: 78 },
+    ] } };
+  };
+  const { json: found } = await call('GET', '/api/purchases/receipt?' + new URLSearchParams({ order: order.key }));
+  assert.deepEqual(found, { ok: true, result, lines: [
+    { lineId: first.gameId, gameId: first.gameId, title: first.title, quantity: 3, received: 2, pending: 1 },
+    { lineId: 'invented-second-line', gameId: second.gameId, title: second.title, quantity: 5, received: 1, pending: 4 },
+  ] });
+  assert.equal(hub.calls.filter((entry) => entry.tool === 'shipment_purchase_lines').length, 1);
+  assert.deepEqual(await callMcp('gamer_order_receipt', { orderKey: order.key }), found);
+  assert.equal(hub.calls.filter((entry) => entry.tool === 'shipment_purchase_lines').length, 2);
+});
+
 test('purchase progress reads partial receipts for the original game line', async () => {
   const { id, tvdbId } = game;
   const endpoint = '/api/games/' + tvdbId;

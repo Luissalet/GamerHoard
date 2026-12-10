@@ -18,21 +18,27 @@ function deliveryView(entry) {
   };
 }
 
-export async function readPurchaseProgress(game, uri) {
-  const purchase = (game.familyOutputs ?? []).find((row) => row.action === 'purchase' && row.result.uri === uri);
-  const target = purchase?.result.uri.match(/^hoard:\/\/(?:hermes|phileas)\/shipment\/(.+)$/);
-  if (!target) return { ok: false };
+async function shipmentLines(uri) {
+  const target = uri.match(/^hoard:\/\/(?:hermes|phileas)\/shipment\/(.+)$/);
+  if (!target) return null;
   let shipment;
   try { shipment = decodeURIComponent(target[1]); }
-  catch { return { ok: false }; }
+  catch { return null; }
   const found = await callTool('hermes', 'shipment_purchase_lines', { shipment }, { timeoutS: 6 });
-  if (!found.ok) return { ok: false };
-  const order = found.data?.order;
-  const lines = (order?.lines ?? []).filter((line) => line.line_id === game.id || line.item?.uri === gameUri(game.id));
-  return {
-    ok: true, lines: lines.map(({ line_id, quantity, received, pending }) => ({ lineId: line_id, quantity, received, pending })),
-    result: purchase.result,
-  };
+  return found.ok ? found.data?.order?.lines ?? [] : null;
+}
+
+function purchaseQuantities({ line_id, quantity, received, pending }) {
+  return { lineId: line_id, quantity, received, pending };
+}
+
+export async function readPurchaseProgress(game, uri) {
+  const purchase = (game.familyOutputs ?? []).find((row) => row.action === 'purchase' && row.result.uri === uri);
+  if (!purchase) return { ok: false };
+  const lines = await shipmentLines(purchase.result.uri);
+  if (!lines) return { ok: false };
+  const matches = lines.filter((line) => line.line_id === game.id || line.item?.uri === gameUri(game.id));
+  return { ok: true, lines: matches.map(purchaseQuantities), result: purchase.result };
 }
 
 export function gameDeliveries(game) {
@@ -64,6 +70,20 @@ export function groupTrackedPurchases(purchases) {
     orders.get(key).lines.push(purchase);
   }
   return [...orders.values()];
+}
+
+export async function readTrackedOrderProgress(games, orderKey) {
+  const order = groupTrackedPurchases(trackedGamePurchases(games)).find((candidate) => candidate.key === orderKey);
+  if (!order) return { ok: false };
+  const lines = await shipmentLines(order.result.uri);
+  if (!lines) return { ok: false };
+  const byId = new Map(order.lines.map((line) => [line.gameId, line]));
+  const byUri = new Map(order.lines.map((line) => [gameUri(line.gameId), line]));
+  const received = lines.flatMap((line) => {
+    const purchase = byId.get(line.line_id) ?? byUri.get(line.item?.uri);
+    return purchase ? [{ ...purchaseQuantities(line), gameId: purchase.gameId, title: purchase.title }] : [];
+  });
+  return { ok: true, lines: received, result: order.result };
 }
 
 export function pendingGameDeliveries(games) {

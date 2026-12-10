@@ -113,9 +113,9 @@ function TrackedPurchases() {
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={colors.accent} />
               </Pressable>
-              <PurchaseProgress gameId={tvdbId} shipment={result.uri} destination={result} />
             </View>
           ))}
+          <PurchaseProgress orderKey={order.key} showGameNames={order.lines.length > 1} destination={order.result} />
         </View>
       ))}
     </View>

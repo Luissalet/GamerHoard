@@ -19,7 +19,7 @@ import { attachGameResource, detachGameResource, listGameResources, searchFamily
 import { readGameMemory, publishGameMemory } from './game-memory.mjs';
 import { watchWish, wishNews } from './wish-watch.mjs';
 import { publishCollection } from './collection-memory.mjs';
-import { changePlanWithAgenda, gameDeliveries, groupTrackedPurchases, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, resumeGameHandoff, sendGameHandoff, trackedGamePurchases } from './game-handoffs.mjs';
+import { changePlanWithAgenda, gameDeliveries, groupTrackedPurchases, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, readTrackedOrderProgress, resumeGameHandoff, sendGameHandoff, trackedGamePurchases } from './game-handoffs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.join(HERE, '..');
@@ -146,6 +146,9 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     const ids = new Map(games.map((game) => [game.id, tvdbIdOf(game)]));
     const purchases = trackedGamePurchases(games).map((purchase) => ({ ...purchase, tvdbId: ids.get(purchase.gameId) }));
     res.json({ purchases, orders: groupTrackedPurchases(purchases) });
+  }));
+  api.get('/purchases/receipt', route(async (req, res) => {
+    res.json(await readTrackedOrderProgress(await library.games(), req.query.order));
   }));
   api.get('/play-projects', async (req, res, next) => {
     try { res.json(await playProjects()); }

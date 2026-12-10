@@ -98,6 +98,11 @@ export const loadPurchaseProgress = (gameId: number, shipment: string) =>
   request<{ ok: true; lines: PurchaseQuantity[] } | { ok: false }>(
     'GET', '/api/games/' + gameId + '/purchase-progress?' + new URLSearchParams({ shipment }),
   );
+export type OrderReceiptLine = PurchaseQuantity & { gameId: string; title: string };
+export const loadOrderReceipt = (order: string) =>
+  request<{ ok: true; lines: OrderReceiptLine[] } | { ok: false }>(
+    'GET', '/api/purchases/receipt?' + new URLSearchParams({ order }),
+  );
 export const loadPendingFamilySends = () =>
   request<{ deliveries: (GameDelivery & { gameId: string; title: string; tvdbId: number })[] }>('GET', '/api/family-actions/pending');
 export type GameOutput = { key: string; action: GameHandoff; result: FamilyRef; orderRef?: string; start?: string };

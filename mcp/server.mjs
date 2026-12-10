@@ -9,7 +9,7 @@ import { attachGameResource, detachGameResource, listGameResources, searchFamily
 import { readGameMemory, publishGameMemory } from '../server/game-memory.mjs';
 import { watchWish, wishNews } from '../server/wish-watch.mjs';
 import { publishCollection } from '../server/collection-memory.mjs';
-import { changePlanWithAgenda, gameDeliveries, groupTrackedPurchases, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, resumeGameHandoff, sendGameHandoff, trackedGamePurchases } from '../server/game-handoffs.mjs';
+import { changePlanWithAgenda, gameDeliveries, groupTrackedPurchases, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, readTrackedOrderProgress, resumeGameHandoff, sendGameHandoff, trackedGamePurchases } from '../server/game-handoffs.mjs';
 import { publishGameSession, readGameSession } from '../server/session-memory.mjs';
 import { publishPlayActivity } from '../server/activity-memory.mjs';
 import { configure } from '../server/hoard-link.js';
@@ -54,6 +54,9 @@ const tools = [
   }, ['id', 'requestId'])],
   ['gamer_pending_family_sends', 'Consultar los envíos pendientes y reintentables de toda la biblioteca.', object({})],
   ['gamer_tracked_purchases', 'Listar las líneas confirmadas de la biblioteca y los pedidos agrupados por envío y moneda.', object({})],
+  ['gamer_order_receipt', 'Consultar en una sola llamada las cantidades recibidas de las líneas de un pedido agrupado.', object({
+    orderKey: { type: 'string', description: 'Clave orders[].key devuelta por gamer_tracked_purchases.' },
+  }, ['orderKey'])],
   ['gamer_purchase_progress', 'Consultar las unidades pedidas, recibidas y pendientes de un envío de un juego.', object({
     id: S, shipment: S,
   }, ['id', 'shipment'])],
@@ -93,7 +96,7 @@ const tools = [
   ['gamer_import_json', 'Importar una exportación GamerHoard o una exportación web antigua (hasta 25 MiB). Conserva los juegos existentes y aplica el fichero entero si es válido.', object({ path: S }, ['path'])],
   ['gamer_export_json', 'Crear una copia JSON completa en una ruta nueva. Nunca sobrescribe.', object({ path: S }, ['path'])],
 ].map(([name, description, inputSchema]) => ({ name, description, inputSchema,
-  annotations: { readOnlyHint: ['gamer_list', 'gamer_get', 'gamer_achievements', 'gamer_search_catalog', 'gamer_session', 'gamer_sessions', 'gamer_stats', 'gamer_activity', 'gamer_collections', 'gamer_collection', 'gamer_family_sends', 'gamer_purchase_progress', 'gamer_pending_family_sends', 'gamer_tracked_purchases', 'gamer_play_projects', 'gamer_reservation', 'gamer_play_plan', 'gamer_wishlist', 'gamer_wish_news', 'gamer_search_resources', 'gamer_resources', 'gamer_goals', 'gamer_search_saved_guides', 'gamer_play_queue', 'gamer_memory', 'gamer_guides', 'gamer_backlog'].includes(name) } }));
+  annotations: { readOnlyHint: ['gamer_list', 'gamer_get', 'gamer_achievements', 'gamer_search_catalog', 'gamer_session', 'gamer_sessions', 'gamer_stats', 'gamer_activity', 'gamer_collections', 'gamer_collection', 'gamer_family_sends', 'gamer_purchase_progress', 'gamer_pending_family_sends', 'gamer_tracked_purchases', 'gamer_order_receipt', 'gamer_play_projects', 'gamer_reservation', 'gamer_play_plan', 'gamer_wishlist', 'gamer_wish_news', 'gamer_search_resources', 'gamer_resources', 'gamer_goals', 'gamer_search_saved_guides', 'gamer_play_queue', 'gamer_memory', 'gamer_guides', 'gamer_backlog'].includes(name) } }));
 
 tools.push(...deliveryTools);
 
@@ -160,6 +163,7 @@ export async function call(name, a = {}) {
       return { purchases, orders: groupTrackedPurchases(purchases) };
     }
     case 'gamer_purchase_progress': return readPurchaseProgress(await db.find(a.id), a.shipment);
+    case 'gamer_order_receipt': return readTrackedOrderProgress(await db.games(), a.orderKey);
     case 'gamer_family_sends': return { deliveries: gameDeliveries(await db.find(a.id)) };
     case 'gamer_play_projects': return playProjects();
     case 'gamer_send_family_action': return sendGameHandoff(db, await db.find(a.id), a);
