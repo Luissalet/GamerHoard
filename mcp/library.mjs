@@ -758,7 +758,10 @@ export class Library {
     const normalize = (value) => str(value).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
     const term = normalize(query);
     const games = id === undefined ? await this.games() : [await this.find(id)];
-    const items = games.flatMap(game => (Array.isArray(game.sessions) ? game.sessions : []).map(session => ({ ...session, gameId: game.id, title: game.title })))
+    const items = games.flatMap(game => (Array.isArray(game.sessions) ? game.sessions : []).map(session => {
+      const prepared = preparedGameRef(game, session.planned?.key);
+      return { ...session, gameId: game.id, title: game.title, ...(prepared ? { prepared } : {}) };
+    }))
       .filter(s => (!withReplay || s.replays?.length || s.replay?.ref) &&
         (!fromDate || s.playedAt >= fromDate) && (!toDate || s.playedAt <= toDate) &&
         (!term || normalize(s.title).includes(term) || normalize(s.notes).includes(term)))

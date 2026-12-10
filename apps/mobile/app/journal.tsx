@@ -9,6 +9,7 @@ import { localDay, localHm } from '../src/dates';
 import { familyWeb, focusSection } from '../src/FamilyRelated';
 import { colors, font, radius, space } from '../src/theme';
 import { useQuery } from '../src/useData';
+import { PreparedGameLink } from '../src/PreparedGameLink';
 import { ReplayLinks } from '../src/ReplayLinks';
 import { MemoryPublication } from '../src/MemoryPublication';
 
@@ -141,6 +142,7 @@ function JournalEntry({ session }: { session: JournalSession }) {
           <Text style={s.link}>{t('playPlan.openReservation')}</Text>
         </Pressable>
       ) : null}
+      {session.prepared ? <PreparedGameLink destination={session.prepared} /> : null}
       <ReplayLinks session={session} />
       <MemoryPublication kind="journal" address={session.familyUri}
         publish={(language, requestId) => publishJournalEntry(session.gameId, session.sessionId, language, requestId)} />

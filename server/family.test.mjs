@@ -975,6 +975,38 @@ test('the game list exposes confirmed preparations by scheduled reservation', as
   assert.deepEqual(games[0].preparedPlans, { [second.key]: ref });
 });
 
+test('the diary links to the logged reservation preparation after a later preparation', async () => {
+  const { json: { game: chosen } } = await call('POST', '/api/games', { title: 'Fictional Prepared Journal Game' });
+  const endpoint = '/api/games/' + chosen.tvdbId;
+  const project = { uri: 'hoard://atlas/project/fictional', revision: '1' };
+  const scope = { sphere: 'personal' };
+  hub.tools.prepare_game_session = (args) => ({ status: 'done', request_id: args.request_id, result: {
+    uri: 'hoard://silver/battle/fictional-' + args.payload.session_key, locator: args.payload.format, revision: '1',
+  } });
+  let original;
+  for (const [index, day] of [2, 3].entries()) {
+    const start = '2039-10-0' + day + 'T20:00:00.000Z';
+    await call('PUT', endpoint + '/play-plan', { create: Boolean(index), plan: { start, minutes: 45 } });
+    const plan = (await call('GET', endpoint + '/reservation')).json.scheduled.find((row) => row.start === start);
+    const { json: sent } = await call('POST', endpoint + '/family-actions', {
+      action: 'prepare', reservationKey: plan.key, format: 'fictional-' + day, project, scope,
+    });
+    assert.equal(sent.status, 'done');
+    if (index === 0) {
+      original = sent.result;
+      const logged = await call('POST', endpoint + '/sessions', {
+        sessionId: 'original-prepared-game', planKey: plan.key, minutes: 30, playedAt: start,
+      });
+      assert.equal(logged.status, 201);
+    }
+  }
+
+  const query = new URLSearchParams({ game: chosen.id, session: 'original-prepared-game' });
+  assert.deepEqual((await call('GET', '/api/sessions/entry?' + query)).json.prepared, original);
+  assert.deepEqual((await call('GET', '/api/sessions?' + query)).json.sessions[0].prepared, original);
+  assert.deepEqual((await callMcp('gamer_sessions', { id: chosen.id })).sessions[0].prepared, original);
+});
+
 test('a tracked order opens with its own stable family address', async () => {
   const { json: { game: bought } } = await call('POST', '/api/games', { title: 'Fictional Linked Parcel' });
   const ref = { uri: 'hoard://hermes/shipment/fictional-linked-parcel', locator: 'lines', revision: '1' };
