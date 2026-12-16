@@ -77,3 +77,7 @@ The shared data source's REST client reads `EXPO_PUBLIC_GAMERHOARD_URL` when pre
 | Lista | `hoard://gamerhoard/list/<id>` | `GET /open/list/:id`, con identificador de la lista del navegador |
 
 Las lecturas de juegos por REST y MCP incluyen `familyUri`. `GET /api/family/related?uri=<URI>` construye la consulta con el título guardado, consulta todos los ámbitos y devuelve el resultado o el motivo de indisponibilidad. `GET /api/family/open` resuelve la dirección y `POST /api/family/open` la abre a través del servicio de la familia. `GET /api/family/related.js` y `GET /api/family/uri-links.js` sirven los elementos de la interfaz web.
+
+## Tools for the family
+
+`GET /api/agent/tools` lists the same tools as the MCP server and `POST /api/agent/call` with `{name, arguments}` runs one over the shared library, so any app of the family can use them through the Hub while the web server is running.

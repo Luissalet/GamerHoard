@@ -168,17 +168,19 @@ export function pendingGameDeliveries(games) {
   return [...unique.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
+/** What a reservation or an order belongs to when nobody names a project: the library itself. Nothing has to exist elsewhere to send it. */
+export const LIBRARY_PROJECT = { name: 'GamerHoard', ref: { uri: 'hoard://gamerhoard/library', revision: '1' }, scope: { sphere: 'personal' } };
+
 export async function playProjects() {
   const found = await callTool('atlas', 'atlas_projects', { state: 'active' }, { timeoutS: 6 });
-  if (!found.ok) return { ok: false };
   return {
     ok: true,
-    projects: (found.data?.projects ?? []).map((row) => ({
+    projects: [LIBRARY_PROJECT, ...(found.ok ? found.data?.projects ?? [] : []).map((row) => ({
       name: row.name,
       ref: { uri: 'hoard://atlas/project/' + encodeURIComponent(row.id),
         revision: String(row.revision ?? familyFingerprint([row.id, row.name, row.sphere, row.state, row.created])) },
       scope: { sphere: row.sphere, project: row.id },
-    })),
+    }))],
   };
 }
 
@@ -284,7 +286,8 @@ export async function sendGameHandoff(library, game, input = {}) {
     if (!saved) return fail('preparation_missing');
     input = { ...input, format: saved.args.payload.format, project: saved.args.project, scope: saved.args.scope };
   }
-  const { project, scope } = input;
+  const project = input.project ?? LIBRARY_PROJECT.ref;
+  const scope = input.scope ?? LIBRARY_PROJECT.scope;
   if (!Object.hasOwn(tools, action) || !project?.uri || !project.revision || !scope?.sphere) return fail('invalid_arguments');
   const reservation = reservationOf(game, input.reservationKey);
   const gameRef = { uri: gameUri(game.id), revision: game.updatedAt };
@@ -315,8 +318,7 @@ export async function sendGameHandoff(library, game, input = {}) {
     if (!reservation || (action === 'prepare' && reservation.state !== 'planned')) return fail('reservation_missing');
     if (action === 'agenda') dispatch = agendaDispatch(game, reservation, scope, project);
     else {
-      const format = String(input.format ?? '').trim();
-      if (!format) return fail('missing_format');
+      const format = String(input.format ?? '').trim() || 'libre';
       dispatch = prepareDispatch(game, reservation, scope, project, format);
     }
   }

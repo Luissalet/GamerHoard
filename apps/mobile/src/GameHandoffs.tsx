@@ -54,7 +54,7 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
   const activeProjects = projectsQuery.data?.ok ? projectsQuery.data.projects : undefined;
   const projects = savedProject && !activeProjects?.some((entry) => entry.ref.uri === savedProject.ref.uri)
     ? [...(activeProjects ?? []), savedProject] : activeProjects;
-  const project = projects?.find((row) => row.ref.uri === projectUri) ?? (projects?.length === 1 ? projects[0] : undefined);
+  const project = projects?.find((row) => row.ref.uri === projectUri) ?? projects?.[0];
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
   const outputs = outputsQuery.data?.outputs ?? [];
   const agendaRemaining = agendaSeries ? [...agendaSeries.pendingKeys].filter((key) =>
@@ -196,7 +196,6 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
                 : !projects.length ? <Text style={font.muted}>{t('handoffs.noProjects')}</Text> : (
                   <select aria-label={t('handoffs.project')} value={project?.ref.uri ?? ''} style={selectorStyle}
                     onChange={(event) => setProjectUri(event.target.value)}>
-                    <option value="">{t('handoffs.project')}</option>
                     {projects.map(({ name, ref }) => <option key={ref.uri} value={ref.uri}>{name}</option>)}
                   </select>
                 )}
@@ -217,7 +216,7 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
                 <View style={s.row}>
                   <TextInput value={format} onChangeText={setFormat} style={s.input} accessibilityLabel={t('handoffs.format')}
                     placeholder={t('handoffs.format')} placeholderTextColor={colors.textMuted} />
-                  {action('prepare', Boolean(format.trim()))}
+                  {action('prepare', true)}
                 </View>
               ) : null}
               {selectedKey ? null : (

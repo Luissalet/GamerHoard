@@ -5,9 +5,12 @@ import type { FamilyRef, SessionReplays } from './db/types';
 import { openFamilyItem } from './familyOpen';
 import { colors, font, space } from './theme';
 
+const SHORT_REPLAY = 12;
+
 export function ReplayLinks({ session }: { session: SessionReplays }) {
   const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
+  const [expanded, setExpanded] = useState<number>();
   const replays = session.replays?.length ? session.replays : session.replay ? [session.replay] : [];
   const open = async (ref: FamilyRef) => {
     setFailed(false);
@@ -23,13 +26,28 @@ export function ReplayLinks({ session }: { session: SessionReplays }) {
   );
   return (
     <View testID="session-replays" style={{ gap: space(1) }}>
-      {replays.map(({ ref, turns }, index) => (
-        <View key={JSON.stringify([ref.uri, ref.locator])} style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space(3) }}>
-          {link(ref, replays.length === 1 ? t('playPlan.replay') : t('playPlan.replayNumber', { number: index + 1 }))}
-          {turns.map(({ source, index: turn }, position) =>
-            link(source, t('playPlan.turn', { number: turn + 1 }), String(position)))}
-        </View>
-      ))}
+      {replays.map(({ ref, turns }, index) => {
+        const short = turns.length <= SHORT_REPLAY;
+        const open = short || expanded === index;
+        const shown = open ? turns : turns.filter(({ label }) => label).slice(0, SHORT_REPLAY);
+        return (
+          <View key={JSON.stringify([ref.uri, ref.locator])} style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space(3) }}>
+            {link(ref, replays.length === 1 ? t('playPlan.replay') : t('playPlan.replayNumber', { number: index + 1 }))}
+            {shown.map(({ source, index: turn, label }) => {
+              const name = turn === undefined ? '' : source.locator?.startsWith('tick:') ? '' : t('playPlan.turn', { number: turn + 1 });
+              return link(source, [name, label].filter(Boolean).join(' · ') || t('playPlan.turn', { number: turn + 1 }), source.locator ?? String(turn));
+            })}
+            {short ? null : (
+              <Pressable accessibilityRole="button" aria-expanded={open} style={{ minHeight: 44, justifyContent: 'center' }}
+                onPress={() => setExpanded(open ? undefined : index)}>
+                <Text style={{ ...font.body, color: colors.accent, fontWeight: '700' }}>
+                  {t(open ? 'playPlan.fewerTurns' : 'playPlan.allTurns', { total: turns.length })}
+                </Text>
+              </Pressable>
+            )}
+          </View>
+        );
+      })}
       {failed ? <Text accessibilityRole="alert" style={font.muted}>{t('playPlan.openError')}</Text> : null}
     </View>
   );

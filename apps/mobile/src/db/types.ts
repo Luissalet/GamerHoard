@@ -31,7 +31,7 @@ export interface ShowRow {
 export interface RecentRow { id: number; kind: string; title: string; season: number | null; episode: number | null; watched_at: string | null; poster?: string | null; show_tvdb?: number | null; movie_uuid?: string | null; /** Minutes of a logged play session. */ minutes?: number | null; notes?: string | null; }
 /** One logged play session (shared library only). */
 export type FamilyRef = { uri: string; locator?: string; revision: string };
-export type SessionReplay = { ref: FamilyRef; turns: { index: number; source: FamilyRef; at_ms?: number }[] };
+export type SessionReplay = { ref: FamilyRef; turns: { index: number; source: FamilyRef; at_ms?: number; label?: string }[] };
 export interface SessionReplays { replay?: SessionReplay; replays?: SessionReplay[] }
 export interface GameSession extends SessionReplays { sessionId: string; minutes: number; playedAt: string; notes?: string; planned?: PlannedSession }
 export interface SteamAchievement { apiName: string; name?: string; description?: string; unlocked: boolean; unlockedAt?: string | null }
