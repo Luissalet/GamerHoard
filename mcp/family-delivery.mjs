@@ -1,3 +1,5 @@
+import { receiveFamilyDelivery } from '../server/game-handoffs.mjs';
+
 const text = { type: 'string' };
 const ref = {
   type: 'object', properties: { uri: text, locator: text, revision: text }, required: ['uri', 'revision'],
@@ -44,4 +46,4 @@ export const deliveryTools = [
 
 export const isDeliveryTool = (name) => deliveryTools.some((tool) => tool.name === name);
 export const runDeliveryTool = (library, name, args) => name === 'family_delivery_get'
-  ? library.familyDelivery(args?.request_id) : library.receiveFamilyChange(name, args);
+  ? library.familyDelivery(args?.request_id) : receiveFamilyDelivery(library, name, args);

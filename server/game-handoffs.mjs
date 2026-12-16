@@ -1,5 +1,5 @@
 import { familyFingerprint, gameUri, reservationDestination, reservationOf, reservationView } from '../mcp/library.mjs';
-import { planUri } from '../mcp/session-ref.mjs';
+import { planGame, planUri } from '../mcp/session-ref.mjs';
 import { callTool } from './hoard-commons/fam-services.js';
 
 const tools = {
@@ -203,11 +203,45 @@ function linkedAgendaDispatch(game, reservation) {
   return last ? agendaDispatch(game, reservation, last.args.scope, last.args.project) : null;
 }
 
+/** What the app that prepares the game needs to know of a reservation: what to play, what it is called and when. */
+function prepareDispatch(game, reservation, scope, project, format) {
+  const origin = { uri: planUri(game.id), locator: reservation.key, revision: reservation.revision };
+  const payload = {
+    game: { uri: gameUri(game.id), revision: game.updatedAt }, session_key: reservation.key, format, caption: game.title,
+    start: reservation.start, end: new Date(Date.parse(reservation.start) + reservation.minutes * 60_000).toISOString(),
+    ...(reservation.state === 'cancelled' ? { state: 'cancelled' } : {}),
+  };
+  return makeDispatch('prepare:' + reservation.key, 'prepare', origin, scope, project, payload, reservation.start);
+}
+
+/** A prepared game follows its reservation: the same battle learns the new time, or that it was cancelled. */
+async function refreshPreparation(library, id, key) {
+  const game = await library.find(id);
+  const reservation = reservationOf(game, key);
+  const last = (game.familySends ?? []).findLast((row) => row.key === 'prepare:' + key && row.response?.status === 'done');
+  if (!reservation || !last || !['planned', 'cancelled'].includes(reservation.state)) return;
+  const sent = last.args.payload;
+  if (sent.start === reservation.start && (sent.state ?? 'planned') === reservation.state
+    && Date.parse(sent.end) === Date.parse(reservation.start) + reservation.minutes * 60_000) return;
+  const dispatch = prepareDispatch(game, reservation, last.args.scope, last.args.project, sent.format);
+  await runHandoff(library, id, await library.beginFamilySend(id, dispatch));
+}
+
+export async function receiveFamilyDelivery(library, name, args) {
+  const response = await library.receiveFamilyChange(name, args);
+  const original = args?.payload?.original;
+  const game = name === 'agenda_apply_change' && response.status === 'done' ? planGame(original?.uri) : null;
+  if (game) void refreshPreparation(library, game, args.payload.key).catch(() => undefined);
+  return response;
+}
+
 const agendaQueue = new Map();
 const liveSends = new Map();
 
 export async function changePlanWithAgenda(library, id, input, options) {
-  return dispatchLinkedUpdate(library, id, await library.changePlayPlanWithFamily(id, input, options, linkedAgendaDispatch));
+  const result = await library.changePlayPlanWithFamily(id, input, options, linkedAgendaDispatch);
+  if (options?.key) void refreshPreparation(library, id, options.key).catch(() => undefined);
+  return dispatchLinkedUpdate(library, id, result);
 }
 
 export async function logSessionWithAgenda(library, id, input) {
@@ -215,7 +249,9 @@ export async function logSessionWithAgenda(library, id, input) {
 }
 
 export async function unlinkSessionWithAgenda(library, id, key, sessionId) {
-  return dispatchLinkedUpdate(library, id, await library.unlinkReservedSession(id, key, sessionId, linkedAgendaDispatch));
+  const result = await library.unlinkReservedSession(id, key, sessionId, linkedAgendaDispatch);
+  void refreshPreparation(library, id, key).catch(() => undefined);
+  return dispatchLinkedUpdate(library, id, result);
 }
 
 function dispatchLinkedUpdate(library, id, { queued, ...result }) {
@@ -281,9 +317,7 @@ export async function sendGameHandoff(library, game, input = {}) {
     else {
       const format = String(input.format ?? '').trim();
       if (!format) return fail('missing_format');
-      const origin = { uri: planUri(game.id), locator: reservation.key, revision: reservation.revision };
-      dispatch = makeDispatch('prepare:' + reservation.key, action, origin, scope, project,
-        { game: gameRef, session_key: reservation.key, format }, reservation.start);
+      dispatch = prepareDispatch(game, reservation, scope, project, format);
     }
   }
   return runHandoff(library, game.id, await library.beginFamilySend(game.id, dispatch));

@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Library, DATA_PATH, MAX_IMPORT_BYTES, reservationView } from '../mcp/library.mjs';
-import { deliveryTools, isDeliveryTool, runDeliveryTool } from '../mcp/family-delivery.mjs';
+import { createToolCaller, tools as agentTools } from '../mcp/tools.mjs';
 import { searchCatalog, addFromCatalog, steamImport, steamAchievements, resolveSteamId } from '../mcp/integrations.mjs';
 import * as family from './hoard-link.js';
 import { createGuard, installSpa, installErrorHandlers } from './hoard-commons/express.js';
@@ -85,13 +85,18 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
   app.use(createGuard({ port, allowedHosts: allowedHosts ?? config.allowedHosts }));
   app.use(express.json({ limit: MAX_IMPORT_BYTES }));
   const api = express.Router();
-  api.get('/agent/tools', (req, res) => res.json({ app: 'gamerhoard', tools: deliveryTools }));
-  api.post('/agent/call', route(async (req, res) => {
+  const callTool = createToolCaller(library);
+  const needsCatalogue = new Set(['gamer_search_catalog', 'gamer_add_from_catalog']);
+  api.get('/agent/tools', (req, res) => res.json({ app: 'gamerhoard', tools: agentTools }));
+  api.post('/agent/call', async (req, res, next) => {
     const { name, tool, arguments: args } = req.body ?? {};
     const operation = name ?? tool;
-    if (!isDeliveryTool(operation)) return res.status(404).json({ code: 'unknown_tool' });
-    return res.json(await runDeliveryTool(library, operation, args));
-  }));
+    if (!agentTools.some((entry) => entry.name === operation)) return res.status(404).json({ code: 'unknown_tool' });
+    try {
+      const run = () => callTool(operation, args ?? {});
+      return res.json((needsCatalogue.has(operation) ? await serial(() => withRawgKey(run)) : await run()) ?? null);
+    } catch (error) { return next(toHttp(error)); }
+  });
 
   api.get('/health', route(async (req, res) => {
     res.json({ ok: true, service: 'gamerhoard', app: 'gamerhoard', version: VERSION, games: (await library.games()).length, dataFile: libraryPath, rawg: Boolean(rawgKey()) });
