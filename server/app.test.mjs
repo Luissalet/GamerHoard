@@ -32,6 +32,25 @@ const call = async (method, url, body) => {
   return { status: res.status, json, text };
 };
 
+test('agent link health works without reading the game library or calling a service', async () => {
+  const manifest = JSON.parse(fs.readFileSync(new URL('../faustus-plugin.json', import.meta.url), 'utf8'));
+  const name = manifest['x-family'].link_check.health_tool;
+  const token = fs.readFileSync(path.join(made.dataDir, 'mcp-token'), 'utf8');
+  const headers = { authorization: `Bearer ${token}`, 'content-type': 'application/json' };
+  assert.equal(fs.existsSync(libraryPath), false);
+  const { tools } = await (await fetch(base + '/api/agent/tools', { headers })).json();
+  const probe = tools.find((row) => row.name === name);
+  assert.equal(probe.annotations.readOnlyHint, true);
+  assert.deepEqual(probe.inputSchema.required ?? [], []);
+  const body = JSON.stringify({ name, arguments: {} });
+  assert.equal((await fetch(base + '/api/agent/call', { method: 'POST', headers: { 'content-type': 'application/json' }, body })).status, 401);
+  const response = await fetch(base + '/api/agent/call', { method: 'POST', headers, body });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true, app: 'gamerhoard', version: '1.0.0' });
+  assert.equal(fs.existsSync(libraryPath), false);
+  assert.equal(rawgCalls.length, 0);
+});
+
 test('ids: rawg, steam and manual games get stable distinct numbers', () => {
   assert.equal(tvdbIdOf({ id: 'rawg:3498', rawgId: 3498 }), 3498);
   assert.equal(tvdbIdOf({ id: 'steam:620', steamAppId: 620 }), STEAM_OFFSET + 620);

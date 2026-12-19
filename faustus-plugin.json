@@ -76,6 +76,7 @@
     ]
   },
   "x-family": {
+    "link_check": {"health_tool": "gamerhoard_link_health"},
     "handoffs": [
       { "v": 1, "tool": "agenda_apply_change", "accepts": ["people/reminder"], "result_kind": "gamerhoard/plan" },
       { "v": 1, "tool": "attach_game_replay", "accepts": ["silver/battle"], "result_kind": "gamerhoard/session" }

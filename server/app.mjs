@@ -9,7 +9,8 @@ import { Library, DATA_PATH, MAX_IMPORT_BYTES, reservationView } from '../mcp/li
 import { createToolCaller, tools as agentTools } from '../mcp/tools.mjs';
 import { searchCatalog, addFromCatalog, steamImport, steamAchievements, resolveSteamId } from '../mcp/integrations.mjs';
 import * as family from './hoard-link.js';
-import { createGuard, installSpa, installErrorHandlers } from './hoard-commons/express.js';
+import { readOrCreateToken } from './hoard-commons/server.js';
+import { createGuard, installSpa, installErrorHandlers, makeAgentRoutes } from './hoard-commons/express.js';
 import { findGame, view, tvdbIdOf } from './mapping.mjs';
 import { publishGameReservation, publishGameSession, readGameSession } from './session-memory.mjs';
 import { publishTrackedOrder } from './order-memory.mjs';
@@ -84,6 +85,19 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
   app.disable('x-powered-by');
   app.use(createGuard({ port, allowedHosts: allowedHosts ?? config.allowedHosts }));
   app.use(express.json({ limit: MAX_IMPORT_BYTES }));
+  const probe = {
+    name: 'gamerhoard_link_health',
+    description: 'Check the HTTP tool connection. Comprobar la conexión HTTP de herramientas.',
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    run(args) {
+      if (Array.isArray(args) || typeof args !== 'object' || Object.keys(args).length) {
+        throw httpError(400, 'Link health takes no arguments. La sonda de enlace no acepta argumentos.');
+      }
+      return { ok: true, app: 'gamerhoard', version: VERSION };
+    },
+  };
+  makeAgentRoutes({ app: 'gamerhoard', tools: [probe], token: readOrCreateToken(path.join(dataDir, 'mcp-token')) }).install(app);
   const api = express.Router();
   const callTool = createToolCaller(library);
   const needsCatalogue = new Set(['gamer_search_catalog', 'gamer_add_from_catalog']);

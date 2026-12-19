@@ -143,3 +143,5 @@ El bloque `skills` de `faustus-plugin.json` selecciona `game-library-tracking` d
 ## Licencia
 
 Véase `LICENSE`.
+
+La herramienta de solo lectura `gamerhoard_link_health` acepta una llamada HTTP autenticada sin argumentos. Devuelve el ID y la versión de la app sin consultar la biblioteca ni contactar con servicios.
