@@ -13,10 +13,12 @@ Shared local mode opens without login. Optional Supabase mode retains accounts a
 ## Quick start
 
 ```sh
-npm run setup        # once: installs the small server dependency (Express)
-npm install          # once: installs the web client toolchain
-npm run build:web    # once, and after changing the client: builds apps/mobile/dist
-npm run server       # starts http://127.0.0.1:5207
+git clone https://github.com/Luissalet/GamerHoard.git
+cd GamerHoard
+npm run setup       # once: server dependency (Express)
+npm install         # once: web client toolchain
+npm run build:web   # once, and after changing the client
+npm run server      # http://127.0.0.1:5207
 ```
 
 On Windows, `GamerHoard.bat` installs the server dependencies if `server/node_modules` is absent. If `apps/mobile/dist/index.html` is missing, it installs the root dependencies when `node_modules` is absent and runs the web build. It opens `http://127.0.0.1:5207`. For a custom port, set `GAMERHOARD_PORT`, run `npm run server` and open that port. Set `RAWG_API_KEY` before starting the server to enable catalogue search and metadata (covers, DLC lists and where to play). The shared library, notes, sessions and Steam import work without a RAWG key.

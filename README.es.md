@@ -13,10 +13,12 @@ El modo local compartido se abre sin iniciar sesión. El modo opcional de Supaba
 ## Puesta en marcha
 
 ```sh
-npm run setup        # una vez: instala la dependencia del servidor (Express)
-npm install          # una vez: instala las herramientas del cliente web
-npm run build:web    # una vez, y tras cambiar el cliente: genera apps/mobile/dist
-npm run server       # arranca http://127.0.0.1:5207
+git clone https://github.com/Luissalet/GamerHoard.git
+cd GamerHoard
+npm run setup       # una vez: dependencia del servidor (Express)
+npm install         # una vez: herramientas del cliente web
+npm run build:web   # una vez, y tras cambiar el cliente
+npm run server      # http://127.0.0.1:5207
 ```
 
 En Windows, `GamerHoard.bat` instala las dependencias del servidor si no existe `server/node_modules`. Si falta `apps/mobile/dist/index.html`, instala las dependencias de la raíz cuando no existe `node_modules` y compila el cliente web. Abre `http://127.0.0.1:5207`. Para usar otro puerto, define `GAMERHOARD_PORT`, ejecuta `npm run server` y abre ese puerto. Define `RAWG_API_KEY` antes de arrancar el servidor para activar la búsqueda en el catálogo y sus metadatos (portadas, listas de DLC y dónde jugar). La biblioteca compartida, las notas, las sesiones y la importación de Steam funcionan sin clave de RAWG.
