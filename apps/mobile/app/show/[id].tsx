@@ -14,6 +14,7 @@ import { showDetails, movieDetails, seasonEpisodes, gameImg, type Details, type 
 import { isSteamId, steamStoreUrl } from '../../src/steam';
 import { Genres, Meta, WherePlay, PlatformOwnership, StudioRow, SagaRow, Trailer, AlsoPlayed, Screenshots, Scores, PosterPickerModal, RatingStars, NotesCard } from '../../src/detail';
 import { SessionsCard } from '../../src/SessionsCard';
+import { WhereLeft } from '../../src/WhereLeft';
 import { WishEditor } from '../../src/WishEditor';
 import { PlayPlanEditor } from '../../src/PlayPlanEditor';
 import { GameGoals } from '../../src/GameGoals';
@@ -309,6 +310,7 @@ function GameScreen({ id, family, section, planKey, reservationKey, deliveryId, 
         <View>
           {tab === 'achievements' ? <SteamAchievementsCard gameId={game.tvdb_id} /> : tab === 'info' ? (
             <>
+              {inLibrary && familyWeb ? <WhereLeft gameId={game.tvdb_id} /> : null}
               <WherePlay stores={det?.stores} />
               <PlatformOwnership platforms={det?.platforms} owned={owned} onToggle={toggleOwnedPlatform} />
               <Genres genres={det?.genres} />

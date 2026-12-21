@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "gamerhoard",
   "name": "GamerHoard",
-  "purpose": "Biblioteca local de videojuegos: sesiones y tiempo jugado, catálogo RAWG opcional, seguimiento, DLC, estadísticas e importación de Steam.",
+  "purpose": "Biblioteca local de videojuegos: sesiones y tiempo jugado, dónde se dejó cada juego, catálogo RAWG opcional, seguimiento, DLC, estadísticas e importación de Steam.",
   "capabilities": [
     "games",
     "library",

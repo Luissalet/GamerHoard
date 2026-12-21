@@ -1,7 +1,8 @@
 // What the library holds, shows and hands to the other apps of the family (x-family.materials in faustus-plugin.json):
 // games, collections, play sessions worth telling, reservations, orders and the months somebody played.
 import { createHash } from 'node:crypto';
-import { content, data, facts, gallery, image, installMaterials, table, text, thing } from './hoard-commons/materials.js';
+import { existsSync } from 'node:fs';
+import { content, data, facts, gallery, image, installMaterials, table, text, thing, video } from './hoard-commons/materials.js';
 import { buildIcs } from './hoard-commons/ics.js';
 import { gameUri, reservationView } from '../mcp/library.mjs';
 import { reservationAddress, reservationUri, sessionAddress, sessionUri } from '../mcp/session-ref.mjs';
@@ -41,7 +42,7 @@ const picture = (library, game) => {
 
 function gamePreview(library, game) {
   const sessions = sessionsOf(game), goals = game.goals ?? [], dlcs = game.dlcs ?? [], cover = picture(library, game);
-  const next = reservationView(game).scheduled[0];
+  const next = reservationView(game).scheduled[0], left = sessions.find((s) => s.recap);
   return [
     ...(cover ? [image(cover, game.title)] : []),
     facts([
@@ -52,6 +53,7 @@ function gamePreview(library, game) {
       [['Contenido extra', 'Extra content'], dlcs.length ? `${dlcs.filter((d) => d.completed).length} de ${dlcs.length}` : ''],
       [['Precio que quiero', 'Target price'], game.wish?.targetPrice != null ? `${game.wish.targetPrice} ${game.wish.currency}` : ''],
     ]),
+    ...(left ? [text('**Dónde lo dejaste.** ' + left.recap.text.es, { format: 'markdown' })] : []),
     ...(game.notes ? [text(game.notes, { format: 'markdown' })] : []),
     ...(goals.length ? [table(['Objetivo', 'Hecho'], goals.map((g) => [g.title, g.completed ? 'Sí' : '']))] : []),
     ...(sessions.length ? [table(['Cuándo', 'Tiempo', 'Nota'], sessions.map((s) => [MOMENT.format(new Date(s.playedAt)), hours(s.minutes), s.notes ?? '']))] : []),
@@ -128,19 +130,21 @@ export function installGameMaterials(app, { library }) {
     },
     session: {
       // A session with nothing written is already in its game; the ones with a note or a replay are worth finding by themselves.
-      list: ({ games }) => games.flatMap((game) => (game.sessions ?? []).filter((s) => s.notes || s.replays?.length || s.replay).map((s) => sessionThing(game, s))),
+      list: ({ games }) => games.flatMap((game) => (game.sessions ?? []).filter((s) => s.notes || s.recap || s.replays?.length || s.replay).map((s) => sessionThing(game, s))),
       get: ({ games }, id) => {
         const at = sessionAddress(id), game = at && find(games, at.game), session = game?.sessions?.find((s) => s.sessionId === at.session);
         return session ? { game, session } : null;
       },
       thing: ({ game, session }) => sessionThing(game, session),
       preview: ({ game, session }) => [
-        text(session.notes || 'Sin nota.', { format: 'markdown' }),
+        ...(session.recap?.picture ? [image(coverFile(library, session.recap.picture), 'Dónde lo dejaste')] : []),
+        text([session.notes, session.recap?.text.es].filter(Boolean).join('\n\n') || 'Sin nota.', { format: 'markdown' }),
+        ...(session.recap?.clip && existsSync(session.recap.clip) ? [video(session.recap.clip)] : []),
         facts([[['Juego', 'Game'], game.title], [['Cuándo', 'When'], MOMENT.format(new Date(session.playedAt))], [['Tiempo', 'Time'], hours(session.minutes)],
           [['Repeticiones', 'Replays'], session.replays?.length || (session.replay ? 1 : '')]]),
         ...(picture(library, game) ? [image(picture(library, game), game.title)] : []),
       ],
-      material: ({ game, session }) => content(`# ${game.title}, ${DAY.format(new Date(session.playedAt))}\n\n- Tiempo: ${hours(session.minutes)}\n${session.notes ? `\n${session.notes}\n` : ''}`),
+      material: ({ game, session }) => content(`# ${game.title}, ${DAY.format(new Date(session.playedAt))}\n\n- Tiempo: ${hours(session.minutes)}\n${session.notes ? `\n${session.notes}\n` : ''}${session.recap ? `\n## Dónde lo dejé\n\n${session.recap.text.es}\n` : ''}`),
     },
     reservation: {
       list: ({ games }) => games.flatMap((game) => reservationView(game).scheduled.map((plan) => planThing(game, plan))),
@@ -188,7 +192,7 @@ export function installGameMaterials(app, { library }) {
   const orders = ({ games, orderReceipts }) => groupTrackedPurchases(trackedGamePurchases(games), orderReceipts);
   const orderRows = (order) => order.lines.map((line) => [line.title, line.quantity ?? '', order.receipt?.lines.find((r) => r.gameId === line.gameId)?.received ?? '']);
   const sessionThing = (game, s) => thing('session', sessionAddressId(sessionUri(game.id, s.sessionId)), `${game.title}, ${DAY.format(new Date(s.playedAt))}`,
-    { created: s.playedAt, updated: s.playedAt, revision: rev(s.minutes, s.notes, s.playedAt, s.replays?.length), summary: joined(hours(s.minutes), s.notes) });
+    { created: s.playedAt, updated: s.playedAt, revision: rev(s.minutes, s.notes, s.playedAt, s.replays?.length, s.recap?.text.es), summary: joined(hours(s.minutes), s.notes || s.recap?.text.es) });
   const planThing = (game, plan) => thing('reservation', sessionAddressId(reservationUri(game.id, plan.key)), `Partida a ${game.title}`,
     { updated: latest(game.updatedAt), revision: plan.revision, summary: joined(MOMENT.format(new Date(plan.start)), hours(plan.minutes)) });
 

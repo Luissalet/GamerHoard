@@ -12,6 +12,14 @@ En **Memoria central**, **Publicar juego** comparte el título, el estudio, la f
 
 Las direcciones de familia llevan directamente al juego, al juego del catálogo, al estudio o a la lista. **Relacionado en la familia** muestra resultados de la memoria central y abre su destino a través del Hub.
 
+## Dónde lo dejaste
+
+Baird puede seguir una partida mirando la pantalla. Se enciende en Baird, en **Partidas**, y solo para la fuente en la que juegas. Al empezar, abre aquí la sesión (`gamer_play_now`), la actualiza cada cinco minutos con el mismo identificador y la cierra al acabar. Si deja de avisar durante quince minutos, el juego deja de figurar como en marcha y los minutos se quedan.
+
+Después guarda en la sesión dónde se dejó (`gamer_save_recap`): el texto, la zona, la misión con sus pasos, lo que se llevaba, la imagen (copiada junto a la biblioteca) y la ruta del último minuto, que sigue en Baird. La línea de diario llega como propuesta sobre `sessions/<id>/notes`: al conservarla se escribe en la nota de la sesión.
+
+`GET /api/games/<id>/where-left` devuelve ese resumen, cuántos días hace y los objetivos abiertos; `GET /api/where-left`, los juegos que se pueden retomar; `POST /api/games/<id>/hint` pide a Baird el siguiente paso de una pista.
+
 ## Recursos de otras aplicaciones
 
 Desde **Recursos de la familia**, busca un tema en la memoria central o pega una dirección de familia. Puedes abrir el resultado, vincularlo al juego y encontrarlo de nuevo en su ficha. Si la dirección identifica una parte del documento, el vínculo conserva esa posición.

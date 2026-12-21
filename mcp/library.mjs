@@ -784,6 +784,31 @@ export class Library {
   }
 
   async logSession(id, input) { return this.#write(draft => this.#logSession(draft, id, input)); }
+
+  /** A session followed live: its minutes grow under one id, and the game says it is being played until it ends. */
+  async playNow(id, { sessionId, startedAt, minutes, ended = false, source } = {}) {
+    return this.#write((draft) => {
+      const { gameId, session, playtimeMinutes } = this.#logSession(draft, id, { sessionId, minutes, playedAt: startedAt });
+      const game = findGame(draft.db.games, gameId);
+      if (str(source)) game.sessions.find((row) => row.sessionId === session.sessionId).source = str(source);
+      if (ended) { if (game.live?.sessionId === session.sessionId) delete game.live; }
+      else game.live = { sessionId: session.sessionId, startedAt: session.playedAt, seenAt: now(), ...(str(source) ? { source: str(source) } : {}) };
+      return { gameId, sessionId: session.sessionId, minutes: session.minutes, playtimeMinutes, live: game.live ?? null };
+    });
+  }
+
+  /** Where a session was left. It belongs to the session, next to its note. */
+  async saveRecap(id, sessionId, recap) {
+    return this.#write((draft) => {
+      const game = findGame(draft.db.games, id);
+      const session = game.sessions?.find((row) => row.sessionId === str(sessionId));
+      if (!session) throw new Error('Partida no encontrada');
+      if (recap) session.recap = recap; else delete session.recap;
+      game.updatedAt = now();
+      draft.changed = true;
+      return { gameId: game.id, sessionId: session.sessionId, recap: session.recap ?? null };
+    });
+  }
   #logSession(draft, id, { sessionId, minutes, playedAt, notes, planKey } = {}) {
     sessionId = str(sessionId);
     if (!sessionId) throw new Error('Falta sessionId estable');
@@ -993,6 +1018,7 @@ export class Library {
         const importedSession = this.#logSession(draft, outcome.game.id, session).session;
         if (session.planned?.key) importedSession.planned = session.planned;
         if (session.replay?.ref?.uri) importedSession.replay = session.replay;
+        if (session.recap?.text) importedSession.recap = session.recap;
         if (Array.isArray(session.replays)) importedSession.replays = session.replays.filter((replay) => replay?.ref?.uri);
         existingSessionIds.add(sessionId);
       }
@@ -1016,4 +1042,4 @@ export class Library {
 function parseArray(value) { try { const v = JSON.parse(value); return Array.isArray(v) ? v : []; } catch { return []; } }
 
 /** The URI of a library game in the family: hoard://gamerhoard/game/<library id>. */
-export const gameUri = (id) => 'hoard://gamerhoard/game/' + encodeURIComponent(String(id)).replace(/[!'()*]/g, (c) => `%{c.charCodeAt(0).toString(16).toUpperCase()}`);
+export const gameUri = (id) => 'hoard://gamerhoard/game/' + encodeURIComponent(String(id)).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);

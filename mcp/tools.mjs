@@ -13,6 +13,7 @@ import { publishGameReservation, publishGameSession, readGameSession } from '../
 import { publishTrackedOrder } from '../server/order-memory.mjs';
 import { publishPlayActivity } from '../server/activity-memory.mjs';
 import { setCover } from '../server/game-covers.mjs';
+import { saveRecap, whereLeft } from '../server/where-left.mjs';
 import { importTable } from './table-import.mjs';
 import { deliveryTools, isDeliveryTool, runDeliveryTool } from './family-delivery.mjs';
 
@@ -32,6 +33,13 @@ export const tools = [
   ['gamer_import_table', 'Importar juegos de una hoja CSV o TSV (ruta completa) con columnas como Juego, Estado, Horas, Nota y Plataforma, en español o inglés. Conserva los que ya están. Con collection los reúne en una colección con ese nombre. Sinónimos: importar excel, hoja de cálculo, lista de juegos.', object({ path: S, collection: S }, ['path'])],
   ['gamer_dlc', 'Crear o marcar un DLC o expansión.', object({ id: S, title: S, completed: B, notes: S }, ['id','title','completed'])],
   ['gamer_log_session', 'Crear o corregir una sesión con minutos y fecha. Para vincular una sesión existente y conservar sus datos, envía id, sessionId y planKey. Repetir sessionId no suma tiempo dos veces.', object({ id: S, sessionId: { type: 'string', description: 'Identificador estable y único de esta sesión dentro del juego.' }, minutes: { type: 'number', description: 'Duración absoluta de la sesión en minutos; al corregir, indica el nuevo total.' }, playedAt: { type: 'string', description: 'Fecha y hora ISO 8601 con zona horaria, por ejemplo 2026-09-28T12:00:00Z.' }, notes: S, planKey: S }, ['id','sessionId'])],
+  ['gamer_where_left', '«¿Dónde lo dejé?» Al volver a un juego: el sitio, la misión con su siguiente paso, qué llevabas, la imagen y cuánto hace, de lo que se vio en la pantalla en la última partida; si nadie la siguió, la última nota y los objetivos abiertos. No cuentes nada que no venga aquí: podría destriparle el juego. Sinónimos: retomar, por dónde iba, qué estaba haciendo, where was I.', object({ id: S }, ['id'])],
+  ['gamer_play_now', 'Seguir una partida en marcha: abre la sesión, actualiza sus minutos con el mismo sessionId y la cierra con ended=true. Lo usa la aplicación que ve la pantalla.', object({
+    id: S, sessionId: S, startedAt: { type: 'string', description: 'Comienzo en ISO 8601 con zona horaria.' }, minutes: { type: 'number', description: 'Minutos jugados hasta ahora, en total.' }, ended: B, source: { type: 'string', description: 'Dirección de familia de donde se sigue.' },
+  }, ['id', 'sessionId', 'startedAt', 'minutes'])],
+  ['gamer_save_recap', 'Guardar dónde se dejó una partida ya registrada: texto en español e inglés, zona, misión, pasos, lo que se llevaba y la imagen y el vídeo del último minuto (rutas completas).', object({
+    id: S, sessionId: S, text: object({ es: S, en: S }), zone: S, quest: S, steps: A, things: A, savedAt: S, picture: S, clip: S, source: S,
+  }, ['id', 'sessionId', 'text'])],
   ['gamer_remove_session', 'Quitar una partida del diario con sus minutos. La reserva que cerraba vuelve a quedar libre. Sinónimos: borrar partida, sesión equivocada.', object({ id: S, sessionId: S }, ['id', 'sessionId'])],
   ['gamer_sessions', 'Buscar por título o notas, filtrar por fechas y repeticiones y paginar sesiones de un juego o de toda la biblioteca si se omite id.', object({ id: S, from: { type: 'string', description: 'Inicio inclusivo: día UTC YYYY-MM-DD o fecha/hora ISO 8601 con zona horaria.' }, to: { type: 'string', description: 'Fin inclusivo: día UTC YYYY-MM-DD completo o fecha/hora ISO 8601 con zona horaria.' }, limit: N, offset: N, query: S, withReplay: B })],
   ['gamer_session', 'Abrir una sesión concreta del diario con su dirección de familia.', object({ id: S, sessionId: S }, ['id', 'sessionId'])],
@@ -121,7 +129,7 @@ export const tools = [
   ['gamer_import_json', 'Importar una exportación GamerHoard o una exportación web antigua (hasta 25 MiB). Conserva los juegos existentes y aplica el fichero entero si es válido.', object({ path: S }, ['path'])],
   ['gamer_export_json', 'Crear una copia JSON completa en una ruta nueva. Nunca sobrescribe.', object({ path: S }, ['path'])],
 ].map(([name, description, inputSchema]) => ({ name, description, inputSchema,
-  annotations: { readOnlyHint: ['gamer_list', 'gamer_get', 'gamer_achievements', 'gamer_search_catalog', 'gamer_session', 'gamer_sessions', 'gamer_stats', 'gamer_activity', 'gamer_collections', 'gamer_collection', 'gamer_family_sends', 'gamer_purchase_progress', 'gamer_pending_family_sends', 'gamer_tracked_purchases', 'gamer_tracked_order', 'gamer_order_receipt', 'gamer_refresh_order_receipts', 'gamer_play_projects', 'gamer_reservation', 'gamer_play_plan', 'gamer_wishlist', 'gamer_wish_news', 'gamer_search_resources', 'gamer_resources', 'gamer_goals', 'gamer_search_saved_guides', 'gamer_play_queue', 'gamer_memory', 'gamer_guides', 'gamer_backlog'].includes(name) } }));
+  annotations: { readOnlyHint: ['gamer_list', 'gamer_get', 'gamer_achievements', 'gamer_search_catalog', 'gamer_session', 'gamer_sessions', 'gamer_where_left', 'gamer_stats', 'gamer_activity', 'gamer_collections', 'gamer_collection', 'gamer_family_sends', 'gamer_purchase_progress', 'gamer_pending_family_sends', 'gamer_tracked_purchases', 'gamer_tracked_order', 'gamer_order_receipt', 'gamer_refresh_order_receipts', 'gamer_play_projects', 'gamer_reservation', 'gamer_play_plan', 'gamer_wishlist', 'gamer_wish_news', 'gamer_search_resources', 'gamer_resources', 'gamer_goals', 'gamer_search_saved_guides', 'gamer_play_queue', 'gamer_memory', 'gamer_guides', 'gamer_backlog'].includes(name) } }));
 
 tools.push(...deliveryTools);
 
@@ -157,6 +165,9 @@ export const createToolCaller = (db) => async function call(name, a = {}) {
     case 'gamer_import_table': return importTable(db, a.path, a.collection);
     case 'gamer_dlc': { const { id, ...patch } = a; return db.dlc(id, patch); }
     case 'gamer_log_session': { const { id, ...session } = a; return logSessionWithAgenda(db, id, session); }
+    case 'gamer_where_left': return whereLeft(db, await db.find(a.id));
+    case 'gamer_play_now': { const { id, ...session } = a; return db.playNow(id, session); }
+    case 'gamer_save_recap': return saveRecap(db, a);
     case 'gamer_remove_session': return db.removeSession(a.id, a.sessionId);
     case 'gamer_sessions': { const { id, ...filters } = a; return db.sessions(id, filters); }
     case 'gamer_session': return readGameSession(db, a.id, a.sessionId);

@@ -26,6 +26,7 @@ import { createGameProposals } from './game-proposals.mjs';
 import { installGameMaterials } from './game-materials.mjs';
 import { installGameMilestones } from './game-milestones.mjs';
 import { installCovers } from './game-covers.mjs';
+import { installWhereLeft } from './where-left.mjs';
 import { changePlanWithAgenda, findTrackedOrder, gameDeliveries, gameFamilyOutputs, groupTrackedPurchases, lastPreparation, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, readTrackedOrderProgress, refreshTrackedOrderReceipts, resumeGameHandoff, sendGameHandoff, sendUpcomingAgenda, trackedGamePurchases, trackedOrderCounts, unlinkSessionWithAgenda } from './game-handoffs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -364,6 +365,7 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
     res.json(await steamAchievements(library, { id: game.id, steamId: await resolveSteamId(steamId, apiKey), apiKey }));
   }));
 
+  installWhereLeft(api, { library, route, gameById });
   api.get('/sessions/entry', route(async (req, res) => {
     const game = await gameById(req.query.game);
     const entry = await readGameSession(library, game.id, String(req.query.session ?? ''));
