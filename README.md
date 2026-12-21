@@ -82,6 +82,13 @@ Each context request captures the screen and pending fields before its native re
 
 Statuses are `backlog`, `playing`, `paused`, `completed` and `dropped`. The web app shows them as Backlog, Playing, Paused, Completed and Dropped.
 
+- `gamer_add_note` appends to the notes, `gamer_set_cover` uses a picture of this computer as the cover (kept in `covers/` next to the library), `gamer_add_wish` puts a game on the wishlist by its name, `gamer_import_table` reads a CSV or TSV (Game, Status, Hours, Rating, Platform… in Spanish or English) and can gather those games in a collection, and `gamer_remove_session` takes a session and its minutes out of the diary.
+- `proposal_open`, `proposal_add`, `proposal_ready`, `proposal_list`, `proposal_get`, `proposal_decide` and `proposal_undo`: an agent's changes to a game or a collection (status, rating, notes, goals, sessions, wish, members) wait apart until each one is kept, discarded or taken back. Any write tool can also be called as a proposal with `X-Hoard-Mode: propose`.
+
+## What other apps can use
+
+`x-family.materials` declares games, collections, play sessions with a note or a replay, reservations, orders and months of play. `GET /api/family/things`, `/api/family/things/preview` and `/api/family/material` list them, show them (cover, facts, notes, sessions, goals) and hand them over as JSON, Markdown, table or calendar. The library takes product and web addresses (wishlist), sheets of games, pictures (cover), text (notes) and anything with a family address (linked on the game's page).
+
 ## Configuration
 
 | Variable | Default | Meaning |

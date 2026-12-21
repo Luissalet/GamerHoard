@@ -61,6 +61,7 @@ const dist = path.join(root, 'dist');
 fs.mkdirSync(dist);
 fs.writeFileSync(path.join(dist, 'index.html'), '<!doctype html><html><body><div id="root"></div></body></html>');
 const made = createApp({ libraryPath: path.join(root, 'data', 'library.json'), dataDir: path.join(root, 'data'), distDir: dist, env: {} });
+const agentToken = () => fs.readFileSync(path.join(root, 'data', 'mcp-token'), 'utf8').trim();
 const allScopes = Object.hasOwn(famRelated, 'ALL_SCOPE');
 const SECRETS = ['Nota reservada', 'Sesion reservada', '321'];
 const hit = (uri, title, extra = {}) => ({ uri, title, kind: 'note', snippet: `${title} sobre Zebraquark`, scope: { sphere: 'personal' }, ...extra });
@@ -71,7 +72,7 @@ let server, base, game;
 const call = (method, url, body) => new Promise((resolve, reject) => {
   const payload = body === undefined ? undefined : JSON.stringify(body);
   const req = http.request(base + url, {
-    method, agent: false, headers: payload === undefined ? {} : { 'Content-Type': 'application/json' },
+    method, agent: false, headers: { ...(payload === undefined ? {} : { 'Content-Type': 'application/json' }), ...(url === '/api/agent/call' ? { Authorization: 'Bearer ' + agentToken() } : {}) },
   }, (res) => {
     res.setEncoding('utf8');
     let text = '';

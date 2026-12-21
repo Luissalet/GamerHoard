@@ -21,6 +21,10 @@ import { attachGameResource, detachGameResource, listGameResources, searchFamily
 import { readGameMemory, publishGameMemory } from './game-memory.mjs';
 import { watchWish, wishNews } from './wish-watch.mjs';
 import { publishCollection } from './collection-memory.mjs';
+import { installProposals } from './hoard-commons/fam-proposals.js';
+import { createGameProposals } from './game-proposals.mjs';
+import { installGameMaterials } from './game-materials.mjs';
+import { installCovers } from './game-covers.mjs';
 import { changePlanWithAgenda, findTrackedOrder, gameDeliveries, gameFamilyOutputs, groupTrackedPurchases, lastPreparation, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, readTrackedOrderProgress, refreshTrackedOrderReceipts, resumeGameHandoff, sendGameHandoff, sendUpcomingAgenda, trackedGamePurchases, trackedOrderCounts, unlinkSessionWithAgenda } from './game-handoffs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -97,20 +101,24 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
       return { ok: true, app: 'gamerhoard', version: VERSION };
     },
   };
-  makeAgentRoutes({ app: 'gamerhoard', tools: [probe], token: readOrCreateToken(path.join(dataDir, 'mcp-token')) }).install(app);
   const api = express.Router();
   const callTool = createToolCaller(library);
   const needsCatalogue = new Set(['gamer_search_catalog', 'gamer_add_from_catalog']);
-  api.get('/agent/tools', (req, res) => res.json({ app: 'gamerhoard', tools: agentTools }));
-  api.post('/agent/call', async (req, res, next) => {
-    const { name, tool, arguments: args } = req.body ?? {};
-    const operation = name ?? tool;
-    if (!agentTools.some((entry) => entry.name === operation)) return res.status(404).json({ code: 'unknown_tool' });
-    try {
-      const run = () => callTool(operation, args ?? {});
-      return res.json((needsCatalogue.has(operation) ? await serial(() => withRawgKey(run)) : await run()) ?? null);
-    } catch (error) { return next(toHttp(error)); }
-  });
+  const run = async (name, args) => {
+    const operation = () => callTool(name, args ?? {});
+    try { return await (needsCatalogue.has(name) ? serial(() => withRawgKey(operation)) : operation()); }
+    catch (error) { throw toHttp(error); }
+  };
+  // An agent's changes to a game or a collection can wait apart until somebody keeps or discards each one.
+  const proposals = createGameProposals({ library, dataDir, tools: agentTools, callTool: run });
+  makeAgentRoutes({
+    app: 'gamerhoard', tools: [...agentTools, probe], token: readOrCreateToken(path.join(dataDir, 'mcp-token')), proposals, capLimit: Infinity,
+    callTool: (name, args) => (name === probe.name ? probe.run(args) : agentTools.some((tool) => tool.name === name) ? run(name, args)
+      : Promise.reject(Object.assign(httpError(404, 'Unknown tool: ' + name), { code: 'unknown_tool' }))),
+  }).install(app);
+  installProposals(app, proposals);
+  installGameMaterials(app, { library });
+  installCovers(app, library);
 
   api.get('/health', route(async (req, res) => {
     res.json({ ok: true, service: 'gamerhoard', app: 'gamerhoard', version: VERSION, games: (await library.games()).length, dataFile: libraryPath, rawg: Boolean(rawgKey()) });
@@ -428,5 +436,5 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
   else app.all(/^\/api(\/.*)?$/, (req, res) => res.status(404).json({ error: 'Not found.', code: 'not_found' }));
   // Expected failures (a missing key, a bad request) carry expose=true and are not logged as crashes.
   installErrorHandlers(app, { log: { error: (message, error) => { if (!error?.expose) console.error(message, error); } } });
-  return { app, library, libraryPath, dataDir, distDir };
+  return { app, library, libraryPath, dataDir, distDir, proposals };
 }

@@ -12,6 +12,8 @@ import { changePlanWithAgenda, findTrackedOrder, gameDeliveries, gameFamilyOutpu
 import { publishGameReservation, publishGameSession, readGameSession } from '../server/session-memory.mjs';
 import { publishTrackedOrder } from '../server/order-memory.mjs';
 import { publishPlayActivity } from '../server/activity-memory.mjs';
+import { setCover } from '../server/game-covers.mjs';
+import { importTable } from './table-import.mjs';
 import { deliveryTools, isDeliveryTool, runDeliveryTool } from './family-delivery.mjs';
 
 export const object = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
@@ -24,16 +26,21 @@ export const tools = [
   ['gamer_search_catalog', 'Buscar metadatos de videojuegos en RAWG. Requiere RAWG_API_KEY y conexión.', object({ query: S, limit: N }, ['query'])],
   ['gamer_add_from_catalog', 'Añadir por ID de RAWG con metadatos. Requiere RAWG_API_KEY y conexión.', object({ rawgId: N, state: S, ownedPlatforms: A }, ['rawgId'])],
   ['gamer_update', 'Actualizar estado, nota de 1 a 10, notas, favorito, plataformas, progreso, portada, estudio o total de DLC conocidos.', object({ id: S, state: S, rating: { type: ['number','null'] }, notes: S, favorite: B, progressPercent: N, playtimeMinutes: N, ownedPlatforms: A, platforms: A, genres: A, tags: A, coverUrl: S, studio: S, dlcTotal: { type: ['number','null'] } }, ['id'])],
+  ['gamer_add_note', 'Añadir un texto al final de las notas de un juego. Sinónimos: apunta en el juego, nota, truco, consejo.', object({ id: S, text: S }, ['id', 'text'])],
+  ['gamer_set_cover', 'Usar una imagen de este ordenador como portada de un juego (ruta completa). Se copia junto a la biblioteca. Sinónimos: portada, carátula, cover.', object({ id: S, path: S }, ['id', 'path'])],
+  ['gamer_add_wish', 'Añadir un juego a la lista de deseos por su nombre, aunque no esté en la biblioteca, con su tienda y el precio que se quiere pagar. Sinónimos: quiero este juego, lista de deseos, comprar, oferta.', object({ title: S, url: S, targetPrice: { type: ['number', 'null'] }, currency: S, platforms: A }, ['title'])],
+  ['gamer_import_table', 'Importar juegos de una hoja CSV o TSV (ruta completa) con columnas como Juego, Estado, Horas, Nota y Plataforma, en español o inglés. Conserva los que ya están. Con collection los reúne en una colección con ese nombre. Sinónimos: importar excel, hoja de cálculo, lista de juegos.', object({ path: S, collection: S }, ['path'])],
   ['gamer_dlc', 'Crear o marcar un DLC o expansión.', object({ id: S, title: S, completed: B, notes: S }, ['id','title','completed'])],
   ['gamer_log_session', 'Crear o corregir una sesión con minutos y fecha. Para vincular una sesión existente y conservar sus datos, envía id, sessionId y planKey. Repetir sessionId no suma tiempo dos veces.', object({ id: S, sessionId: { type: 'string', description: 'Identificador estable y único de esta sesión dentro del juego.' }, minutes: { type: 'number', description: 'Duración absoluta de la sesión en minutos; al corregir, indica el nuevo total.' }, playedAt: { type: 'string', description: 'Fecha y hora ISO 8601 con zona horaria, por ejemplo 2026-09-28T12:00:00Z.' }, notes: S, planKey: S }, ['id','sessionId'])],
+  ['gamer_remove_session', 'Quitar una partida del diario con sus minutos. La reserva que cerraba vuelve a quedar libre. Sinónimos: borrar partida, sesión equivocada.', object({ id: S, sessionId: S }, ['id', 'sessionId'])],
   ['gamer_sessions', 'Buscar por título o notas, filtrar por fechas y repeticiones y paginar sesiones de un juego o de toda la biblioteca si se omite id.', object({ id: S, from: { type: 'string', description: 'Inicio inclusivo: día UTC YYYY-MM-DD o fecha/hora ISO 8601 con zona horaria.' }, to: { type: 'string', description: 'Fin inclusivo: día UTC YYYY-MM-DD completo o fecha/hora ISO 8601 con zona horaria.' }, limit: N, offset: N, query: S, withReplay: B })],
   ['gamer_session', 'Abrir una sesión concreta del diario con su dirección de familia.', object({ id: S, sessionId: S }, ['id', 'sessionId'])],
   ['gamer_unlink_session_reservation', 'Desvincular una partida de una reserva. Conserva la partida, vuelve a programar la misma reserva y reabre su cita si estaba confirmada.', object({
     id: S, key: S, sessionId: S,
   }, ['id', 'key', 'sessionId'])],
   ['gamer_publish_session', 'Publicar una sesión concreta en la memoria central con la fecha, la duración y el juego.', object({ id: S, sessionId: S, language: S, requestId: S }, ['id', 'sessionId'])],
-  ['gamer_guides', 'Ver las gu?as vinculadas al juego en la familia.', object({ id: S }, ['id'])],
-  ['gamer_save_guide', 'Guardar la URL de una gu?a en el gestor de enlaces y vincularla al juego.', object({ id: S, url: S }, ['id', 'url'])],
+  ['gamer_guides', 'Ver las guías vinculadas al juego en la familia.', object({ id: S }, ['id'])],
+  ['gamer_save_guide', 'Guardar la URL de una guía en el gestor de enlaces y vincularla al juego.', object({ id: S, url: S }, ['id', 'url'])],
   ['gamer_search_saved_guides', 'Buscar enlaces guardados para vincularlos como guías. Si omites la consulta, devuelve los más recientes.', object({ query: S })],
   ['gamer_attach_guide', 'Vincular al juego un enlace ya guardado. Usa el identificador de gamer_search_saved_guides.', object({ id: S, linkId: S, title: S }, ['id', 'linkId'])],
   ['gamer_search_resources', 'Buscar documentos y recursos de otras aplicaciones en la memoria central, o resolver una dirección de familia.', object({ query: S }, ['query'])],
@@ -41,7 +48,7 @@ export const tools = [
   ['gamer_attach_resource', 'Vincular al juego un recurso de otra aplicación.', object({ id: S, uri: S, title: S, locator: S }, ['id', 'uri'])],
   ['gamer_detach_resource', 'Quitar el vínculo de un recurso del juego.', object({ id: S, uri: S }, ['id', 'uri'])],
   ['gamer_memory', 'Consultar la ficha de este juego en la memoria central.', object({ id: S }, ['id'])],
-  ['gamer_publish_game', 'Publicar el t?tulo y los metadatos de cat?logo de un juego en la memoria central.', object({ id: S }, ['id'])],
+  ['gamer_publish_game', 'Publicar el título y los metadatos de catálogo de un juego en la memoria central.', object({ id: S }, ['id'])],
   ['gamer_publish_activity', 'Publicar en la memoria central un resumen de actividad entre dos fechas UTC, con dirección para abrir ese periodo.', object({ from: S, to: S, language: S, requestId: S }, ['from', 'to'])],
   ['gamer_play_queue', 'Consultar la cola ordenada de próximas partidas.', object({})],
   ['gamer_change_queue', 'Añadir, quitar, mover o iniciar un juego de la cola de próximas partidas.',
@@ -135,8 +142,22 @@ export const createToolCaller = (db) => async function call(name, a = {}) {
     case 'gamer_search_catalog': return searchCatalog(a);
     case 'gamer_add_from_catalog': return addFromCatalog(db, a);
     case 'gamer_update': { const { id, ...patch } = a; return db.update(id, patch); }
+    case 'gamer_add_note': {
+      const game = await db.find(a.id), extra = String(a.text ?? '').trim();
+      if (!extra) throw new Error('Falta el texto de la nota');
+      if ((game.notes ?? '').split('\n\n').includes(extra)) return { ...compactGame(game), existing: true };
+      return compactGame(await db.update(game.id, { notes: [game.notes, extra].filter(Boolean).join('\n\n') }));
+    }
+    case 'gamer_set_cover': return compactGame(await setCover(db, a.id, a.path));
+    case 'gamer_add_wish': {
+      const { game, added } = await db.add({ title: a.title, platforms: a.platforms });
+      await db.changeWish(game.id, { url: a.url, targetPrice: a.targetPrice, currency: a.currency });
+      return { added, game: compactGame(await db.find(game.id)) };
+    }
+    case 'gamer_import_table': return importTable(db, a.path, a.collection);
     case 'gamer_dlc': { const { id, ...patch } = a; return db.dlc(id, patch); }
     case 'gamer_log_session': { const { id, ...session } = a; return logSessionWithAgenda(db, id, session); }
+    case 'gamer_remove_session': return db.removeSession(a.id, a.sessionId);
     case 'gamer_sessions': { const { id, ...filters } = a; return db.sessions(id, filters); }
     case 'gamer_session': return readGameSession(db, a.id, a.sessionId);
     case 'gamer_unlink_session_reservation': return unlinkSessionWithAgenda(db, a.id, a.key, a.sessionId);

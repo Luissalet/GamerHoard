@@ -724,6 +724,36 @@ export class Library {
     draft.changed = true;
     return { gameId: g.id, dlc: item };
   }
+  async removeDlc(id, title) {
+    return this.#write((draft) => {
+      const game = findGame(draft.db.games, id), kept = game.dlcs.filter((d) => d.title.toLocaleLowerCase() !== str(title).toLocaleLowerCase());
+      if (kept.length === game.dlcs.length) throw new Error('Contenido extra no encontrado');
+      Object.assign(game, { dlcs: kept, updatedAt: now() });
+      draft.changed = true;
+      return { gameId: game.id, dlcs: kept };
+    });
+  }
+  /** Take a session out of the diary: its minutes go with it and the reservation it closed is free again. */
+  async removeSession(id, sessionId) {
+    return this.#write((draft) => {
+      const game = findGame(draft.db.games, id), sessions = game.sessions ?? [];
+      const session = sessions.find((row) => row.sessionId === sessionId);
+      if (!session) throw new Error('Partida no encontrada');
+      const base = Number.isFinite(game.playtimeBaseMinutes) ? game.playtimeBaseMinutes : Math.max(0, (Number(game.playtimeMinutes) || 0) - sessionTotal(game));
+      const reservation = session.planned?.key ? reservationOf(game, session.planned.key) : null;
+      if (reservation?.sessionId === sessionId) {
+        const { key, start, minutes } = reservation;
+        if (currentReservation(game)?.key === key) this.#setReservation(draft, game, { start, minutes }, 'planned', key);
+        else this.#storeArchivedReservation(draft, game, { key, start, minutes, state: 'planned', revision: randomUUID() });
+      }
+      game.sessions = sessions.filter((row) => row !== session);
+      game.playtimeBaseMinutes = base;
+      game.playtimeMinutes = base + sessionTotal(game);
+      game.updatedAt = now();
+      draft.changed = true;
+      return { gameId: game.id, session, playtimeMinutes: game.playtimeMinutes };
+    });
+  }
   async logSessionWithFamily(id, input, prepare) {
     return this.#editReservationWithFamily(id, input.planKey || null,
       (game, after, before) => before.state === 'done' ? null : prepare(game, after),
