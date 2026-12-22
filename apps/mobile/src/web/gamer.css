@@ -201,6 +201,7 @@ button.g-celda{cursor:pointer}
   .g-pagina-c{flex-direction:row;gap:12px;align-items:center;padding:12px 14px 0}.g-pagina-c .g-ficha-tapa{width:132px;flex:none}.g-pagina-a{padding:12px 14px;border-bottom:1px solid var(--hoard-linea-suave)}
   .g-pagina-a{gap:12px}.g-pagina-a .g-estados button{padding-inline:0}.g-lado{order:3;padding:14px 14px 32px}
   .g-saltos{display:none}.g-app .g-pagina-h{flex-wrap:nowrap}.g-app .g-pagina-h>.h-crece{display:block}
+  .g-app .h-rueda::after{display:none!important}   /* its own room at the end is the padding above */
   .g-lista{height:52px!important}.g-x{opacity:1!important}
   .g-nota .g-estrella{width:54px;height:44px}.g-estrella svg{width:30px;height:30px}.g-pagina-a .g-nota{margin-left:-12px}.h-btn-s{height:36px}
 }
