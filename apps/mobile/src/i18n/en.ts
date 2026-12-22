@@ -163,7 +163,6 @@ const en = {
     searchPlaceholder: 'Search games',
     addFailed: 'Couldn\u2019t add "{{title}}". Please try again.',
     addUnsupported: '"{{title}}" can\u2019t be added yet \u2014 no episode data is available for it.',
-    noKey: 'The key of the games catalogue (RAWG_API_KEY) is missing on the computer, so nothing can be searched here. Use “Add game” to add one by its title.',
     tmdbHint: 'Set EXPO_PUBLIC_RAWG_KEY to enable Discover.',
     tabContent: 'Games',
     tabDiscover: 'Discover',

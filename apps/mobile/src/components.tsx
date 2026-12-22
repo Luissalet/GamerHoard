@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Image, type ImageStyle } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, space, font, bold, medium, size, web } from './theme';
+import { colors, radius, space, font } from './theme';
 
 export function Chip({ label }: { label: string }) {
   return (
@@ -61,16 +61,16 @@ export function StatCard({ icon, label, children }: { icon: keyof typeof Ionicon
 export function Pill({ label, active, onPress }: { label: string; active?: boolean; onPress?: () => void }) {
   return (
     <Pressable onPress={onPress} style={[s.pill, { backgroundColor: active ? colors.accent : colors.surfaceAlt }]}>
-      <Text style={{ color: active ? colors.accentInk : colors.text, fontWeight: medium, fontSize: 13 }}>{label}</Text>
+      <Text style={{ color: active ? colors.accentInk : colors.text, fontWeight: '700', fontSize: 13 }}>{label}</Text>
     </Pressable>
   );
 }
 
 const s = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3, maxWidth: 220 },
-  chipText: { color: colors.text, fontWeight: medium, fontSize: 12, ...(web ? null : { letterSpacing: 0.4 }) },
+  chipText: { color: colors.text, fontWeight: '700', fontSize: 12, letterSpacing: 0.4 },
   badge: { borderWidth: 1, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 },
-  badgeText: { fontSize: size(10), fontWeight: bold, ...(web ? null : { letterSpacing: 0.5 }) },
+  badgeText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
   check: { alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space(4), marginTop: space(5), marginBottom: space(3) },
   statCard: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.md, padding: space(4), borderWidth: 1, borderColor: colors.border },

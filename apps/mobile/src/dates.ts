@@ -30,14 +30,6 @@ export const localHm = (iso: string | null | undefined): string => {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
-/** A YYYY-MM-DD day in words: "domingo, 20 de diciembre". The year only when it is another one. */
-export const dayInWords = (day: string, language: string, short = false): string => {
-  const d = new Date(day.slice(0, 10) + 'T12:00:00');
-  if (isNaN(d.getTime())) return day;
-  const year = d.getFullYear() === new Date().getFullYear() ? undefined : ('numeric' as const);
-  return new Intl.DateTimeFormat(language, short ? { day: 'numeric', month: 'short', year } : { weekday: 'long', day: 'numeric', month: 'long', year }).format(d);
-};
-
 /** Local YYYY-MM-DD for an ISO timestamp ('' when missing/invalid). */
 export const localDay = (iso: string | null | undefined): string => {
   if (!iso) return '';

@@ -165,7 +165,6 @@ const es: Dict = {
     searchPlaceholder: 'Buscar juegos',
     addFailed: 'No se pudo añadir «{{title}}». Inténtalo de nuevo.',
     addUnsupported: '«{{title}}» aún no se puede añadir: no hay datos de episodios disponibles.',
-    noKey: 'Falta la clave del catálogo de juegos (RAWG_API_KEY) en el ordenador y aquí no se puede buscar. Con «Añadir juego» lo pones por su título.',
     tmdbHint: 'Configura EXPO_PUBLIC_RAWG_KEY para activar Descubrir.',
     tabContent: 'Juegos',
     tabDiscover: 'Descubrir',

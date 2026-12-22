@@ -15,8 +15,6 @@ import { loadStoredLanguage } from '../src/i18n';
 import { installCopilot } from '../src/copilot';
 import { loadWatchRegion } from '../src/tmdb';
 import { isCloud } from '../src/lib/backend';
-import { familyWeb } from '../src/FamilyRelated';
-import { Shell } from '../src/web/pages';
 
 const qc = new QueryClient();
 
@@ -62,7 +60,7 @@ export default function RootLayout() {
       <QueryClientProvider client={qc}>
         <StatusBar style="light" />
         <LanguageGate>
-          {isCloud ? <SessionProvider><Gate>{content}</Gate></SessionProvider> : familyWeb ? <Shell>{content}</Shell> : content}
+          {isCloud ? <SessionProvider><Gate>{content}</Gate></SessionProvider> : content}
         </LanguageGate>
       </QueryClientProvider>
     </SafeAreaProvider>

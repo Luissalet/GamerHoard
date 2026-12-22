@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { addPlayPlans, changePlayPlan, loadReservation, publishReservation, unlinkReservedSession, type Reservation } from './db/localapi';
 import type { PlayPlan } from './db/types';
 import { localDay, localHm } from './dates';
-import { colors, font, radius, space, tap, medium } from './theme';
+import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';
 import { ReplayLinks } from './ReplayLinks';
 import { openReservedTimer } from './SessionTimerControls';
@@ -320,21 +320,21 @@ export function PlayPlanEditor({ gameId, selectedKey, deliveryId, focusPurchase,
 }
 
 const inputStyle: React.CSSProperties = {
-  color: colors.text, background: colors.surfaceAlt, border: '1px solid ' + colors.border,
-  borderRadius: radius.sm, minHeight: tap, minWidth: 0, width: '100%', boxSizing: 'border-box', padding: '0 8px', font: 'inherit',
+  color: colors.text, background: colors.surfaceAlt, border: '1px solid ' + colors.border, colorScheme: 'dark',
+  borderRadius: radius.sm, minHeight: 44, minWidth: 0, width: '100%', boxSizing: 'border-box', padding: '0 8px', font: 'inherit',
 };
 
 const s = StyleSheet.create({
   card: { marginHorizontal: space(4), marginTop: space(4), padding: space(3), borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface, gap: space(2) },
   history: { gap: space(2), paddingTop: space(3), borderTopWidth: 1, borderTopColor: colors.border },
-  historyLink: { minHeight: tap, paddingVertical: space(2), borderRadius: radius.sm },
+  historyLink: { minHeight: 44, paddingVertical: space(2), borderRadius: radius.sm },
   fields: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2) },
   date: { flexGrow: 1, flexBasis: 185, maxWidth: 300, gap: space(1) },
   duration: { flexBasis: 100, gap: space(1) },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space(3) },
-  action: { minHeight: tap, justifyContent: 'center' },
+  action: { minHeight: 44, justifyContent: 'center' },
   playNow: { paddingHorizontal: space(3), borderRadius: radius.sm, backgroundColor: colors.accent },
-  playNowLabel: { ...font.body, color: colors.accentInk, fontWeight: medium },
-  link: { ...font.body, color: colors.link, fontWeight: medium },
+  playNowLabel: { ...font.body, color: colors.accentInk, fontWeight: '700' },
+  link: { ...font.body, color: colors.accent, fontWeight: '700' },
   error: { ...font.body, color: colors.danger },
 });

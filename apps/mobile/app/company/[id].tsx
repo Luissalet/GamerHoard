@@ -6,7 +6,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, space, font, radius, medium, size } from '../../src/theme';
+import { colors, space, font, radius } from '../../src/theme';
 import { companyDetails, companyTitles, tmdbImg, tmdbConfigured, type CompanyInfo, type DiscoverItem } from '../../src/tmdb';
 import { useOpenTmdb } from '../../src/detail';
 
@@ -21,7 +21,7 @@ function TitlesRow({ title, items, onOpen, busyKey }: { title: string; items: Di
             <Image source={{ uri: tmdbImg(it.poster, 'w342') ?? undefined }} style={s.poster} contentFit="cover" transition={120} />
             {busyKey === `tv:${it.id}` ? <View style={s.posterBusy}><ActivityIndicator color={colors.text} /></View> : null}
             <Text style={[font.muted, { marginTop: 4, color: colors.text }]} numberOfLines={1}>{it.title}</Text>
-            {it.year ? <Text style={[font.muted, { fontSize: size(11) }]}>{it.year}</Text> : null}
+            {it.year ? <Text style={[font.muted, { fontSize: 11 }]}>{it.year}</Text> : null}
           </Pressable>
         ))}
       </ScrollView>
@@ -65,8 +65,8 @@ export default function CompanyDetail() {
             <Text style={font.muted}>{t('company.loadError')}</Text>
             {tmdbConfigured ? (
               <Pressable style={{ flexDirection: 'row', alignItems: 'center', marginTop: space(3) }} onPress={() => setNonce((n) => n + 1)}>
-                <Ionicons name="refresh" size={16} color={colors.quiet} />
-                <Text style={{ color: colors.link, fontWeight: medium }}>  {t('common.retry')}</Text>
+                <Ionicons name="refresh" size={16} color={colors.accent} />
+                <Text style={{ color: colors.accent, fontWeight: '700' }}>  {t('common.retry')}</Text>
               </Pressable>
             ) : null}
           </View>

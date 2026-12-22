@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { resumeGameAction, type GameDelivery } from './db/localapi';
 import { focusSection } from './FamilyRelated';
 import { openFamilyItem } from './familyOpen';
-import { colors, font, space, tap, medium } from './theme';
+import { colors, font, space } from './theme';
 
 export function GameDeliveryLog({ gameId, deliveries, deliveryId, onResume }: {
   gameId: number; deliveries: GameDelivery[]; deliveryId?: string; onResume: () => void;
@@ -70,6 +70,6 @@ function DeliveryRow({ gameId, entry, focused, onResume }: {
 const s = StyleSheet.create({
   log: { gap: space(2), marginTop: space(2) },
   row: { borderTopWidth: 1, borderTopColor: colors.border, paddingVertical: space(2), gap: space(1) },
-  action: { minHeight: tap, alignSelf: 'flex-start', justifyContent: 'center' },
-  link: { ...font.body, color: colors.link, fontWeight: medium },
+  action: { minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center' },
+  link: { ...font.body, color: colors.accent, fontWeight: '700' },
 });

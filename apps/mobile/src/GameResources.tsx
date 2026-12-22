@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { colors, font, radius, space, tap, medium } from './theme';
+import { colors, font, radius, space } from './theme';
 import { attachGameResource, detachGameResource, loadGameResources, searchFamilyResources, type FamilyResource } from './db/localapi';
 import { openFamilyItem } from './familyOpen';
 import { useQuery } from './useData';
@@ -120,10 +120,10 @@ export function GameResources({ gameId }: { gameId: number }) {
 const s = StyleSheet.create({
   card: { marginHorizontal: space(4), marginTop: space(4), padding: space(3), borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface, gap: space(2) },
   controls: { flexDirection: 'row', flexWrap: 'wrap', gap: space(3), alignItems: 'center' },
-  input: { ...font.body, flex: 1, minWidth: 140, minHeight: tap, paddingHorizontal: space(3), backgroundColor: colors.surfaceAlt, borderRadius: radius.sm },
-  action: { minHeight: tap, justifyContent: 'center', alignSelf: 'flex-start' },
+  input: { ...font.body, flex: 1, minWidth: 140, minHeight: 44, paddingHorizontal: space(3), backgroundColor: colors.surfaceAlt, borderRadius: radius.sm },
+  action: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space(3), borderTopWidth: 1, borderColor: colors.border, paddingVertical: space(2) },
   summary: { flex: 1, minWidth: 0 },
-  link: { ...font.body, color: colors.link, fontWeight: medium },
+  link: { ...font.body, color: colors.accent, fontWeight: '700' },
   error: { ...font.body, color: colors.danger },
 });

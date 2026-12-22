@@ -6,7 +6,7 @@ import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { colors, space, font, radius, bold, medium, size, wide } from '../../src/theme';
+import { colors, space, font, radius } from '../../src/theme';
 import { NotificationBell } from '../../src/NotificationBell';
 import { useQuery } from '../../src/useData';
 import { data } from '../../src/db';
@@ -170,7 +170,7 @@ export default function MoviesScreen() {
           <Text style={[s.emptyText, { lineHeight: 20 }]}>{t('movies.emptyLibrary')}</Text>
           <Pressable style={s.exploreBtn} onPress={() => router.push('/explore')}>
             <Ionicons name="compass-outline" size={18} color={colors.accentInk} />
-            <Text style={{ color: colors.accentInk, fontWeight: bold }}>  {t('movies.goExplore')}</Text>
+            <Text style={{ color: colors.accentInk, fontWeight: '800' }}>  {t('movies.goExplore')}</Text>
           </Pressable>
         </View>
       ) : (
@@ -181,7 +181,7 @@ export default function MoviesScreen() {
             {q ? <Pressable onPress={() => setQ('')} hitSlop={8}><Ionicons name="close-circle" size={16} color={colors.textMuted} /></Pressable> : null}
             <Pressable onPress={() => setSort(sort === 'recent' ? 'az' : 'recent')} hitSlop={8} style={s.sortBtn}>
               <Ionicons name={sort === 'az' ? 'text-outline' : 'time-outline'} size={15} color={colors.text} />
-              <Text style={{ color: colors.text, fontWeight: medium, fontSize: 12 }}> {sort === 'az' ? 'A-Z' : t('shows.sortRecent')}</Text>
+              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 12 }}> {sort === 'az' ? 'A-Z' : t('shows.sortRecent')}</Text>
             </Pressable>
           </View>
           <FlashList
@@ -204,17 +204,17 @@ export default function MoviesScreen() {
             <View style={s.filterSheet}>
               <Pressable onPress={() => { setFavOnly((v) => !v); setShowFilters(false); }} style={[s.filterChip, favOnly && s.filterChipActive, { flexDirection: 'row', alignItems: 'center', gap: 5 }]}>
                 <Ionicons name={favOnly ? 'heart' : 'heart-outline'} size={13} color={favOnly ? colors.accentInk : colors.danger} />
-                <Text style={{ color: favOnly ? colors.accentInk : colors.text, fontWeight: medium, fontSize: 13 }}>{t('movies.favorites')}</Text>
+                <Text style={{ color: favOnly ? colors.accentInk : colors.text, fontWeight: '700', fontSize: 13 }}>{t('movies.favorites')}</Text>
               </Pressable>
               {[{ key: 'all' as const }, ...MCATS].map((c) => (
                 <Pressable key={c.key} onPress={() => { setFilter(c.key as any); setShowFilters(false); }} style={[s.filterChip, filter === c.key && s.filterChipActive]}>
-                  <Text style={{ color: filter === c.key ? colors.accentInk : colors.text, fontWeight: medium, fontSize: 13 }}>{c.key === 'all' ? t('categories.all') : t('movies.' + c.key)}</Text>
+                  <Text style={{ color: filter === c.key ? colors.accentInk : colors.text, fontWeight: '700', fontSize: 13 }}>{c.key === 'all' ? t('categories.all') : t('movies.' + c.key)}</Text>
                 </Pressable>
               ))}
               {libGenreIds.length > 0 && <View style={s.filterDivider} />}
               {libGenreIds.length > 0 && [{ id: 'all' as const }, ...libGenreIds.map((id) => ({ id }))].map((g) => (
                 <Pressable key={'g' + g.id} onPress={() => { setGenreFilter(g.id as any); setShowFilters(false); }} style={[s.filterChip, genreFilter === g.id && s.filterChipActive]}>
-                  <Text style={{ color: genreFilter === g.id ? colors.accentInk : colors.text, fontWeight: medium, fontSize: 13 }}>{g.id === 'all' ? t('shows.allGenres') : genreNames[g.id as number]}</Text>
+                  <Text style={{ color: genreFilter === g.id ? colors.accentInk : colors.text, fontWeight: '700', fontSize: 13 }}>{g.id === 'all' ? t('shows.allGenres') : genreNames[g.id as number]}</Text>
                 </Pressable>
               ))}
             </View>
@@ -239,24 +239,24 @@ const s = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.lg, padding: space(2.5) },
   cardPoster: { width: 64, height: 96, borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
   soon: { alignItems: 'center', minWidth: 52, paddingRight: space(2) },
-  soonNum: { ...font.h1, fontSize: size(22), color: colors.text },
-  soonLbl: { ...font.muted, fontSize: size(10), ...wide },
+  soonNum: { ...font.h1, fontSize: 22, color: colors.text },
+  soonLbl: { ...font.muted, fontSize: 10, letterSpacing: 1 },
   poster: { width: '100%', aspectRatio: 2 / 3, borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
   title: { ...font.body, fontSize: 12, marginTop: 4 },
-  year: { ...font.muted, fontSize: size(11) },
+  year: { ...font.muted, fontSize: 11 },
   badge: { position: 'absolute', top: 6, right: 6, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.success, alignItems: 'center', justifyContent: 'center' },
   rewatchBadge: { position: 'absolute', top: 6, left: 6, minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 5, backgroundColor: '#000A', borderWidth: 1, borderColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
-  rewatchText: { color: colors.accent, fontWeight: bold, fontSize: size(11) },
+  rewatchText: { color: colors.accent, fontWeight: '800', fontSize: 11 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: space(2), paddingHorizontal: space(3), paddingTop: space(5), paddingBottom: space(2) },
-  sectionTitle: { ...font.h1, fontSize: size(20) },
+  sectionTitle: { ...font.h1, fontSize: 20 },
   sectionCount: { ...font.muted, backgroundColor: colors.surfaceAlt, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, overflow: 'hidden' },
   fab: { position: 'absolute', bottom: space(4), alignSelf: 'center', flexDirection: 'row', alignItems: 'center', backgroundColor: colors.accent, paddingHorizontal: 20, paddingVertical: 12, borderRadius: radius.pill, shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
-  fabText: { color: colors.accentInk, fontWeight: bold },
+  fabText: { color: colors.accentInk, fontWeight: '800' },
   filterSheet: { position: 'absolute', bottom: space(4) + 52, alignSelf: 'center', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: space(3), maxWidth: 520 },
   filterChip: { backgroundColor: colors.surfaceAlt, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill },
   filterChipActive: { backgroundColor: colors.accent },
   filterDivider: { width: '100%', height: 1, backgroundColor: colors.border, marginVertical: 4 },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: space(3), marginTop: space(2), paddingHorizontal: space(3), height: 38, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
-  searchInput: { flex: 1, color: colors.text, fontSize: size(14) },
+  searchInput: { flex: 1, color: colors.text, fontSize: 14 },
   sortBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceAlt, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5 },
 });

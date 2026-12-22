@@ -5,14 +5,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, space, font, radius, tap, medium } from '../src/theme';
+import { colors, space, font, radius } from '../src/theme';
 import { useQuery } from '../src/useData';
 import { posterFor } from '../src/img';
 import { genreNameMap, parseGenres } from '../src/genres';
 import { categoryOf } from '../src/categories';
 import { PlayActivity } from '../src/PlayActivity';
 import { familyWeb } from '../src/FamilyRelated';
-import { Stats } from '../src/web/pages';
 
 const PLAT: Record<string, string> = {
   pc: 'PC', playstation5: 'PlayStation 5', playstation4: 'PlayStation 4', playstation3: 'PlayStation 3',
@@ -45,10 +44,6 @@ function Bars({ rows, max }: { rows: [string, number][]; max: number }) {
 }
 
 export default function StatsScreen() {
-  return familyWeb ? <Stats /> : <OwnStatsScreen />;
-}
-
-function OwnStatsScreen() {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const { from, to } = useLocalSearchParams<{ from?: string; to?: string }>();
@@ -145,7 +140,7 @@ function OwnStatsScreen() {
                   <Text style={s.rank}>{i + 1}</Text>
                   <Image source={{ uri: g.poster ?? posterFor(g.tvdb_id) }} style={s.thumb} contentFit="cover" />
                   <Text style={[font.body, { flex: 1 }]} numberOfLines={1}>{g.title}</Text>
-                  <Text style={[font.muted, { color: colors.link, fontWeight: medium }]}>★ {g.user_rating}/10</Text>
+                  <Text style={[font.muted, { color: colors.accent, fontWeight: '700' }]}>★ {g.user_rating}/10</Text>
                 </View>
               ))}
             </Card>
@@ -161,7 +156,7 @@ function OwnStatsScreen() {
                   <Text style={s.rank}>{i + 1}</Text>
                   <Image source={{ uri: g.poster ?? posterFor(g.tvdb_id) }} style={s.thumb} contentFit="cover" />
                   <Text style={[font.body, { flex: 1 }]} numberOfLines={1}>{g.title}</Text>
-                  <Text style={[font.muted, { color: colors.link, fontWeight: medium }]}>{t('stats.dlcUnit', { n: g.watched_episodes })}</Text>
+                  <Text style={[font.muted, { color: colors.accent, fontWeight: '700' }]}>{t('stats.dlcUnit', { n: g.watched_episodes })}</Text>
                 </View>
               ))}
             </Card>
@@ -179,8 +174,8 @@ function OwnStatsScreen() {
 }
 const s = StyleSheet.create({
   center: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
-  retry: { minHeight: tap, justifyContent: 'center' },
-  link: { ...font.body, color: colors.link, fontWeight: medium },
+  retry: { minHeight: 44, justifyContent: 'center' },
+  link: { ...font.body, color: colors.accent, fontWeight: '700' },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space(4), paddingVertical: space(3), borderBottomWidth: 1, borderBottomColor: colors.border },
   card: { backgroundColor: colors.surface, borderRadius: radius.md, padding: space(4), borderWidth: 1, borderColor: colors.border },
   mini: { flex: 1, alignItems: 'center' },

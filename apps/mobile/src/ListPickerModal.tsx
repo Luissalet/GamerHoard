@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, TextInput, Pressable, Modal, ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { colors, space, font, radius, bold, size } from './theme';
+import { colors, space, font, radius } from './theme';
 import { data, type ListRow } from './db';
 import { familyWeb } from './FamilyRelated';
 import { createCollection, isSharedCollection } from './db/localapi';
@@ -88,14 +88,14 @@ export function ListPickerModal({ visible, target, onEnsure, onClose }: {
       <View style={s.overlay}>
         <View style={s.sheet}>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: space(3) }}>
-            <Text style={[font.h1, { fontSize: size(20), flex: 1 }]}>{t('lists.addTo')}</Text>
+            <Text style={[font.h1, { fontSize: 20, flex: 1 }]}>{t('lists.addTo')}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={onClose} hitSlop={10}><Ionicons name="close" size={24} color={colors.text} /></Pressable>
           </View>
 
           {failure ? <Text accessibilityRole="alert" style={font.muted}>{t('collections.' + failure)}</Text> : null}
           {failure === 'loadError' ? (
             <Pressable accessibilityRole="button" onPress={() => void load().catch(() => setFailure('loadError'))}>
-              <Text style={{ color: colors.link }}>{t('common.retry')}</Text>
+              <Text style={{ color: colors.accent }}>{t('common.retry')}</Text>
             </Pressable>
           ) : lists == null ? <ActivityIndicator color={colors.accent} style={{ marginVertical: space(5) }} /> : (
             <ScrollView style={{ maxHeight: 320 }}>
@@ -126,7 +126,7 @@ export function ListPickerModal({ visible, target, onEnsure, onClose }: {
               onSubmitEditing={create} returnKeyType="done"
             />
             <Pressable accessibilityRole="button" onPress={create} disabled={!newName.trim() || creating} style={[s.createBtn, { opacity: newName.trim() && !creating ? 1 : 0.5 }]}>
-              {creating ? <ActivityIndicator size="small" color={colors.accentInk} /> : <Text style={{ color: colors.accentInk, fontWeight: bold }}>{t('lists.create')}</Text>}
+              {creating ? <ActivityIndicator size="small" color={colors.accentInk} /> : <Text style={{ color: colors.accentInk, fontWeight: '800' }}>{t('lists.create')}</Text>}
             </Pressable>
           </View>
         </View>
@@ -141,6 +141,6 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: space(3), borderBottomWidth: 1, borderBottomColor: colors.border },
   check: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: colors.textMuted, alignItems: 'center', justifyContent: 'center' },
   newRow: { flexDirection: 'row', gap: space(2), marginTop: space(3) },
-  input: { flex: 1, color: colors.text, fontSize: size(15), backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, paddingHorizontal: space(3), paddingVertical: space(3) },
+  input: { flex: 1, color: colors.text, fontSize: 15, backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, paddingHorizontal: space(3), paddingVertical: space(3) },
   createBtn: { backgroundColor: colors.accent, borderRadius: radius.sm, paddingHorizontal: space(4), alignItems: 'center', justifyContent: 'center' },
 });

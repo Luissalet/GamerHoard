@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { colors, space, font, radius, bold, medium, size } from './theme';
+import { colors, space, font, radius } from './theme';
 import { data, type ShowRow } from './db';
 import { posterFor } from './img';
 import { genreNameMap, parseGenres, libraryGenres } from './genres';
@@ -65,7 +65,7 @@ export function NextGameModal({ visible, games, onClose, onChanged }: {
         <Pressable style={s.sheet} onPress={(e) => e.stopPropagation()}>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: space(2) }}>
             <Ionicons name="dice-outline" size={22} color={colors.accent} />
-            <Text style={[font.h1, { fontSize: size(20), flex: 1, marginLeft: space(2) }]}>{t('picker.title')}</Text>
+            <Text style={[font.h1, { fontSize: 20, flex: 1, marginLeft: space(2) }]}>{t('picker.title')}</Text>
             <Pressable onPress={onClose} hitSlop={10}><Ionicons name="close" size={24} color={colors.text} /></Pressable>
           </View>
           <Text style={[font.muted, { marginBottom: space(3) }]}>{t('picker.subtitle', { n: pool.length })}</Text>
@@ -129,9 +129,9 @@ const s = StyleSheet.create({
   sheet: { width: '100%', maxWidth: 440, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: space(4) },
   chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: colors.surfaceAlt },
   chipOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-  chipText: { color: colors.text, fontWeight: medium, fontSize: 12 },
+  chipText: { color: colors.text, fontWeight: '700', fontSize: 12 },
   chipTextOn: { color: colors.accentInk },
   pickCover: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
   bigBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: space(3), borderRadius: radius.pill },
-  bigBtnText: { color: colors.text, fontWeight: bold, fontSize: size(15) },
+  bigBtnText: { color: colors.text, fontWeight: '800', fontSize: 15 },
 });

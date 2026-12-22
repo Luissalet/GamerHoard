@@ -7,7 +7,7 @@ import { openFamilyItem } from './familyOpen';
 import { focusSection } from './FamilyRelated';
 import { GameDeliveryLog } from './GameDeliveryLog';
 import { PurchaseProgress } from './PurchaseProgress';
-import { colors, font, radius, space, tap, medium } from './theme';
+import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';
 
 export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, purchaseKey, focusPurchase, refreshVersion, upcomingCount }: {
@@ -304,17 +304,17 @@ export function GameHandoffs({ gameId, reservation, selectedKey, deliveryId, pur
 
 const selectorStyle: React.CSSProperties = {
   color: colors.text, background: colors.surfaceAlt, border: '1px solid ' + colors.border,
-  borderRadius: radius.sm, minHeight: tap, minWidth: 0, padding: '0 8px', font: 'inherit',
+  borderRadius: radius.sm, minHeight: 44, minWidth: 0, padding: '0 8px', font: 'inherit',
 };
 
 const s = StyleSheet.create({
   section: { borderTopWidth: 1, borderTopColor: colors.border, gap: space(2), marginTop: space(2) },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2), alignItems: 'center' },
   purchaseForm: { gap: space(2) },
-  gameSearch: { ...font.body, minHeight: tap, minWidth: 0, paddingHorizontal: space(2),
+  gameSearch: { ...font.body, minHeight: 44, minWidth: 0, paddingHorizontal: space(2),
     borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, backgroundColor: colors.surfaceAlt },
-  input: { ...font.body, flexGrow: 1, flexBasis: 115, minHeight: tap, minWidth: 0, backgroundColor: colors.surfaceAlt, paddingHorizontal: space(2), borderRadius: radius.sm },
-  currency: { ...font.body, width: 75, minHeight: tap, backgroundColor: colors.surfaceAlt, paddingHorizontal: space(2), borderRadius: radius.sm },
-  button: { minHeight: tap, justifyContent: 'center', alignSelf: 'flex-start' },
-  action: { ...font.body, color: colors.link, fontWeight: medium },
+  input: { ...font.body, flexGrow: 1, flexBasis: 115, minHeight: 44, minWidth: 0, backgroundColor: colors.surfaceAlt, paddingHorizontal: space(2), borderRadius: radius.sm },
+  currency: { ...font.body, width: 75, minHeight: 44, backgroundColor: colors.surfaceAlt, paddingHorizontal: space(2), borderRadius: radius.sm },
+  button: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  action: { ...font.body, color: colors.accent, fontWeight: '700' },
 });

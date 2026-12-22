@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { colors, space, font, bold, medium } from '../src/theme';
+import { colors, space, font } from '../src/theme';
 import { getProfileByHandle, getFollowers, getFollowing, type UserResult } from '../src/social';
 
 function PersonRow({ u, onPress }: { u: UserResult; onPress: () => void }) {
@@ -14,10 +14,10 @@ function PersonRow({ u, onPress }: { u: UserResult; onPress: () => void }) {
     <Pressable style={s.row} onPress={onPress}>
       {u.avatar_url
         ? <Image source={{ uri: u.avatar_url }} style={s.avatar} contentFit="cover" />
-        : <View style={[s.avatar, s.avatarFallback]}><Text style={{ color: colors.text, fontWeight: bold }}>{initial}</Text></View>}
+        : <View style={[s.avatar, s.avatarFallback]}><Text style={{ color: colors.text, fontWeight: '800' }}>{initial}</Text></View>}
       <View style={{ flex: 1, marginLeft: space(3) }}>
         {u.display_name ? <Text style={font.h2} numberOfLines={1}>{u.display_name}</Text> : null}
-        <Text style={[font.muted, u.display_name ? null : { color: colors.text, fontWeight: medium }]}>@{u.handle}</Text>
+        <Text style={[font.muted, u.display_name ? null : { color: colors.text, fontWeight: '700' }]}>@{u.handle}</Text>
       </View>
       <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
     </Pressable>

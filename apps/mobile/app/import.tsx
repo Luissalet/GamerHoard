@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, space, font, radius, bold, medium, size } from '../src/theme';
+import { colors, space, font, radius } from '../src/theme';
 import { useCopilotView } from '../src/copilotRegistry';
 import { importSteam, getSteamKey, getSteamProfile, type SteamImportResult } from '../src/steam';
 
@@ -66,7 +66,7 @@ export default function SteamImportScreen() {
           </View>
         </View>
 
-        {error ? <Text testID="steam-error" style={{ color: colors.danger, fontWeight: medium }}>{error}</Text> : null}
+        {error ? <Text testID="steam-error" style={{ color: colors.danger, fontWeight: '700' }}>{error}</Text> : null}
 
         {result ? (
           <View style={s.result}>
@@ -89,8 +89,8 @@ export default function SteamImportScreen() {
               <Text style={s.label}>{t('steam.keyLabel')}</Text>
               <TextInput value={key} onChangeText={setKey} placeholder={t('steam.keyPh')} placeholderTextColor={colors.textMuted} style={s.input} autoCapitalize="none" autoCorrect={false} secureTextEntry editable={!busy} />
               <Pressable style={s.linkRow} onPress={() => Linking.openURL('https://steamcommunity.com/dev/apikey')} hitSlop={6}>
-                <Ionicons name="open-outline" size={14} color={colors.quiet} />
-                <Text style={{ color: colors.link, fontWeight: medium, fontSize: 13 }}>  {t('steam.getKey')}</Text>
+                <Ionicons name="open-outline" size={14} color={colors.accent} />
+                <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>  {t('steam.getKey')}</Text>
               </Pressable>
             </View>
             <Pressable style={[s.primary, busy && { opacity: 0.7 }]} onPress={run} disabled={busy}>
@@ -118,9 +118,9 @@ const s = StyleSheet.create({
   note: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: space(3) },
   result: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.success, padding: space(4) },
   primary: { backgroundColor: colors.accent, borderRadius: radius.pill, paddingVertical: space(4), alignItems: 'center', justifyContent: 'center' },
-  primaryText: { color: colors.accentInk, fontWeight: bold, fontSize: size(16) },
+  primaryText: { color: colors.accentInk, fontWeight: '800', fontSize: 16 },
   box: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: space(4), gap: space(4) },
-  label: { ...font.muted, marginBottom: space(2), fontWeight: medium },
-  input: { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: space(3), height: 46, color: colors.text, fontSize: size(15), outlineStyle: 'none' } as any,
+  label: { ...font.muted, marginBottom: space(2), fontWeight: '700' },
+  input: { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: space(3), height: 46, color: colors.text, fontSize: 15, outlineStyle: 'none' } as any,
   linkRow: { flexDirection: 'row', alignItems: 'center', marginTop: space(2) },
 });

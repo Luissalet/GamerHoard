@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { changeGameWish, loadGameWish, loadWishNews, watchGameWish, type GameWish } from './db/localapi';
 import { openFamilyItem } from './familyOpen';
-import { bold, colors, font, radius, space, tap, medium, web } from './theme';
+import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';
 
 export function WishEditor({ gameId }: { gameId: number }) {
@@ -74,8 +74,8 @@ export function WishEditor({ gameId }: { gameId: number }) {
           <TextInput value={url} onChangeText={setUrl} style={s.input} accessibilityLabel={t('wish.store')}
             placeholder={t('wish.store')} placeholderTextColor={colors.textMuted} autoCapitalize="none" inputMode="url" />
           <View style={s.row}>
-            <Pressable accessibilityRole="button" disabled={busy || !valid} onPress={() => save({ targetPrice: amount, currency, url })} style={web ? s.save : s.action}>
-              <Text style={web ? s.saveText : s.link}>{t('wish.save')}</Text>
+            <Pressable accessibilityRole="button" disabled={busy || !valid} onPress={() => save({ targetPrice: amount, currency, url })} style={s.action}>
+              <Text style={s.link}>{t('wish.save')}</Text>
             </Pressable>
             {wish.url ? (
               <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(wish.url).catch(() => setStatus('openError'))} style={s.action}>
@@ -155,12 +155,10 @@ const s = StyleSheet.create({
   watch: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: space(2), gap: space(1) },
   card: { marginHorizontal: space(4), marginTop: space(4), padding: space(3), borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface, gap: space(2) },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space(3), alignItems: 'center' },
-  input: { ...font.body, minHeight: tap, minWidth: 0, paddingHorizontal: space(3), borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, backgroundColor: colors.surfaceAlt },
+  input: { ...font.body, minHeight: 44, minWidth: 0, paddingHorizontal: space(3), borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, backgroundColor: colors.surfaceAlt },
   target: { flex: 1 },
   currency: { width: 90 },
-  action: { minHeight: tap, justifyContent: 'center', alignSelf: 'flex-start' },
-  save: { minHeight: tap, justifyContent: 'center', alignSelf: 'flex-start', paddingHorizontal: space(3), borderRadius: radius.md, backgroundColor: colors.accent },
-  saveText: { ...font.body, color: colors.accentInk, fontWeight: bold },
-  link: { ...font.body, color: colors.link, fontWeight: medium },
+  action: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  link: { ...font.body, color: colors.accent, fontWeight: '700' },
   error: { ...font.body, color: colors.danger },
 });

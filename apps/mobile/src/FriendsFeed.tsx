@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { colors, space, font, radius, bold, size } from './theme';
+import { colors, space, font, radius } from './theme';
 import { getFriendsActivity, type ActivityEvent } from './social';
 
 function ago(iso: string, t: TFunction): string {
@@ -78,15 +78,15 @@ export function FriendsFeed() {
             <Pressable onPress={() => router.push(`/u/${e.actor.handle}`)} hitSlop={4}>
               {e.actor.avatar_url
                 ? <Image source={{ uri: e.actor.avatar_url }} style={s.avatar} contentFit="cover" />
-                : <View style={[s.avatar, s.avatarFallback]}><Text style={{ color: colors.text, fontWeight: bold }}>{initial}</Text></View>}
+                : <View style={[s.avatar, s.avatarFallback]}><Text style={{ color: colors.text, fontWeight: '800' }}>{initial}</Text></View>}
             </Pressable>
             <View style={{ flex: 1, marginHorizontal: space(3) }}>
               <Text style={font.body}>
-                <Text style={{ fontWeight: bold, color: colors.text }}>{e.actor.display_name || '@' + e.actor.handle}</Text>
+                <Text style={{ fontWeight: '800', color: colors.text }}>{e.actor.display_name || '@' + e.actor.handle}</Text>
                 <Text style={{ color: colors.textMuted }}> {phrase(e, t)}</Text>
               </Text>
               {e.meta?.rating ? <Text style={{ color: colors.accent, marginTop: 2 }}>{'★'.repeat(Math.min(5, Number(e.meta.rating)))}</Text> : null}
-              <Text style={[font.muted, { fontSize: size(11), marginTop: 2 }]}>{ago(e.created_at, t)}</Text>
+              <Text style={[font.muted, { fontSize: 11, marginTop: 2 }]}>{ago(e.created_at, t)}</Text>
             </View>
             {e.poster ? <Image source={{ uri: e.poster }} style={s.poster} contentFit="cover" /> : null}
           </Pressable>

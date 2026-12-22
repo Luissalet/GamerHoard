@@ -3,7 +3,7 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, space, font, radius, bold, size } from '../src/theme';
+import { colors, space, font, radius } from '../src/theme';
 
 // In-app 404 (unknown route after the SPA fallback serves index.html).
 export default function NotFound() {
@@ -23,5 +23,5 @@ export default function NotFound() {
 const s = StyleSheet.create({
   center: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: space(6) },
   btn: { backgroundColor: colors.accent, borderRadius: radius.pill, paddingHorizontal: space(6), paddingVertical: space(3), marginTop: space(5) },
-  btnText: { color: colors.accentInk, fontWeight: bold, fontSize: size(15) },
+  btnText: { color: colors.accentInk, fontWeight: '800', fontSize: 15 },
 });

@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { colors, space, font, radius, bold, medium } from '../src/theme';
+import { colors, space, font, radius } from '../src/theme';
 import { getBlockedUsers, unblockUser } from '../src/moderation';
 import type { UserResult } from '../src/social';
 
@@ -48,14 +48,14 @@ export default function BlockedUsersScreen() {
                 <Pressable style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }} onPress={() => router.push(`/u/${u.handle}`)}>
                   {u.avatar_url
                     ? <Image source={{ uri: u.avatar_url }} style={s.avatar} contentFit="cover" />
-                    : <View style={[s.avatar, s.avatarFallback]}><Text style={{ color: colors.text, fontWeight: bold }}>{initial}</Text></View>}
+                    : <View style={[s.avatar, s.avatarFallback]}><Text style={{ color: colors.text, fontWeight: '800' }}>{initial}</Text></View>}
                   <View style={{ flex: 1, marginLeft: space(3) }}>
                     <Text style={font.h2} numberOfLines={1}>{u.display_name || '@' + u.handle}</Text>
                     <Text style={font.muted} numberOfLines={1}>@{u.handle}</Text>
                   </View>
                 </Pressable>
                 <Pressable style={s.unblockBtn} onPress={() => unblock(u)} disabled={busy === u.id}>
-                  {busy === u.id ? <ActivityIndicator size="small" color={colors.text} /> : <Text style={{ color: colors.text, fontWeight: medium, fontSize: 13 }}>{t('block.unblock')}</Text>}
+                  {busy === u.id ? <ActivityIndicator size="small" color={colors.text} /> : <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }}>{t('block.unblock')}</Text>}
                 </Pressable>
               </View>
             );

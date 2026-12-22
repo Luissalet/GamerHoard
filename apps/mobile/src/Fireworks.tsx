@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View, Text, useWindowDimensions } from 'react-native';
-import { colors, radius, bold, size } from './theme';
+import { colors, radius } from './theme';
 import i18n from './i18n';
 
 const COLORS = ['#F4C430', '#E5484D', '#57C84D', '#4C9AFF', '#8B5CF6', '#FF6AD5', '#FFD166', '#2EE6D6'];
@@ -64,6 +64,6 @@ export function Fireworks({ onDone, label = i18n.t('showDetail.seriesCompleted')
 }
 const s = StyleSheet.create({
   banner: { position: 'absolute', alignSelf: 'center', top: '42%', alignItems: 'center', backgroundColor: '#000000CC', borderRadius: radius.lg, borderWidth: 1, borderColor: colors.accent, paddingHorizontal: 24, paddingVertical: 16 },
-  bannerEmoji: { fontSize: size(40) },
-  bannerText: { color: colors.text, fontWeight: bold, fontSize: size(18), marginTop: 6 },
+  bannerEmoji: { fontSize: 40 },
+  bannerText: { color: colors.text, fontWeight: '800', fontSize: 18, marginTop: 6 },
 });

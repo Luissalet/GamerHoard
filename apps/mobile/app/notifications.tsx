@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, space, font, radius, size } from '../src/theme';
+import { colors, space, font, radius } from '../src/theme';
 import { fetchAnnouncements, getSeenIds, markSeen, pickText, type Announcement } from '../src/notifications';
 import { localDay } from '../src/dates';
 
@@ -82,6 +82,6 @@ const s = StyleSheet.create({
   card: { flexDirection: 'row', gap: space(3), backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: space(4) },
   cardUnread: { borderColor: colors.accent },
   iconWrap: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
-  title: { ...font.h2, fontSize: size(15) },
-  date: { ...font.muted, fontSize: size(11), marginTop: space(2) },
+  title: { ...font.h2, fontSize: 15 },
+  date: { ...font.muted, fontSize: 11, marginTop: space(2) },
 });

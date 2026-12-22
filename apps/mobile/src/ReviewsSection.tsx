@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { colors, space, font, radius, bold, size, upper, wide } from './theme';
+import { colors, space, font, radius } from './theme';
 import { useSession } from './auth/session';
 import {
   getReviewsForEntity, getMyReview, upsertReview, deleteReview, ratingSummary,
@@ -83,7 +83,7 @@ export function ReviewsSection({ kind, entityKey, activityTitle, activityPoster 
   return (
     <View style={{ marginTop: space(5) }}>
       <View style={s.headerRow}>
-        <Text style={[font.h1, { fontSize: size(20) }]}>{t('reviews.ratings')}</Text>
+        <Text style={[font.h1, { fontSize: 20 }]}>{t('reviews.ratings')}</Text>
         {summary.avg != null ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
             <Stars value={Math.round(summary.avg)} />
@@ -94,7 +94,7 @@ export function ReviewsSection({ kind, entityKey, activityTitle, activityPoster 
 
       {/* Your rating */}
       <View style={s.myBox}>
-        <Text style={[font.muted, { fontSize: 12, ...upper, ...wide, marginBottom: space(2) }]}>{t('reviews.yourRating')}</Text>
+        <Text style={[font.muted, { fontSize: 12, textTransform: 'uppercase', letterSpacing: 1, marginBottom: space(2) }]}>{t('reviews.yourRating')}</Text>
         <Stars value={myRating} size={30} onChange={setMyRating} />
         <TextInput
           value={myBody} onChangeText={setMyBody}
@@ -109,7 +109,7 @@ export function ReviewsSection({ kind, entityKey, activityTitle, activityPoster 
           <View style={{ flex: 1 }} />
           {myId ? <Pressable onPress={remove} hitSlop={8} style={{ padding: space(2) }}><Ionicons name="trash-outline" size={20} color={colors.danger} /></Pressable> : null}
           <Pressable onPress={save} disabled={saving} style={[s.saveBtn, { opacity: saving ? 0.6 : 1 }]}>
-            {saving ? <ActivityIndicator color={colors.accentInk} size="small" /> : <Text style={{ color: colors.accentInk, fontWeight: bold }}>{myId ? t('reviews.update') : t('reviews.publish')}</Text>}
+            {saving ? <ActivityIndicator color={colors.accentInk} size="small" /> : <Text style={{ color: colors.accentInk, fontWeight: '800' }}>{myId ? t('reviews.update') : t('reviews.publish')}</Text>}
           </Pressable>
         </View>
         {err ? <Text style={{ color: colors.danger, marginTop: space(2) }}>{err}</Text> : null}
@@ -130,7 +130,7 @@ export function ReviewsSection({ kind, entityKey, activityTitle, activityPoster 
               <Pressable style={s.reviewHead} onPress={() => router.push(`/u/${r.author.handle}`)}>
                 {r.author.avatar_url
                   ? <Image source={{ uri: r.author.avatar_url }} style={s.avatar} contentFit="cover" />
-                  : <View style={[s.avatar, s.avatarFallback]}><Text style={{ color: colors.text, fontWeight: bold }}>{initial}</Text></View>}
+                  : <View style={[s.avatar, s.avatarFallback]}><Text style={{ color: colors.text, fontWeight: '800' }}>{initial}</Text></View>}
                 <View style={{ flex: 1, marginLeft: space(2) }}>
                   <Text style={font.h2} numberOfLines={1}>{r.author.display_name || '@' + r.author.handle}</Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
@@ -179,7 +179,7 @@ export function ReviewsSection({ kind, entityKey, activityTitle, activityPoster 
 const s = StyleSheet.create({
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space(4), marginBottom: space(3) },
   myBox: { marginHorizontal: space(4), backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: space(4) },
-  input: { color: colors.text, fontSize: size(15), backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, padding: space(3), marginTop: space(3), minHeight: 60, textAlignVertical: 'top' },
+  input: { color: colors.text, fontSize: 15, backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, padding: space(3), marginTop: space(3), minHeight: 60, textAlignVertical: 'top' },
   saveBtn: { backgroundColor: colors.accent, borderRadius: radius.pill, paddingHorizontal: space(5), paddingVertical: space(3), minWidth: 96, alignItems: 'center' },
   review: { marginHorizontal: space(4), marginTop: space(3), paddingBottom: space(3), borderBottomWidth: 1, borderBottomColor: colors.border },
   reviewHead: { flexDirection: 'row', alignItems: 'center' },

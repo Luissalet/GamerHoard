@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, space, font, radius, size } from '../src/theme';
+import { colors, space, font, radius } from '../src/theme';
 import { useQuery } from '../src/useData';
 import type { BadgeRow } from '../src/db';
 
@@ -52,5 +52,5 @@ const s = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: space(2) },
   badge: { width: '33.33%', alignItems: 'center', padding: space(2) },
   coin: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
-  label: { ...font.muted, fontSize: size(11), textAlign: 'center', marginTop: 6 },
+  label: { ...font.muted, fontSize: 11, textAlign: 'center', marginTop: 6 },
 });

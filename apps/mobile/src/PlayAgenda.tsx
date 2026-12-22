@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { ShowRow } from './db';
-import { colors, font, radius, space, tap, medium } from './theme';
+import { colors, font, radius, space } from './theme';
 import { ReservationDestinationLink } from './ReservationDestinationLink';
 
 export function PlayAgenda({ games }: { games: ShowRow[] }) {
@@ -56,7 +56,7 @@ const s = StyleSheet.create({
   destinations: { flexDirection: 'row', flexWrap: 'wrap', gap: space(3) },
   reservation: { paddingVertical: space(2), borderTopWidth: 1, borderColor: colors.border },
   row: { flexDirection: 'row', alignItems: 'center', gap: space(3) },
-  summary: { flex: 1, minWidth: 0, minHeight: tap, justifyContent: 'center' },
-  action: { minHeight: tap, justifyContent: 'center' },
-  link: { ...font.body, color: colors.link, fontWeight: medium },
+  summary: { flex: 1, minWidth: 0, minHeight: 44, justifyContent: 'center' },
+  action: { minHeight: 44, justifyContent: 'center' },
+  link: { ...font.body, color: colors.accent, fontWeight: '700' },
 });

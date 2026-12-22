@@ -6,12 +6,11 @@ import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { colors, space, font, radius, bold, medium, size } from '../../src/theme';
+import { colors, space, font, radius } from '../../src/theme';
 import { NotificationBell } from '../../src/NotificationBell';
 import { DragScrollView } from '../../src/DragScrollView';
 import { data } from '../../src/db';
 import { useCopilotView } from '../../src/copilotRegistry';
-import { familyWeb } from '../../src/FamilyRelated';
 import { rawgAvailable } from '../../src/tmdb';
 import { isCloud } from '../../src/lib/backend';
 import { searchUsers, type UserResult } from '../../src/social';
@@ -39,7 +38,7 @@ function Card({ item, onPress, onAdd, onAddLong, added, busy, width = 120 as num
       </View>
       <Pressable onPress={onPress}>
         <Text style={[font.body, { fontSize: 12, marginTop: 4 }]} numberOfLines={1}>{item.title}</Text>
-        {item.year ? <Text style={[font.muted, { fontSize: size(11) }]} numberOfLines={1}>{item.year}</Text> : null}
+        {item.year ? <Text style={[font.muted, { fontSize: 11 }]} numberOfLines={1}>{item.year}</Text> : null}
       </Pressable>
     </View>
   );
@@ -60,10 +59,10 @@ function PersonRow({ u, onPress }: { u: UserResult; onPress: () => void }) {
     <Pressable style={s.personRow} onPress={onPress}>
       {u.avatar_url
         ? <Image source={{ uri: u.avatar_url }} style={s.avatar} contentFit="cover" />
-        : <View style={[s.avatar, s.avatarFallback]}><Text style={{ color: colors.text, fontWeight: bold, fontSize: size(18) }}>{initial}</Text></View>}
+        : <View style={[s.avatar, s.avatarFallback]}><Text style={{ color: colors.text, fontWeight: '800', fontSize: 18 }}>{initial}</Text></View>}
       <View style={{ flex: 1, marginLeft: space(3) }}>
         {u.display_name ? <Text style={font.h2} numberOfLines={1}>{u.display_name}</Text> : null}
-        <Text style={[font.muted, u.display_name ? null : { color: colors.text, fontWeight: medium }]} numberOfLines={1}>@{u.handle}</Text>
+        <Text style={[font.muted, u.display_name ? null : { color: colors.text, fontWeight: '700' }]} numberOfLines={1}>@{u.handle}</Text>
         {u.bio ? <Text style={font.muted} numberOfLines={1}>{u.bio}</Text> : null}
       </View>
       <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -299,10 +298,9 @@ export default function ExploreScreen() {
           <TextInput ref={searchRef} value={query} onChangeText={setQuery} placeholder={isCloud ? t('explore.searchPlaceholderFull') : t('explore.searchPlaceholder')} placeholderTextColor={colors.textMuted} style={s.search} autoCorrect={false} autoCapitalize="none" />
           {query ? <Pressable onPress={() => setQuery('')}><Ionicons name="close-circle" size={18} color={colors.textMuted} /></Pressable> : null}
         </View>
-        {familyWeb ? <View style={{ width: space(4) }} /> : <NotificationBell style={{ marginHorizontal: space(4) }} />}
+        <NotificationBell style={{ marginHorizontal: space(4) }} />
       </View>
 
-      {familyWeb && rawgOk === false ? <Text style={[font.body, { paddingHorizontal: space(4), paddingTop: space(4) }]}>{t('explore.noKey')}</Text> : null}
       {!tmdbConfigured && !isCloud && <Text style={[font.muted, { padding: space(4) }]}>{t('explore.tmdbHint')}</Text>}
 
       {query.trim() ? (
@@ -329,7 +327,7 @@ export default function ExploreScreen() {
                 contentContainerStyle={{ padding: space(2), paddingBottom: space(8) }}
                 ListHeaderComponent={tmdbPeople.length > 0 ? (
                   <View>
-                    <Text style={[font.h1, { fontSize: size(20), paddingHorizontal: space(2), marginTop: space(1), marginBottom: space(2) }]}>{t('explore.secPeople')}</Text>
+                    <Text style={[font.h1, { fontSize: 20, paddingHorizontal: space(2), marginTop: space(1), marginBottom: space(2) }]}>{t('explore.secPeople')}</Text>
                     <DragScrollView contentContainerStyle={{ gap: space(3), paddingHorizontal: space(2), paddingBottom: space(2) }}>
                       {tmdbPeople.map((p) => (
                         <Pressable key={p.id} style={{ width: 84, alignItems: 'center' }} onPress={() => router.push(`/person/${p.id}`)}>
@@ -380,7 +378,7 @@ export default function ExploreScreen() {
             genreSections == null ? <View style={{ marginTop: space(6) }}><SkeletonRow /></View> :
             genreSections.map((sec) => (
               <View key={sec.titleKey} style={{ marginTop: space(4) }}>
-                <Text style={[font.h1, { fontSize: size(20), paddingHorizontal: space(4), marginBottom: space(2) }]}>{t(sec.titleKey, { genre: sec.genre })}</Text>
+                <Text style={[font.h1, { fontSize: 20, paddingHorizontal: space(4), marginBottom: space(2) }]}>{t(sec.titleKey, { genre: sec.genre })}</Text>
                 <DragScrollView contentContainerStyle={{ gap: space(3), paddingHorizontal: space(4) }}>
                   {sec.items.map((it) => <Card key={it.kind + it.id} {...cardProps(it)} />)}
                 </DragScrollView>
@@ -391,16 +389,16 @@ export default function ExploreScreen() {
             platformSections == null ? <View style={{ marginTop: space(6) }}><SkeletonRow /></View> :
             platformSections.length ? (
               <View style={{ marginTop: space(4) }}>
-                <Text style={[font.h1, { fontSize: size(20), paddingHorizontal: space(4), marginBottom: space(2) }]}>{platforms.find((p) => p.id === selPlatform)?.name}</Text>
+                <Text style={[font.h1, { fontSize: 20, paddingHorizontal: space(4), marginBottom: space(2) }]}>{platforms.find((p) => p.id === selPlatform)?.name}</Text>
                 <DragScrollView contentContainerStyle={{ gap: space(3), paddingHorizontal: space(4) }}>
                   {platformSections.map((it) => <Card key={it.kind + it.id} {...cardProps(it)} />)}
                 </DragScrollView>
               </View>
             ) : null
           ) : null}
-          {!selGenre && selPlatform == null && sections.filter((sec) => !familyWeb || sec.items.length).map((sec) => (
+          {!selGenre && selPlatform == null && sections.map((sec) => (
             <View key={sec.titleKey} style={{ marginTop: space(4) }}>
-              <Text style={[font.h1, { fontSize: size(20), paddingHorizontal: space(4), marginBottom: space(2) }]}>{t(sec.titleKey)}</Text>
+              <Text style={[font.h1, { fontSize: 20, paddingHorizontal: space(4), marginBottom: space(2) }]}>{t(sec.titleKey)}</Text>
               <DragScrollView contentContainerStyle={{ gap: space(3), paddingHorizontal: space(4) }}>
                 {sec.items.map((it) => <Card key={it.kind + it.id} {...cardProps(it)} />)}
               </DragScrollView>
@@ -427,7 +425,7 @@ export default function ExploreScreen() {
               ] as const).map(({ st, key, icon }) => (
                 <Pressable key={st} style={s.addRow} onPress={() => { const it = addFor; setAddFor(null); if (it) toggleAdd(it, st); }}>
                   <Ionicons name={icon} size={20} color={colors.text} />
-                  <Text style={[font.body, { fontWeight: medium }]}>{t(key)}</Text>
+                  <Text style={[font.body, { fontWeight: '700' }]}>{t(key)}</Text>
                 </Pressable>
               ))}
             </Pressable>
@@ -440,7 +438,7 @@ export default function ExploreScreen() {
 
 const s = StyleSheet.create({
   searchWrap: { flexDirection: 'row', alignItems: 'center', gap: 8, margin: space(4), paddingHorizontal: space(3), height: 44, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
-  search: { flex: 1, color: colors.text, fontSize: size(15), outlineStyle: 'none' } as any,
+  search: { flex: 1, color: colors.text, fontSize: 15, outlineStyle: 'none' } as any,
   poster: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
   add: { position: 'absolute', top: 6, right: 6, width: 28, height: 28, borderRadius: 14, backgroundColor: '#000A', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#FFFFFF66' },
   addOn: { backgroundColor: colors.accent, borderColor: colors.accent },
@@ -453,7 +451,7 @@ const s = StyleSheet.create({
   avatarFallback: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
   gChip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 7, backgroundColor: colors.surface },
   gChipOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-  gChipText: { color: colors.text, fontWeight: medium, fontSize: 13 },
+  gChipText: { color: colors.text, fontWeight: '700', fontSize: 13 },
   pChip: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: colors.surface },
   gChipTextOn: { color: colors.accentInk },
   addOverlay: { flex: 1, backgroundColor: '#000B', alignItems: 'center', justifyContent: 'center', padding: space(4) },

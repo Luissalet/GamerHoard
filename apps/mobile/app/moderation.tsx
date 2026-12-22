@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, space, font, radius, bold, medium, size, web } from '../src/theme';
+import { colors, space, font, radius } from '../src/theme';
 import { useSession } from '../src/auth/session';
 import { getReports, resolveReport, setBan, banInfo, type ModReport, type ReportStatus, type ModAction } from '../src/moderation';
 
@@ -54,7 +54,7 @@ export default function ModerationScreen() {
       <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top, alignItems: 'center', justifyContent: 'center', gap: space(3), padding: space(6) }}>
         <Ionicons name="shield-outline" size={40} color={colors.textMuted} />
         <Text style={[font.h2, { textAlign: 'center' }]}>{t('mod.notAuthorized')}</Text>
-        <Pressable style={s.chip} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}><Text style={{ color: colors.text, fontWeight: medium }}>{t('common.back')}</Text></Pressable>
+        <Pressable style={s.chip} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}><Text style={{ color: colors.text, fontWeight: '700' }}>{t('common.back')}</Text></Pressable>
       </View>
     );
   }
@@ -71,7 +71,7 @@ export default function ModerationScreen() {
       <View style={{ flexDirection: 'row', gap: space(2), paddingHorizontal: space(4), paddingVertical: space(3) }}>
         {STATUSES.map((st) => (
           <Pressable key={st} style={[s.chip, status === st && s.chipActive]} onPress={() => setStatus(st)}>
-            <Text style={{ color: status === st ? colors.accentInk : colors.text, fontWeight: medium, fontSize: 13 }}>{t('mod.status_' + st)}</Text>
+            <Text style={{ color: status === st ? colors.accentInk : colors.text, fontWeight: '700', fontSize: 13 }}>{t('mod.status_' + st)}</Text>
           </Pressable>
         ))}
       </View>
@@ -90,7 +90,7 @@ export default function ModerationScreen() {
             return (
               <View key={r.id} style={s.card}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), flexWrap: 'wrap' }}>
-                  <View style={s.reasonBadge}><Text style={{ color: colors.accentInk, fontWeight: bold, fontSize: 12 }}>{t('report.reason_' + r.reason)}</Text></View>
+                  <View style={s.reasonBadge}><Text style={{ color: colors.accentInk, fontWeight: '800', fontSize: 12 }}>{t('report.reason_' + r.reason)}</Text></View>
                   <Text style={[font.muted, { fontSize: 12 }]}>{t(r.target_type === 'user' ? 'mod.typeUser' : 'mod.typeReview')}</Text>
                   <View style={{ flex: 1 }} />
                   <Text style={[font.muted, { fontSize: 12 }]}>{r.created_at.slice(0, 10)}</Text>
@@ -99,7 +99,7 @@ export default function ModerationScreen() {
                 <Pressable onPress={() => r.target && router.push(`/u/${r.target.handle}`)} style={{ flexDirection: 'row', alignItems: 'center', marginTop: space(2), gap: 6 }}>
                   <Ionicons name="person-outline" size={14} color={colors.textMuted} />
                   <Text style={[font.h2, { color: colors.accent }]}>@{r.target?.handle ?? '?'}</Text>
-                  {ban.active ? <View style={s.bannedBadge}><Text style={{ color: '#fff', fontWeight: bold, fontSize: size(10) }}>{t('mod.bannedChip')}</Text></View> : null}
+                  {ban.active ? <View style={s.bannedBadge}><Text style={{ color: '#fff', fontWeight: '800', fontSize: 10 }}>{t('mod.bannedChip')}</Text></View> : null}
                 </Pressable>
 
                 {r.content_snapshot ? (
@@ -160,6 +160,6 @@ const s = StyleSheet.create({
   bannedBadge: { backgroundColor: colors.danger, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, marginLeft: 6 },
   snapshot: { backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, padding: space(3), marginTop: space(2) },
   actBtn: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: space(3), paddingVertical: space(2) },
-  actDanger: { borderColor: (web ? colors.dangerSoft : colors.danger + '66') },
-  actText: { color: colors.text, fontWeight: medium, fontSize: 13 },
+  actDanger: { borderColor: colors.danger + '66' },
+  actText: { color: colors.text, fontWeight: '700', fontSize: 13 },
 });

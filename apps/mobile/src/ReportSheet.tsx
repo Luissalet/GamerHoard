@@ -3,7 +3,7 @@ import { View, Text, TextInput, Pressable, Modal, ScrollView, ActivityIndicator,
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { colors, space, font, radius, bold, size, upper, wide } from './theme';
+import { colors, space, font, radius } from './theme';
 import { submitReport, REPORT_REASONS, type ReportReason, type ReportTargetType } from './moderation';
 
 // One reusable report flow (Play UGC requirement): pick a reason, optional details, submit.
@@ -41,7 +41,7 @@ export function ReportSheet({ visible, onClose, targetType, targetProfileId, tar
       <View style={s.overlay}>
         <View style={s.sheet}>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: space(2) }}>
-            <Text style={[font.h1, { fontSize: size(20), flex: 1 }]}>{t(targetType === 'user' ? 'report.titleUser' : 'report.titleReview')}</Text>
+            <Text style={[font.h1, { fontSize: 20, flex: 1 }]}>{t(targetType === 'user' ? 'report.titleUser' : 'report.titleReview')}</Text>
             <Pressable onPress={close} hitSlop={10}><Ionicons name="close" size={24} color={colors.text} /></Pressable>
           </View>
 
@@ -50,7 +50,7 @@ export function ReportSheet({ visible, onClose, targetType, targetProfileId, tar
               <Ionicons name="checkmark-circle" size={48} color={colors.success} />
               <Text style={[font.h2, { textAlign: 'center' }]}>{t('report.thanks')}</Text>
               <Text style={[font.muted, { textAlign: 'center', lineHeight: 20 }]}>{t('report.thanksBody')}</Text>
-              <Pressable style={s.primary} onPress={close}><Text style={{ color: colors.accentInk, fontWeight: bold }}>{t('common.close')}</Text></Pressable>
+              <Pressable style={s.primary} onPress={close}><Text style={{ color: colors.accentInk, fontWeight: '800' }}>{t('common.close')}</Text></Pressable>
             </View>
           ) : (
             <ScrollView style={{ maxHeight: 460 }} keyboardShouldPersistTaps="handled">
@@ -70,7 +70,7 @@ export function ReportSheet({ visible, onClose, targetType, targetProfileId, tar
               />
               {err ? <Text style={{ color: colors.danger, marginTop: space(2) }}>{err}</Text> : null}
               <Pressable onPress={send} disabled={!reason || busy} style={[s.primary, { alignSelf: 'stretch', marginTop: space(4), opacity: !reason || busy ? 0.5 : 1 }]}>
-                {busy ? <ActivityIndicator color={colors.accentInk} size="small" /> : <Text style={{ color: colors.accentInk, fontWeight: bold }}>{t('report.submit')}</Text>}
+                {busy ? <ActivityIndicator color={colors.accentInk} size="small" /> : <Text style={{ color: colors.accentInk, fontWeight: '800' }}>{t('report.submit')}</Text>}
               </Pressable>
               <Pressable onPress={() => { close(); router.push('/guidelines'); }} style={{ marginTop: space(3), alignItems: 'center' }}>
                 <Text style={[font.muted, { textDecorationLine: 'underline' }]}>{t('report.guidelinesLink')}</Text>
@@ -86,8 +86,8 @@ export function ReportSheet({ visible, onClose, targetType, targetProfileId, tar
 const s = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: '#000B', alignItems: 'center', justifyContent: 'center', padding: space(4) },
   sheet: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: space(4), width: '100%', maxWidth: 440 },
-  label: { ...font.muted, fontSize: 12, ...upper, ...wide, marginBottom: space(2) },
+  label: { ...font.muted, fontSize: 12, textTransform: 'uppercase', letterSpacing: 1, marginBottom: space(2) },
   reasonRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: space(2) },
-  input: { color: colors.text, fontSize: size(15), backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, padding: space(3), minHeight: 64, textAlignVertical: 'top' },
+  input: { color: colors.text, fontSize: 15, backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, padding: space(3), minHeight: 64, textAlignVertical: 'top' },
   primary: { backgroundColor: colors.accent, borderRadius: radius.pill, paddingHorizontal: space(6), paddingVertical: space(3), alignItems: 'center', justifyContent: 'center' },
 });

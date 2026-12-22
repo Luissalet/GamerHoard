@@ -8,20 +8,10 @@ import { familyWeb, focusSection } from '../src/FamilyRelated';
 import { loadTrackedPurchases, loadWishlist, publishOrder, refreshOrderReceipts, type TrackedPurchaseOrder } from '../src/db/localapi';
 import { PurchaseProgress } from '../src/PurchaseProgress';
 import { MemoryPublication } from '../src/MemoryPublication';
-import { colors, font, radius, space, tap, medium, web } from '../src/theme';
+import { colors, font, radius, space } from '../src/theme';
 import { useQuery } from '../src/useData';
-import { Wishes as WishPage } from '../src/web/pages';
 
 export default function WishlistScreen() {
-  return familyWeb ? <WebWishes /> : <OwnWishlistScreen />;
-}
-
-function WebWishes() {
-  const { order } = useLocalSearchParams<{ order?: string }>();
-  return <WishPage orders={<TrackedPurchases orderId={order} />} />;
-}
-
-function OwnWishlistScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const { view, order } = useLocalSearchParams<{ view?: string; order?: string }>();
@@ -79,7 +69,7 @@ function Wishes() {
             ) : null}
             {wish.url ? <Text style={font.muted} numberOfLines={1}>{wish.url}</Text> : null}
           </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.quiet} />
+          <Ionicons name="chevron-forward" size={18} color={colors.accent} />
         </Pressable>
       ))}
     </>
@@ -139,7 +129,7 @@ function TrackedPurchases({ orderId }: { orderId?: string }) {
             {query ? (
               <Pressable accessibilityRole="button" accessibilityLabel={t('wish.clearPurchaseSearch')} style={s.clearSearch}
                 onPress={() => setQuery('')}>
-                <Ionicons name="close" size={21} color={colors.quiet} />
+                <Ionicons name="close" size={21} color={colors.accent} />
               </Pressable>
             ) : null}
           </View>
@@ -208,7 +198,7 @@ function TrackedOrderCard({ order, exact, failed, onReceipt }: {
               {!hasHeading ? <Text style={font.body}>{orderRef ?? result.locator ?? key}</Text> : null}
               {quantity !== undefined ? <Text style={font.muted}>{t('handoffs.ordered', { quantity: format.format(quantity) })}</Text> : null}
             </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.quiet} />
+            <Ionicons name="chevron-forward" size={18} color={colors.accent} />
           </Pressable>
         </View>
       ))}
@@ -229,22 +219,22 @@ function TrackedOrderCard({ order, exact, failed, onReceipt }: {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', gap: space(3), paddingHorizontal: space(4), borderBottomWidth: 1, borderColor: colors.border },
-  action: { minHeight: (web ? tap : 46), justifyContent: 'center', alignSelf: 'flex-start' },
-  link: { ...font.body, color: colors.link, fontWeight: medium },
+  action: { minHeight: 46, justifyContent: 'center', alignSelf: 'flex-start' },
+  link: { ...font.body, color: colors.accent, fontWeight: '700' },
   error: { gap: space(2) },
   body: { padding: space(4), paddingBottom: space(10), gap: space(3) },
   purchases: { gap: space(3) },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
-  search: { ...font.body, flex: 1, minWidth: 0, minHeight: tap, paddingHorizontal: space(3),
+  search: { ...font.body, flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: space(3),
     borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface },
-  clearSearch: { width: 44, minHeight: tap, justifyContent: 'center', alignItems: 'center' },
+  clearSearch: { width: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2) },
-  filter: { minHeight: tap, justifyContent: 'center', borderRadius: radius.md, paddingHorizontal: space(2),
+  filter: { minHeight: 44, justifyContent: 'center', borderRadius: radius.md, paddingHorizontal: space(2),
     borderWidth: 1, borderColor: colors.border },
   activeFilter: { backgroundColor: colors.accent, borderColor: colors.accent },
-  activeFilterText: { ...font.body, color: colors.accentInk, fontWeight: medium },
+  activeFilterText: { ...font.body, color: colors.accentInk, fontWeight: '700' },
   item: { flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(3), borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   purchase: { flexDirection: 'column', alignItems: 'stretch', gap: space(1) },
-  purchaseTitle: { flexDirection: 'row', alignItems: 'center', gap: space(3), minHeight: tap },
+  purchaseTitle: { flexDirection: 'row', alignItems: 'center', gap: space(3), minHeight: 44 },
   content: { flex: 1, minWidth: 0, gap: space(1) },
 });

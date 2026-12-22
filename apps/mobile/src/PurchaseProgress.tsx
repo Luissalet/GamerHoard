@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { loadOrderReceipt, loadPurchaseProgress, type OrderReceipt, type PurchaseQuantity } from './db/localapi';
 import type { FamilyRef } from './db/types';
 import { openFamilyItem } from './familyOpen';
-import { colors, font, space, tap, medium } from './theme';
+import { colors, font, space } from './theme';
 
 type ReceiptTarget = { gameId: number; shipment: string }
   | { orderKey: string; showGameNames?: boolean; receipt?: OrderReceipt; onReceipt: () => void };
@@ -74,6 +74,6 @@ export function PurchaseProgress(props: ReceiptTarget & { destination?: FamilyRe
 const s = StyleSheet.create({
   progress: { paddingBottom: space(2), gap: space(1) },
   counts: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2) },
-  action: { minHeight: tap, justifyContent: 'center', alignSelf: 'flex-start' },
-  link: { ...font.body, color: colors.link, fontWeight: medium },
+  action: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  link: { ...font.body, color: colors.accent, fontWeight: '700' },
 });
