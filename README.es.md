@@ -85,6 +85,14 @@ Cada petición de contexto captura la pantalla y los campos pendientes antes de 
 
 Los estados son `backlog`, `playing`, `paused`, `completed` y `dropped`. La app web los muestra como Pendiente, Jugando, Pausado, Completado y Abandonado.
 
+- `gamer_where_left` dice dónde se dejó un juego y hace cuánto. Con `gamer_play_now` y `gamer_save_recap`, la app que ve la pantalla sigue una sesión y deja su resumen.
+- `gamer_add_note` añade a las notas, `gamer_set_cover` usa como portada una imagen de este ordenador (se guarda en `covers/`, junto a la biblioteca), `gamer_add_wish` pone un juego en la lista de deseos por su nombre, `gamer_import_table` lee un CSV o TSV (Juego, Estado, Horas, Nota, Plataforma, en español o en inglés) y puede reunir esos juegos en una colección, y `gamer_remove_session` quita del diario una sesión y sus minutos.
+- `proposal_open`, `proposal_add`, `proposal_ready`, `proposal_list`, `proposal_get`, `proposal_decide` y `proposal_undo`: los cambios de un agente en un juego o una colección (estado, nota, notas, objetivos, sesiones, deseo, juegos que la forman) esperan aparte hasta que conservas, descartas o deshaces cada uno. Cualquier herramienta de escritura se puede llamar también como propuesta con `X-Hoard-Mode: propose`.
+
+## Qué pueden usar las demás apps
+
+`x-family.materials` declara los juegos, las colecciones, las sesiones con nota o repetición, las reservas, los pedidos y los meses de juego. `GET /api/family/things`, `/api/family/things/preview` y `/api/family/material` los listan, los enseñan (portada, datos, notas, sesiones, objetivos) y los entregan en JSON, Markdown, tabla o calendario. La biblioteca recibe productos y direcciones web (lista de deseos), hojas de juegos, imágenes (portada), texto (notas) y cualquier cosa con dirección de la familia, que queda enlazada en la ficha del juego.
+
 ## Configuración
 
 | Variable | Por defecto | Significado |

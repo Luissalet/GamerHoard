@@ -1,24 +1,8 @@
 # GamerHoard
 
-Biblioteca de **videojuegos** local y de un solo usuario. Una app web en tu ordenador, las herramientas MCP de Faustus comparten **un único archivo**; una app nativa opcional conserva además su SQLite (`~/.gamerhoard/library.json`). Los datos de catálogo vienen de **RAWG** (https://rawg.io) y la importación estrella es la de **Steam**. El modo compartido se abre sin cuenta; se conservan los modos originales de navegador, SQLite y Supabase, incluidas las pantallas de cuentas y comunidad. La web pública no se modifica.
+Biblioteca de **videojuegos** local y de un solo usuario. La app web y las herramientas MCP de Faustus comparten **un único archivo** (`~/.gamerhoard/library.json`); una app nativa opcional tiene además su propio SQLite. Los datos de catálogo vienen de **RAWG** (https://rawg.io) y la importación estrella es la de **Steam**. El modo compartido se abre sin cuenta; se conservan los modos originales de navegador, SQLite y Supabase, incluidas las pantallas de cuentas y comunidad. La web pública no se modifica.
 
 Guía de uso y herramientas: `README.es.md`. Rutas REST y del copiloto: `docs/API.md`.
-
-## Origen y qué cambió
-
-La app nació como un fork de Watch Hoard (seguimiento de series) y se reconvirtió a juegos:
-
-| Antes (series)        | GamerHoard                                              |
-|-----------------------|--------------------------------------------------------|
-| Dónde ver (streaming) | **Dónde jugar** (tiendas: Steam, PSN, Xbox, GOG...)    |
-| —                     | **Plataformas disponibles** + marcar en cuáles lo tienes |
-| Episodios             | **DLC / expansiones** (misma lista de checks)          |
-| Director / creador    | **Estudio / editor**                                   |
-| Colección de pelis    | **Saga / serie** del juego                             |
-| Nota TMDB             | **Metacritic** + enlaces (OpenCritic, HowLongToBeat...) |
-| Importar de TV Time   | **Importar de Steam** (juegos + horas)                 |
-| —                     | **Sesiones de juego** (minutos y nota por sesión)      |
-| Cuentas, seguidores, reseñas, listas, notificaciones | eliminados (app local de un usuario) |
 
 Estados: **Pendiente · Jugando · Pausado · Completado · Abandonado**.
 
@@ -51,7 +35,7 @@ Carga todos tus juegos con sus **horas jugadas**, marca la plataforma **PC** y c
 
 ## Qué no hace
 
-Sin cuentas ni sincronización entre equipos, sin películas ni listas personalizadas, sin logros de Steam en la web (sí en las herramientas MCP), sin «borrar datos» desde la web. Los metadatos online necesitan `RAWG_API_KEY`.
+En el modo compartido no hay cuentas ni sincronización entre equipos. No sigue películas ni series, y «Borrar datos» conserva los juegos compartidos. Los logros de Steam se ven en la web, pero se actualizan con las herramientas MCP. Los metadatos de internet necesitan `RAWG_API_KEY`. «Dónde lo dejaste» necesita que Baird siga la partida.
 
 ## Nota técnica (nombres internos)
 
