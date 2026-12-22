@@ -15,7 +15,7 @@ export interface ViewRegistration {
 export interface RouteInfo { page: string; gameId: number | null; listId?: number | null }
 
 const PAGES: Record<string, string> = {
-  '/': 'library', '/explore': 'explore', '/profile': 'profile', '/stats': 'stats',
+  '/': 'library', '/library': 'library', '/explore': 'explore', '/profile': 'profile', '/stats': 'stats',
   '/history': 'history', '/settings': 'settings', '/import': 'steam-import', '/language': 'language',
 };
 

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { colors, font, radius, space } from './theme';
+import { colors, font, radius, space, tap, medium } from './theme';
 import { attachSavedGuide, gameGuides, saveGuide, searchSavedGuides, type GameGuide, type SavedGuide } from './db/localapi';
 import { openFamilyItem } from './familyOpen';
 
@@ -184,9 +184,9 @@ export function GameGuides({ gameId }: { gameId: number }) {
 const s = StyleSheet.create({
   card: { marginHorizontal: space(4), marginTop: space(4), padding: space(3), borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, gap: space(2) },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space(2) },
-  input: { ...font.body, minHeight: 44, paddingHorizontal: space(3), backgroundColor: colors.surfaceAlt, borderColor: colors.border, borderWidth: 1, borderRadius: radius.sm },
-  action: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
-  link: { ...font.body, color: colors.accent, fontWeight: '700' },
+  input: { ...font.body, minHeight: tap, paddingHorizontal: space(3), backgroundColor: colors.surfaceAlt, borderColor: colors.border, borderWidth: 1, borderRadius: radius.sm },
+  action: { minHeight: tap, justifyContent: 'center', alignSelf: 'flex-start' },
+  link: { ...font.body, color: colors.link, fontWeight: medium },
   error: { ...font.body, color: colors.danger },
   disabled: { opacity: 0.6 },
   searchInput: { flex: 1, minWidth: 140 },

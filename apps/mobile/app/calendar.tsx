@@ -5,11 +5,13 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, space, font, radius } from '../src/theme';
+import { colors, space, font, radius, bold, medium, size, upper, wide } from '../src/theme';
 import { data, type ShowRow } from '../src/db';
 import { posterFor } from '../src/img';
 import { tvLite, seasonEpisodes } from '../src/tmdb';
 import { localToday } from '../src/dates';
+import { familyWeb } from '../src/FamilyRelated';
+import { Calendar } from '../src/web/pages';
 
 // Release calendar: next episodes of your shows + your upcoming movies, month by month.
 type Entry = {
@@ -22,6 +24,10 @@ const monthStart = (y: number, m: number) => new Date(Date.UTC(y, m, 1));
 const daysInMonth = (y: number, m: number) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
 
 export default function CalendarScreen() {
+  return familyWeb ? <Calendar /> : <OwnCalendarScreen />;
+}
+
+function OwnCalendarScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const now = new Date();
@@ -109,7 +115,7 @@ export default function CalendarScreen() {
 
       <View style={s.monthRow}>
         <Pressable onPress={() => move(-1)} hitSlop={10}><Ionicons name="chevron-back" size={22} color={colors.text} /></Pressable>
-        <Text style={[font.h1, { fontSize: 18 }]}>{months[ym.m]} {ym.y}</Text>
+        <Text style={[font.h1, { fontSize: size(18) }]}>{months[ym.m]} {ym.y}</Text>
         <Pressable onPress={() => move(1)} hitSlop={10}><Ionicons name="chevron-forward" size={22} color={colors.text} /></Pressable>
       </View>
 
@@ -131,7 +137,7 @@ export default function CalendarScreen() {
             <Pressable key={i} style={[s.cell, sel && { backgroundColor: colors.accent }]} disabled={!day} onPress={() => setSelected(sel ? null : day)}>
               {day ? (
                 <>
-                  <Text style={[s.cellNum, isToday && !sel && { color: colors.accent, fontWeight: '800' }, sel && { color: colors.accentInk, fontWeight: '800' }]}>{Number(day.slice(8, 10))}</Text>
+                  <Text style={[s.cellNum, isToday && !sel && { color: colors.accent, fontWeight: bold }, sel && { color: colors.accentInk, fontWeight: bold }]}>{Number(day.slice(8, 10))}</Text>
                   {has > 0 ? <View style={[s.dot, sel && { backgroundColor: colors.accentInk }]}>{has > 1 ? <Text style={[s.dotText, sel && { color: colors.accent }]}>{has}</Text> : null}</View> : <View style={{ height: 14 }} />}
                 </>
               ) : null}
@@ -180,17 +186,17 @@ const s = StyleSheet.create({
   filterRow: { flexDirection: 'row', justifyContent: 'center', gap: space(2), marginTop: space(3) },
   fChip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 6, backgroundColor: colors.surface },
   fChipOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-  fChipText: { color: colors.text, fontWeight: '700', fontSize: 12 },
+  fChipText: { color: colors.text, fontWeight: medium, fontSize: 12 },
   fChipTextOn: { color: colors.accentInk },
   weekRow: { flexDirection: 'row', paddingHorizontal: space(3), marginTop: space(3) },
-  weekday: { flex: 1, textAlign: 'center', ...font.muted, fontSize: 11, letterSpacing: 1 },
+  weekday: { flex: 1, textAlign: 'center', ...font.muted, fontSize: size(11), ...wide },
   grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: space(3), marginTop: space(1) },
   cell: { width: `${100 / 7}%`, alignItems: 'center', paddingVertical: 6, borderRadius: radius.sm },
-  cellNum: { ...font.body, fontSize: 14 },
+  cellNum: { ...font.body, fontSize: size(14) },
   dot: { minWidth: 14, height: 14, borderRadius: 7, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', marginTop: 2, paddingHorizontal: 3 },
-  dotText: { color: colors.accentInk, fontSize: 9, fontWeight: '800' },
+  dotText: { color: colors.accentInk, fontSize: size(9), fontWeight: bold },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space(6) },
-  dateHead: { ...font.muted, fontWeight: '800', letterSpacing: 1, marginTop: space(3), marginBottom: space(2), textTransform: 'uppercase', fontSize: 11 },
+  dateHead: { ...font.muted, fontWeight: bold, ...wide, marginTop: space(3), marginBottom: space(2), ...upper, fontSize: size(11) },
   row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space(2.5), marginBottom: space(2) },
   rowPoster: { width: 42, height: 63, borderRadius: 6, backgroundColor: colors.surfaceAlt },
 });

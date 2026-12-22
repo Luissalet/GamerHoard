@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { colors, space, font, radius } from '../src/theme';
+import { colors, space, font, radius, bold, medium, size, upper, web, wide } from '../src/theme';
 import { useSession } from '../src/auth/session';
 import { supabase } from '../src/lib/supabase';
 import { deleteAccount } from '../src/moderation';
@@ -155,7 +155,7 @@ export default function AccountScreen() {
         <View style={{ alignItems: 'center', gap: space(2), marginBottom: space(2), marginTop: banner.trim() ? -space(8) : 0 }}>
           {avatar.trim()
             ? <Image source={{ uri: avatar.trim() }} style={s.avatar} contentFit="cover" />
-            : <View style={[s.avatar, s.avatarFallback]}><Text style={{ color: colors.text, fontSize: 34, fontWeight: '800' }}>{initial}</Text></View>}
+            : <View style={[s.avatar, s.avatarFallback]}><Text style={{ color: colors.text, fontSize: size(34), fontWeight: bold }}>{initial}</Text></View>}
           <Text style={font.h2}>@{account.handle}</Text>
           <Text style={font.muted}>{session?.user?.email}</Text>
           <View style={{ flexDirection: 'row', gap: space(2) }}>
@@ -213,10 +213,10 @@ export default function AccountScreen() {
         )}
 
         {msg && <Text style={{ color: colors.danger, textAlign: 'center' }}>{msg}</Text>}
-        {ok && <Text style={{ color: colors.success, textAlign: 'center', fontWeight: '700' }}>{t('account.saved')}</Text>}
+        {ok && <Text style={{ color: colors.success, textAlign: 'center', fontWeight: medium }}>{t('account.saved')}</Text>}
 
         <Pressable onPress={save} disabled={busy} style={{ backgroundColor: colors.accent, borderRadius: radius.md, padding: space(4), alignItems: 'center', opacity: busy ? 0.6 : 1 }}>
-          {busy ? <ActivityIndicator color={colors.accentInk} /> : <Text style={{ color: colors.accentInk, fontWeight: '800', fontSize: 16 }}>{t('account.saveChanges')}</Text>}
+          {busy ? <ActivityIndicator color={colors.accentInk} /> : <Text style={{ color: colors.accentInk, fontWeight: bold, fontSize: size(16) }}>{t('account.saveChanges')}</Text>}
         </Pressable>
 
         <View style={[s.group, { marginTop: space(2) }]}>
@@ -227,7 +227,7 @@ export default function AccountScreen() {
         </View>
 
         <Text style={[s.section, { marginTop: space(2) }]}>{t('account.dangerZone')}</Text>
-        <View style={[s.group, { borderColor: colors.danger + '55' }]}>
+        <View style={[s.group, { borderColor: (web ? colors.dangerSoft : colors.danger + '55') }]}>
           <Pressable style={s.row} onPress={onDeleteAccount} disabled={deleting}>
             <View style={[s.rowIcon, { backgroundColor: '#e5484d22' }]}>
               {deleting ? <ActivityIndicator size="small" color={colors.danger} /> : <Ionicons name="trash-outline" size={20} color={colors.danger} />}
@@ -244,7 +244,7 @@ export default function AccountScreen() {
         <View style={s.pickOverlay}>
           <View style={s.pickSheet}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: space(2) }}>
-              <Text style={[font.h1, { fontSize: 20, flex: 1 }]}>{t('account.fieldBanner')}</Text>
+              <Text style={[font.h1, { fontSize: size(20), flex: 1 }]}>{t('account.fieldBanner')}</Text>
               <Pressable onPress={() => setBannerOpen(false)} hitSlop={10}><Ionicons name="close" size={24} color={colors.text} /></Pressable>
             </View>
             <Text style={[font.muted, { marginBottom: space(3) }]}>{t('account.bannerHint')}</Text>
@@ -253,14 +253,14 @@ export default function AccountScreen() {
                 <Pressable key={'s' + sh.tvdb_id} style={s.pickCell} onPress={() => pickBanner('tv', String(sh.tvdb_id), sh.title, null)}>
                   <Image source={{ uri: sh.poster ?? undefined }} style={s.pickImg} contentFit="cover" />
                   {bannerBusy === String(sh.tvdb_id) ? <View style={s.pickBusy}><ActivityIndicator color={colors.accent} /></View> : null}
-                  <Text style={[font.muted, { fontSize: 10 }]} numberOfLines={1}>{sh.title}</Text>
+                  <Text style={[font.muted, { fontSize: size(10) }]} numberOfLines={1}>{sh.title}</Text>
                 </Pressable>
               ))}
               {(libMovies ?? []).map((m) => m.uuid ? (
                 <Pressable key={'m' + m.uuid} style={s.pickCell} onPress={() => pickBanner('movie', m.uuid as string, m.title, m.year)}>
                   <Image source={{ uri: m.poster ?? undefined }} style={s.pickImg} contentFit="cover" />
                   {bannerBusy === m.uuid ? <View style={s.pickBusy}><ActivityIndicator color={colors.accent} /></View> : null}
-                  <Text style={[font.muted, { fontSize: 10 }]} numberOfLines={1}>{m.title}</Text>
+                  <Text style={[font.muted, { fontSize: size(10) }]} numberOfLines={1}>{m.title}</Text>
                 </Pressable>
               ) : null)}
             </ScrollView>
@@ -274,7 +274,7 @@ export default function AccountScreen() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <View style={{ padding: space(3), gap: space(1) }}>
-      <Text style={{ ...font.muted, fontSize: 12, textTransform: 'uppercase', letterSpacing: 1 }}>{label}</Text>
+      <Text style={{ ...font.muted, fontSize: 12, ...upper, ...wide }}>{label}</Text>
       {children}
     </View>
   );
@@ -285,16 +285,16 @@ const s = StyleSheet.create({
   backBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   avatar: { width: 88, height: 88, borderRadius: 44, backgroundColor: colors.surfaceAlt },
   avatarFallback: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
-  section: { ...font.muted, textTransform: 'uppercase', fontSize: 12, letterSpacing: 1, marginLeft: space(1) },
+  section: { ...font.muted, ...upper, fontSize: 12, ...wide, marginLeft: space(1) },
   group: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', padding: space(3) },
   rowIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
-  input: { color: colors.text, fontSize: 15, backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, paddingHorizontal: space(3), paddingVertical: space(3) },
+  input: { color: colors.text, fontSize: size(15), backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, paddingHorizontal: space(3), paddingVertical: space(3) },
   sep: { height: 1, backgroundColor: colors.border, marginLeft: space(3) },
   bannerWrap: { height: 130, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.surfaceAlt },
   bannerRemove: { position: 'absolute', top: 8, right: 8, width: 30, height: 30, borderRadius: 15, backgroundColor: '#000A', alignItems: 'center', justifyContent: 'center' },
   smallBtn: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: colors.surface },
-  smallBtnText: { color: colors.text, fontWeight: '700', fontSize: 13 },
+  smallBtnText: { color: colors.text, fontWeight: medium, fontSize: 13 },
   pickOverlay: { flex: 1, backgroundColor: '#000B', alignItems: 'center', justifyContent: 'center', padding: space(4) },
   pickSheet: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: space(4), width: '100%', maxWidth: 620, maxHeight: '85%' },
   pickCell: { width: 92 },

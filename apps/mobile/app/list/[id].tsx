@@ -7,15 +7,21 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, space, font, radius } from '../../src/theme';
+import { colors, space, font, radius, tap, medium, size } from '../../src/theme';
 import { useQuery } from '../../src/useData';
 import { data, type ListItemRow } from '../../src/db';
 import { createCollection, isSharedCollection, loadSharedList, publishCollection } from '../../src/db/localapi';
 import { posterFor } from '../../src/img';
 import { useCopilotView } from '../../src/copilotRegistry';
 import { MemoryPublication } from '../../src/MemoryPublication';
+import { Collections } from '../../src/web/pages';
 
-export default function ListDetail() {
+export default function ListScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return familyWeb && isSharedCollection(Number(id)) ? <Collections id={Number(id)} /> : <ListDetail />;
+}
+
+function ListDetail() {
   const { id, family } = useLocalSearchParams<{ id: string; family?: string }>();
   const router = useRouter();
   const { t } = useTranslation();
@@ -113,7 +119,7 @@ export default function ListDetail() {
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={t('collections.rename')} onPress={() => { setName(list?.name ?? ''); setRenaming((v) => !v); }} hitSlop={8} style={{ padding: 6 }}><Ionicons name="pencil" size={18} color={colors.text} /></Pressable>
         <Pressable accessibilityRole="button" onPress={() => setEditing((v) => !v)} hitSlop={8} style={{ padding: 6 }}>
-          <Text style={{ color: editing ? colors.accent : colors.text, fontWeight: '700' }}>{editing ? t('lists.done') : t('lists.edit')}</Text>
+          <Text style={{ color: editing ? colors.accent : colors.text, fontWeight: medium }}>{editing ? t('lists.done') : t('lists.edit')}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={t('lists.deleteList')} onPress={confirmDelete} hitSlop={8} style={{ padding: 6 }}><Ionicons name="trash-outline" size={18} color={colors.danger} /></Pressable>
       </View>
@@ -127,7 +133,7 @@ export default function ListDetail() {
       {saveError ? <Text accessibilityRole="alert" style={s.notice}>{t('collections.saveError')}</Text> : null}
       {familyWeb && !shared && list && items.some((it) => it.kind === 'series' && it.tvdb_id != null) ? (
         <Pressable accessibilityRole="button" onPress={copyToLibrary} disabled={copying} style={s.copyAction}>
-          <Text style={{ color: colors.accent }}>{t(copying ? 'collections.copyingList' : 'collections.copyList')}</Text>
+          <Text style={{ color: colors.link }}>{t(copying ? 'collections.copyingList' : 'collections.copyList')}</Text>
         </Pressable>
       ) : null}
       {loading ? (
@@ -164,9 +170,9 @@ export default function ListDetail() {
 const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: space(2), paddingHorizontal: space(3), paddingVertical: space(3) },
   notice: { ...font.muted, marginHorizontal: space(3) },
-  copyAction: { paddingHorizontal: space(3), minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  copyAction: { paddingHorizontal: space(3), minHeight: tap, justifyContent: 'center', alignSelf: 'flex-start' },
   back: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: 6, right: 6, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.success, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.bg },
-  renameInput: { flex: 1, color: colors.text, fontSize: 17, fontWeight: '700', backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, paddingHorizontal: space(2), paddingVertical: 6 },
+  renameInput: { flex: 1, color: colors.text, fontSize: size(17), fontWeight: medium, backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, paddingHorizontal: space(2), paddingVertical: 6 },
 });

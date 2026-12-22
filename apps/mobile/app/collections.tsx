@@ -7,10 +7,15 @@ import { useTranslation } from 'react-i18next';
 import { familyWeb } from '../src/FamilyRelated';
 import { useCopilotView } from '../src/copilotRegistry';
 import { createCollection, loadCollections } from '../src/db/localapi';
-import { colors, font, radius, space } from '../src/theme';
+import { colors, font, radius, space, tap, medium } from '../src/theme';
 import { useQuery } from '../src/useData';
+import { Collections } from '../src/web/pages';
 
 export default function CollectionsScreen() {
+  return familyWeb ? <Collections /> : <OwnCollectionsScreen />;
+}
+
+function OwnCollectionsScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const [name, setName] = useState('');
@@ -76,7 +81,7 @@ export default function CollectionsScreen() {
                   <Text style={font.h2}>{row.title}</Text>
                   <Text style={font.muted}>{t(row.gameIds.length === 1 ? 'collections.games_one' : 'collections.games_other', { n: row.gameIds.length })}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={colors.accent} />
+                <Ionicons name="chevron-forward" size={18} color={colors.quiet} />
               </Pressable>
             ))}
           </>
@@ -91,9 +96,9 @@ const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: space(3), paddingHorizontal: space(4), borderBottomWidth: 1, borderColor: colors.border },
   body: { padding: space(4), paddingBottom: space(10), gap: space(3) },
   form: { flexDirection: 'row', alignItems: 'center', gap: space(3) },
-  input: { ...font.body, flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: space(2), backgroundColor: colors.surfaceAlt, borderRadius: radius.sm },
-  action: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
-  link: { ...font.body, color: colors.accent, fontWeight: '700' },
+  input: { ...font.body, flex: 1, minWidth: 0, minHeight: tap, paddingHorizontal: space(2), backgroundColor: colors.surfaceAlt, borderRadius: radius.sm },
+  action: { minHeight: tap, justifyContent: 'center', alignSelf: 'flex-start' },
+  link: { ...font.body, color: colors.link, fontWeight: medium },
   row: { flexDirection: 'row', alignItems: 'center', padding: space(3), gap: space(2), borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   label: { flex: 1, minWidth: 0, gap: space(1) },
 });

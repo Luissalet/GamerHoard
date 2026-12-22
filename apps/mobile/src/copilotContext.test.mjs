@@ -12,6 +12,7 @@ const game = (over = {}) => ({
 
 test('routeInfo maps screens and game pages', () => {
   assert.deepEqual(routeInfo('/'), { page: 'library', gameId: null });
+  assert.deepEqual(routeInfo('/library'), { page: 'library', gameId: null });
   assert.deepEqual(routeInfo('/show/1001'), { page: 'game', gameId: 1001 });
   assert.deepEqual(routeInfo('/show/'), { page: 'other', gameId: null });
   assert.deepEqual(routeInfo('/show/abc'), { page: 'game', gameId: null });

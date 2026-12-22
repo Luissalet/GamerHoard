@@ -5,7 +5,9 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { colors, space, font, radius } from '../../src/theme';
+import { colors, space, font, radius, bold, size } from '../../src/theme';
+import { familyWeb } from '../../src/FamilyRelated';
+import { dayInWords, localDay } from '../../src/dates';
 import { NotificationBell } from '../../src/NotificationBell';
 import { SectionHeader, StatCard } from '../../src/components';
 import { DragScrollView } from '../../src/DragScrollView';
@@ -31,7 +33,7 @@ function Thumb({ uri, title, onPress, width = 150 }: { uri: string; title: strin
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { account } = useSession();
   const [fc, setFc] = React.useState<{ followers: number; following: number } | null>(null);
   React.useEffect(() => { if (isCloud && account) getFollowCounts(account.id).then(setFc); }, [account?.id]);
@@ -65,7 +67,7 @@ export default function ProfileScreen() {
             <Text style={font.h1}>{displayName}</Text>
             {isCloud && account?.handle ? <Text style={font.muted}>@{account.handle}</Text> : null}
           </View>
-          <NotificationBell size={20} style={s.iconBtn} />
+          {familyWeb ? null : <NotificationBell size={20} style={s.iconBtn} />}
           <Pressable onPress={() => router.push('/settings')} hitSlop={10} style={s.iconBtn}><Ionicons name="settings-outline" size={20} color={colors.text} /></Pressable>
         </View>
 
@@ -81,14 +83,14 @@ export default function ProfileScreen() {
             <Pressable style={s.cta} onPress={() => router.push('/import')}>
               <Ionicons name="logo-steam" size={22} color={colors.accentInk} />
               <View style={{ flex: 1, marginLeft: space(3) }}>
-                <Text style={{ color: colors.accentInk, fontWeight: '800', fontSize: 15 }}>{t('steam.title')}</Text>
+                <Text style={{ color: colors.accentInk, fontWeight: bold, fontSize: size(15) }}>{t('steam.title')}</Text>
                 <Text style={{ color: colors.accentInk, opacity: 0.8, fontSize: 12, marginTop: 2 }}>{t('steam.intro')}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.accentInk} />
             </Pressable>
             <Pressable style={s.ctaAlt} onPress={() => router.push('/explore')}>
               <Ionicons name="compass-outline" size={22} color={colors.text} />
-              <Text style={{ flex: 1, marginLeft: space(3), color: colors.text, fontWeight: '800', fontSize: 15 }}>{t('games.goExplore')}</Text>
+              <Text style={{ flex: 1, marginLeft: space(3), color: colors.text, fontWeight: bold, fontSize: size(15) }}>{t('games.goExplore')}</Text>
               <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
             </Pressable>
           </>
@@ -113,8 +115,8 @@ export default function ProfileScreen() {
                 return (
                   <Pressable key={r.id} style={{ width: 130 }} disabled={!target} onPress={() => target && router.push(target as any)}>
                     <Image source={{ uri: r.poster ?? posterFor(r.title) }} style={s.recImg} contentFit="cover" />
-                    <Text style={[font.muted, { marginTop: 4, fontSize: 11 }]} numberOfLines={1}>{r.title}</Text>
-                    <Text style={[font.muted, { fontSize: 10 }]} numberOfLines={1}>{(r.watched_at ?? '').slice(0, 10)}</Text>
+                    <Text style={[font.muted, { marginTop: 4, fontSize: size(11) }]} numberOfLines={1}>{r.title}</Text>
+                    <Text style={[font.muted, { fontSize: size(10) }]} numberOfLines={1}>{familyWeb && r.watched_at ? dayInWords(localDay(r.watched_at), i18n.language, true) : (r.watched_at ?? '').slice(0, 10)}</Text>
                   </Pressable>
                 );
               })}

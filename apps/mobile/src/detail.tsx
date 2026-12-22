@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { colors, space, font, radius } from './theme';
+import { colors, space, font, radius, bold, medium, size as textSize, web } from './theme';
 import { useCopilotView } from './copilotRegistry';
 import { gameImg, collectionParts, posterOptions, type Details, type StoreLink, type PlatformRef, type NameRef, type RecItem, type PosterOption, type CollectionPart } from './rawg';
 
@@ -24,7 +24,7 @@ export function Meta({ det, fallbackYear }: { det: Details | null; fallbackYear?
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6, flexWrap: 'wrap' }}>
       {parts.length ? <Text style={font.muted}>{parts.join('  ·  ')}</Text> : null}
-      {rating ? <Text style={{ color: colors.accent, fontWeight: '700', marginLeft: parts.length ? 8 : 0 }}>  ★ {rating}</Text> : null}
+      {rating ? <Text style={{ color: colors.link, fontWeight: medium, marginLeft: parts.length ? 8 : 0 }}>  ★ {rating}</Text> : null}
     </View>
   );
 }
@@ -202,7 +202,7 @@ export function SagaRow({ gameId, currentId }: { gameId?: number | null; current
             <Pressable key={p.id} style={{ width: 150, opacity: current ? 0.55 : 1 }} disabled={current} onPress={() => router.push(`/show/${p.id}`)}>
               <Image source={{ uri: gameImg(p.poster) ?? undefined }} style={[s.recShot, current && { borderWidth: 2, borderColor: colors.accent }]} contentFit="cover" />
               <Text style={[font.muted, { marginTop: 4 }]} numberOfLines={1}>{p.title}</Text>
-              {p.year ? <Text style={[font.muted, { fontSize: 11 }]}>{p.year}</Text> : null}
+              {p.year ? <Text style={[font.muted, { fontSize: textSize(11) }]}>{p.year}</Text> : null}
             </Pressable>
           );
         })}
@@ -216,7 +216,7 @@ export function RatingStars({ value, onChange, size = 26 }: { value: number | nu
   const { t } = useTranslation();
   return (
     <View style={s.ratingRow}>
-      <Text style={[font.h2, { marginRight: space(2), fontSize: 14 }]}>{t('rating.your')}</Text>
+      <Text style={[font.h2, { marginRight: space(2), fontSize: textSize(14) }]}>{t('rating.your')}</Text>
       {[1, 2, 3, 4, 5].map((i) => {
         const v = value ?? 0;
         const icon: any = v >= i * 2 ? 'star' : v >= i * 2 - 1 ? 'star-half' : 'star-outline';
@@ -253,7 +253,7 @@ export function NotesCard({ value, onSave }: { value: string | null; onSave: (v:
       {dirty && (
         <Pressable style={s.notesSave} onPress={() => { onSave(text.trim() || null); setDirty(false); }}>
           <Ionicons name="checkmark" size={16} color={colors.accentInk} />
-          <Text style={{ color: colors.accentInk, fontWeight: '800' }}>  {t('notes.save')}</Text>
+          <Text style={{ color: colors.accentInk, fontWeight: bold }}>  {t('notes.save')}</Text>
         </Pressable>
       )}
     </View>
@@ -282,7 +282,7 @@ export function Scores({ metacritic, rating, title, website }: { metacritic?: nu
             <Text style={s.mcLbl}>Metacritic</Text>
           </View>
         ) : null}
-        {rating ? <Text style={{ color: colors.accent, fontWeight: '800', fontSize: 16 }}>★ {rating.toFixed(1)}<Text style={font.muted}>  RAWG</Text></Text> : null}
+        {rating ? <Text style={{ color: colors.accent, fontWeight: bold, fontSize: textSize(16) }}>★ {rating.toFixed(1)}<Text style={font.muted}>  RAWG</Text></Text> : null}
       </View>
       <View style={s.rowWrap}>
         {links.map((l) => (
@@ -313,7 +313,7 @@ export function PosterPickerModal({ visible, tmdbId, current, onClose, onPick }:
       <View style={s.pickerOverlay}>
         <View style={s.pickerSheet}>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: space(3) }}>
-            <Text style={[font.h1, { fontSize: 20, flex: 1 }]}>{t('detail.chooseCover')}</Text>
+            <Text style={[font.h1, { fontSize: textSize(20), flex: 1 }]}>{t('detail.chooseCover')}</Text>
             <Pressable onPress={onClose} hitSlop={10}><Ionicons name="close" size={24} color={colors.text} /></Pressable>
           </View>
           {!tmdbId ? <Text style={font.muted}>{t('detail.noCovers')}</Text> : options == null ? (
@@ -343,13 +343,13 @@ export function PosterPickerModal({ visible, tmdbId, current, onClose, onPick }:
 const s = StyleSheet.create({
   rowWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   store: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.surfaceAlt, borderRadius: radius.pill, paddingLeft: 12, paddingRight: 12, paddingVertical: 8 },
-  storeName: { color: colors.text, fontWeight: '700', fontSize: 13 },
+  storeName: { color: colors.text, fontWeight: medium, fontSize: 13 },
   platChip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 8 },
   platChipOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-  platName: { color: colors.text, fontWeight: '700', fontSize: 13 },
+  platName: { color: colors.text, fontWeight: medium, fontSize: 13 },
   studioChip: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.surfaceAlt, borderRadius: radius.pill, paddingLeft: 10, paddingRight: 10, paddingVertical: 6, maxWidth: 260 },
-  studioName: { color: colors.text, fontWeight: '700', fontSize: 13 },
-  studioRole: { ...font.muted, fontSize: 10 },
+  studioName: { color: colors.text, fontWeight: medium, fontSize: 13 },
+  studioRole: { ...font.muted, fontSize: textSize(10) },
   trailer: { flexDirection: 'row', alignItems: 'center', marginHorizontal: space(4), marginTop: space(4), padding: space(3), backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
   recShot: { width: 150, height: 84, borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
   shot: { width: 240, height: 135, borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
@@ -357,12 +357,12 @@ const s = StyleSheet.create({
   genre: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 5 },
   genreText: { ...font.muted, color: colors.text, fontSize: 12 },
   linkPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.surfaceAlt, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
-  linkText: { color: colors.text, fontWeight: '700', fontSize: 13 },
+  linkText: { color: colors.text, fontWeight: medium, fontSize: 13 },
   mcBox: { alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 4, minWidth: 64 },
-  mcNum: { fontWeight: '800', fontSize: 22 },
-  mcLbl: { ...font.muted, fontSize: 9, letterSpacing: 0.5 },
+  mcNum: { fontWeight: bold, fontSize: textSize(22) },
+  mcLbl: { ...font.muted, fontSize: textSize(9), ...(web ? null : { letterSpacing: 0.5 }) },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: space(4), marginTop: space(3) },
-  notesInput: { minHeight: 84, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, color: colors.text, fontSize: 14, lineHeight: 20, padding: space(3), textAlignVertical: 'top' },
+  notesInput: { minHeight: 84, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, color: colors.text, fontSize: textSize(14), lineHeight: 20, padding: space(3), textAlignVertical: 'top' },
   notesSave: { alignSelf: 'flex-end', flexDirection: 'row', alignItems: 'center', backgroundColor: colors.accent, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8, marginTop: space(2) },
   pickerOverlay: { flex: 1, backgroundColor: '#000B', alignItems: 'center', justifyContent: 'center', padding: space(4) },
   pickerSheet: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: space(4), width: '100%', maxWidth: 560, maxHeight: '85%' },

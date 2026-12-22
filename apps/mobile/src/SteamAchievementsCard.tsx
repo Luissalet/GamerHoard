@@ -3,7 +3,7 @@ import { View, Text, TextInput, Pressable, StyleSheet, ActivityIndicator } from 
 import { useTranslation } from 'react-i18next';
 import { data, type SteamAchievements } from './db';
 import { useQuery } from './useData';
-import { colors, space, font, radius } from './theme';
+import { colors, space, font, radius, medium, size } from './theme';
 
 const PAGE_SIZE = 20;
 type Filter = 'all' | 'unlocked' | 'locked';
@@ -57,7 +57,7 @@ export function SteamAchievementsCard({ gameId }: { gameId: number }) {
       : result && <>
         {result.achievements.length === 0 ? <Text style={font.muted}>{t('achievements.noMatches')}</Text>
           : result.achievements.map((item) => <View key={item.apiName} style={s.row}>
-            <Text style={[font.body, { fontWeight: '700' }]}>{item.name || item.apiName}</Text>
+            <Text style={[font.body, { fontWeight: medium }]}>{item.name || item.apiName}</Text>
             {!!item.description && <Text style={font.muted}>{item.description}</Text>}
             <Text style={[font.muted, { color: item.unlocked ? colors.success : colors.textMuted }]}>
               {t(item.unlocked ? 'achievements.unlocked' : 'achievements.locked')}
@@ -78,12 +78,12 @@ const s = StyleSheet.create({
   summary: { gap: space(2) },
   track: { height: 6, borderRadius: radius.sm, backgroundColor: colors.surfaceAlt, overflow: 'hidden' },
   fill: { height: 6, backgroundColor: colors.success },
-  search: { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, padding: space(3), color: colors.text, fontSize: 14 },
+  search: { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, padding: space(3), color: colors.text, fontSize: size(14) },
   controls: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space(2) },
   button: { paddingVertical: space(2), paddingHorizontal: space(3), borderRadius: radius.sm },
   active: { backgroundColor: colors.accent },
-  activeText: { color: colors.accentInk, fontWeight: '700' },
+  activeText: { color: colors.accentInk, fontWeight: medium },
   row: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: space(3), gap: space(1) },
-  link: { color: colors.accent, fontSize: 13, fontWeight: '700' },
+  link: { color: colors.accent, fontSize: 13, fontWeight: medium },
   error: { color: colors.danger, fontSize: 13 },
 });

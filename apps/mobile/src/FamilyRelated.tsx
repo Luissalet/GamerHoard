@@ -3,9 +3,9 @@ import { Platform, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { BACKEND } from './lib/backend';
 import { openFamilyItem } from './familyOpen';
-import { colors, font, space } from './theme';
+import { colors, font, space, medium } from './theme';
 
-const linkStyle = { ...font.body, color: colors.accent, fontWeight: '700' as const };
+const linkStyle = { ...font.body, color: colors.link, fontWeight: medium };
 const RELATED_SCRIPT = '/api/family/related.js';
 const LINKS_SCRIPT = '/api/family/uri-links.js';
 export const familyWeb = Platform.OS === 'web' && BACKEND === 'localapi';

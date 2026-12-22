@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { colors, space, font, radius } from './theme';
+import { colors, space, font, radius, medium, size } from './theme';
 import { data, type ShowRow } from './db';
 import { posterFor } from './img';
 import { categoryOf, type GameState } from './categories';
@@ -123,8 +123,8 @@ const s = StyleSheet.create({
   stateGrid: { flexDirection: 'row', gap: space(2) },
   stateBtn: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: space(3), borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceAlt },
   stateBtnOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-  stateText: { color: colors.text, fontWeight: '700', fontSize: 11 },
+  stateText: { color: colors.text, fontWeight: medium, fontSize: size(11) },
   divider: { height: 1, backgroundColor: colors.border, marginVertical: space(3) },
   row: { flexDirection: 'row', alignItems: 'center', gap: space(3), paddingVertical: space(3) },
-  rowText: { ...font.body, fontWeight: '700' },
+  rowText: { ...font.body, fontWeight: medium },
 });

@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, space, font, radius } from '../../src/theme';
+import { colors, space, font, radius, medium, size } from '../../src/theme';
 import { personDetails, tmdbImg, tvdbForTmdb, type PersonInfo, type PersonCredit } from '../../src/tmdb';
 import { ShareButton } from '../../src/ShareButton';
 
@@ -22,7 +22,7 @@ function CreditsRow({ title, items, onOpen, busyId }: { title: string; items: Pe
               <Image source={{ uri: tmdbImg(c.poster, 'w342') ?? undefined }} style={s.poster} contentFit="cover" />
               {busyId === key ? <View style={s.posterBusy}><ActivityIndicator color={colors.text} /></View> : null}
               <Text style={[font.muted, { marginTop: 4, color: colors.text }]} numberOfLines={1}>{c.title}</Text>
-              {c.year ? <Text style={[font.muted, { fontSize: 11 }]}>{c.year}</Text> : null}
+              {c.year ? <Text style={[font.muted, { fontSize: size(11) }]}>{c.year}</Text> : null}
             </Pressable>
           );
         })}
@@ -79,7 +79,7 @@ export default function PersonDetail() {
                 <View style={[s.photo, s.photoFallback]}><Ionicons name="person" size={48} color={colors.textMuted} /></View>
               )}
               <Text style={[font.display, { marginTop: space(3), textAlign: 'center' }]}>{person.name}</Text>
-              {person.department ? <Text style={[font.muted, { marginTop: 4, color: colors.accent, fontWeight: '700' }]}>{t(isDirector ? 'person.director' : person.department === 'Acting' ? 'person.actor' : 'person.crew')}</Text> : null}
+              {person.department ? <Text style={[font.muted, { marginTop: 4, color: colors.link, fontWeight: medium }]}>{t(isDirector ? 'person.director' : person.department === 'Acting' ? 'person.actor' : 'person.crew')}</Text> : null}
               {meta.map((m) => <Text key={m} style={[font.muted, { marginTop: 2, textAlign: 'center' }]}>{m}</Text>)}
             </View>
             {person.bio ? (
@@ -115,7 +115,7 @@ const s = StyleSheet.create({
   photo: { width: 132, height: 132, borderRadius: 66, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border },
   photoFallback: { alignItems: 'center', justifyContent: 'center' },
   bio: { ...font.body, color: colors.text, lineHeight: 22 },
-  bioToggle: { color: colors.accent, fontWeight: '700', marginTop: 6, fontSize: 13 },
+  bioToggle: { color: colors.link, fontWeight: medium, marginTop: 6, fontSize: 13 },
   poster: { width: 110, height: 165, borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
   posterBusy: { ...StyleSheet.absoluteFill, height: 165, borderRadius: radius.md, backgroundColor: '#0008', alignItems: 'center', justifyContent: 'center' },
 });

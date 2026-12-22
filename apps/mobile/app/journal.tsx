@@ -7,11 +7,12 @@ import { useTranslation } from 'react-i18next';
 import { loadJournal, loadJournalEntry, LocalApiError, publishJournalEntry, type JournalFilters, type JournalSession } from '../src/db/localapi';
 import { localDay, localHm } from '../src/dates';
 import { familyWeb, focusSection } from '../src/FamilyRelated';
-import { colors, font, radius, space } from '../src/theme';
+import { colors, font, radius, space, tap, medium } from '../src/theme';
 import { useQuery } from '../src/useData';
 import { ReservationDestinationLink } from '../src/ReservationDestinationLink';
 import { ReplayLinks } from '../src/ReplayLinks';
 import { MemoryPublication } from '../src/MemoryPublication';
+import { Journal } from '../src/web/pages';
 
 const PAGE_SIZE = 20;
 const EMPTY = { q: '', from: '', to: '' };
@@ -28,7 +29,7 @@ function DateField({ label, value, onChange }: { label: string; value: string; o
       <Text style={font.muted}>{label}</Text>
       {React.createElement('input', {
         type: 'date', 'aria-label': label, value, onChange: (event: React.ChangeEvent<HTMLInputElement>) => onChange(event.target.value),
-        style: { colorScheme: 'dark', minWidth: 0, minHeight: 44, padding: '0 8px', color: colors.text,
+        style: { minWidth: 0, minHeight: tap, padding: '0 8px', color: colors.text,
           backgroundColor: colors.surface, borderRadius: radius.sm, border: '1px solid ' + colors.border },
       })}
     </View>
@@ -36,6 +37,10 @@ function DateField({ label, value, onChange }: { label: string; value: string; o
 }
 
 export default function JournalScreen() {
+  return familyWeb ? <Journal /> : <OwnJournalScreen />;
+}
+
+function OwnJournalScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { game, session } = useLocalSearchParams<{ game?: string; session?: string }>();
@@ -70,7 +75,7 @@ export default function JournalScreen() {
               <DateField label={t('journal.to')} value={draft.to} onChange={(to) => setDraft((d) => ({ ...d, to }))} />
             </View>
             <View style={s.actions}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: space(1), minHeight: 44 }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: space(1), minHeight: tap }}>
                 <input type="checkbox" checked={withReplay}
                   onChange={(event) => { setWithReplay(event.target.checked); setOffset(0); }}
                   style={{ accentColor: colors.accent, width: 18, height: 18 }} />
@@ -196,10 +201,10 @@ const s = StyleSheet.create({
   controls: { gap: space(2) },
   dates: { flexDirection: 'row', gap: space(3), flexWrap: 'wrap' },
   dateField: { flexGrow: 1, flexBasis: 140, gap: space(1) },
-  search: { ...font.body, minHeight: 44, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, paddingHorizontal: space(3), borderRadius: radius.sm },
+  search: { ...font.body, minHeight: tap, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, paddingHorizontal: space(3), borderRadius: radius.sm },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space(3), alignItems: 'center' },
-  action: { minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center' },
-  link: { ...font.body, color: colors.accent, fontWeight: '700' },
+  action: { minHeight: tap, alignSelf: 'flex-start', justifyContent: 'center' },
+  link: { ...font.body, color: colors.link, fontWeight: medium },
   results: { gap: space(2) },
   entry: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface, padding: space(3), gap: space(1) },
   unavailable: { ...font.muted, margin: space(4) },

@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { FamilyRef } from './db/types';
 import { openFamilyItem } from './familyOpen';
-import { colors, font } from './theme';
+import { colors, font, tap, linkWeight } from './theme';
 
 export function ReservationDestinationLink({ destination, title, action = 'prepare' }: {
   destination: FamilyRef; title?: string; action?: 'agenda' | 'prepare';
@@ -18,8 +18,8 @@ export function ReservationDestinationLink({ destination, title, action = 'prepa
     <View>
       <Pressable accessibilityRole="link"
         accessibilityLabel={title ? t(action === 'agenda' ? 'playPlan.openAppointment' : 'playPlan.openPrepared', { title }) : undefined}
-        onPress={() => void open()} style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}>
-        <Text style={{ ...font.body, color: colors.accent }}>{t(action === 'agenda' ? 'handoffs.open_agenda' : 'handoffs.open_prepare')}</Text>
+        onPress={() => void open()} style={{ alignSelf: 'flex-start', minHeight: tap, justifyContent: 'center' }}>
+        <Text style={{ ...font.body, color: colors.link, fontWeight: linkWeight }}>{t(action === 'agenda' ? 'handoffs.open_agenda' : 'handoffs.open_prepare')}</Text>
       </Pressable>
       {failed ? <Text accessibilityRole="alert" style={font.muted}>{t('playPlan.openError')}</Text> : null}
     </View>

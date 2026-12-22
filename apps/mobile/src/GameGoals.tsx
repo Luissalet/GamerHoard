@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { loadGameGoals, removeGameGoal, saveGameGoal, type GameGoal } from './db/localapi';
-import { colors, font, radius, space } from './theme';
+import { colors, font, radius, space, tap, medium } from './theme';
 import { useCopilotView } from './copilotRegistry';
 import { useQuery } from './useData';
 
@@ -103,13 +103,13 @@ const s = StyleSheet.create({
   card: { marginHorizontal: space(4), marginTop: space(4), padding: space(3), borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface, gap: space(2) },
   header: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: space(2) },
   row: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: colors.border },
-  check: { flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: space(2) },
+  check: { flex: 1, minHeight: tap, flexDirection: 'row', alignItems: 'center', gap: space(2) },
   label: { flex: 1, minWidth: 0 },
   done: { color: colors.textMuted, textDecorationLine: 'line-through' },
-  icon: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  input: { ...font.body, paddingHorizontal: space(3), minHeight: 44, backgroundColor: colors.surfaceAlt, borderRadius: radius.sm },
+  icon: { width: 44, minHeight: tap, alignItems: 'center', justifyContent: 'center' },
+  input: { ...font.body, paddingHorizontal: space(3), minHeight: tap, backgroundColor: colors.surfaceAlt, borderRadius: radius.sm },
   controls: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space(3) },
-  control: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
-  link: { ...font.body, color: colors.accent, fontWeight: '700' },
+  control: { minHeight: tap, justifyContent: 'center', alignSelf: 'flex-start' },
+  link: { ...font.body, color: colors.link, fontWeight: medium },
   error: { ...font.body, color: colors.danger },
 });

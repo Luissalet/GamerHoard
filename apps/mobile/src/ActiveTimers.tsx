@@ -5,7 +5,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { ShowRow } from './db';
 import { elapsedMs, formatElapsed, readTimerEntries, TIMER_STORAGE_PREFIX, type SessionTimer } from './sessionTimer';
-import { colors, font, radius, space } from './theme';
+import { colors, font, radius, space, tap, linkWeight } from './theme';
 
 type ActiveTimer = { id: number; title: string; timer: SessionTimer };
 
@@ -73,7 +73,7 @@ export function ActiveTimers({ games }: { games: ShowRow[] }) {
 
 const s = StyleSheet.create({
   card: { marginHorizontal: space(4), marginTop: space(4), padding: space(3), borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface, gap: space(2) },
-  row: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: space(3), borderTopWidth: 1, borderColor: colors.border, paddingVertical: space(2) },
+  row: { minHeight: tap, flexDirection: 'row', alignItems: 'center', gap: space(3), borderTopWidth: 1, borderColor: colors.border, paddingVertical: space(2) },
   name: { flex: 1, minWidth: 0 },
-  clock: { ...font.h2, color: colors.accent, fontVariant: ['tabular-nums'] },
+  clock: { ...font.h2, color: colors.link, fontWeight: linkWeight, fontVariant: ['tabular-nums'] },
 });

@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, space, font, radius } from '../src/theme';
+import { colors, space, font, radius, size, upper, wide } from '../src/theme';
 import { data } from '../src/db';
 import { exportData } from '../src/export';
 import { BACKEND, isCloud, chooseBrowserBackend } from '../src/lib/backend';
@@ -174,7 +174,7 @@ export default function SettingsScreen() {
         <View style={s.pickerOverlay}>
           <View style={s.pickerSheet}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: space(2) }}>
-              <Text style={[font.h1, { fontSize: 18, flex: 1 }]}>{t('settings.watchRegion')}</Text>
+              <Text style={[font.h1, { fontSize: size(18), flex: 1 }]}>{t('settings.watchRegion')}</Text>
               <Pressable onPress={() => setRegionOpen(false)} hitSlop={10}><Ionicons name="close" size={22} color={colors.text} /></Pressable>
             </View>
             <ScrollView style={{ maxHeight: 420 }}>
@@ -199,7 +199,7 @@ export default function SettingsScreen() {
 const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: space(2), paddingHorizontal: space(3), paddingVertical: space(3), borderBottomWidth: 1, borderBottomColor: colors.border },
   backBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  section: { ...font.muted, textTransform: 'uppercase', fontSize: 12, letterSpacing: 1, marginLeft: space(1) },
+  section: { ...font.muted, ...upper, fontSize: 12, ...wide, marginLeft: space(1) },
   group: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', padding: space(3) },
   rowIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' },

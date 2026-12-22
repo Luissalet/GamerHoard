@@ -3,7 +3,8 @@ import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors } from '../../src/theme';
+import { colors, size } from '../../src/theme';
+import { familyWeb } from '../../src/FamilyRelated';
 
 export default function TabsLayout() {
   const { t } = useTranslation();
@@ -12,6 +13,7 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   return (
     <Tabs
+      tabBar={familyWeb ? () => null : undefined}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.text,
@@ -23,7 +25,7 @@ export default function TabsLayout() {
           paddingTop: 8,
           paddingBottom: insets.bottom,
         },
-        tabBarLabelStyle: { fontSize: 11 },
+        tabBarLabelStyle: { fontSize: size(11) },
       }}
     >
       <Tabs.Screen name="index" options={{ title: t('tabs.games'), tabBarIcon: ({ color, size }) => <Ionicons name="game-controller-outline" size={size} color={color} /> }} />

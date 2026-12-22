@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { changePlayQueue, loadPlayQueue, type QueueAction } from './db/localapi';
 import type { ApiGame } from './db/localapiMap';
-import { colors, font, radius, space } from './theme';
+import { colors, font, radius, space, tap, medium } from './theme';
 import { refreshAllQueries, useQuery } from './useData';
 
 function usePlayQueue() {
@@ -101,11 +101,11 @@ const s = StyleSheet.create({
   section: { marginHorizontal: space(4), marginTop: space(4), padding: space(3), borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface, gap: space(2) },
   entries: { gap: space(1) },
   entry: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: colors.border, gap: space(2) },
-  game: { flex: 1, minWidth: 0, minHeight: 44, justifyContent: 'center' },
+  game: { flex: 1, minWidth: 0, minHeight: tap, justifyContent: 'center' },
   controls: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   icon: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
   unavailable: { opacity: 0.35 },
-  control: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
-  link: { ...font.body, color: colors.accent, fontWeight: '700' },
+  control: { minHeight: tap, justifyContent: 'center', alignSelf: 'flex-start' },
+  link: { ...font.body, color: colors.link, fontWeight: medium },
   error: { ...font.body, color: colors.danger },
 });

@@ -6,13 +6,15 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, space, font, radius } from '../src/theme';
+import { colors, space, font, radius, tap, bold, medium, size, upper, wide } from '../src/theme';
 import { useQuery } from '../src/useData';
 import { useCopilotView } from '../src/copilotRegistry';
 import { posterFor } from '../src/img';
 import type { RecentRow } from '../src/db';
-import { localHm, localDay } from '../src/dates';
+import { dayInWords, localHm, localDay } from '../src/dates';
 import { familyWeb } from '../src/FamilyRelated';
+
+const sep = familyWeb ? ', ' : '  ·  ';
 
 const searchText = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -21,7 +23,7 @@ type HistoryRow = RecentRow | { header: string };
 // Play history: logged sessions and DLC marked as done, newest first.
 export default function HistoryScreen() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [query, setQuery] = useState('');
   const [attempt, setAttempt] = useState(0);
   const { loading, data: recent, error } = useQuery((d) => d.getRecent(200), [attempt]);
@@ -78,7 +80,7 @@ export default function HistoryScreen() {
           contentContainerStyle={{ padding: space(3), paddingBottom: space(8) }}
           renderItem={({ item }) =>
             'header' in item ? (
-              <Text style={s.day}>{item.header}</Text>
+              <Text style={s.day}>{familyWeb ? dayInWords(item.header, i18n.language) : item.header}</Text>
             ) : (() => {
               const target = item.show_tvdb ? `/show/${item.show_tvdb}` : null;
               return (
@@ -89,8 +91,8 @@ export default function HistoryScreen() {
                     <Text style={font.h2} numberOfLines={1}>{item.title}</Text>
                     <Text style={font.muted}>
                       {item.kind === 'episode' ? t('history.dlc') : t('history.game')}
-                      {item.watched_at ? `  ·  ${localHm(String(item.watched_at))}` : ''}
-                      {item.minutes != null ? `  ·  ${t('sessions.min', { n: item.minutes })}` : ''}
+                      {item.watched_at ? sep + localHm(String(item.watched_at)) : ''}
+                      {item.minutes != null ? sep + t('sessions.min', { n: item.minutes }) : ''}
                     </Text>
                     {item.notes ? <Text style={s.notes}>{item.notes}</Text> : null}
                   </View>
@@ -106,14 +108,14 @@ export default function HistoryScreen() {
 }
 const s = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space(4), paddingVertical: space(3) },
-  back: { minHeight: 44, minWidth: 44, justifyContent: 'center' },
+  back: { minHeight: tap, minWidth: 44, justifyContent: 'center' },
   title: { flex: 1, marginLeft: space(1) },
-  search: { ...font.body, marginHorizontal: space(4), minHeight: 44, paddingHorizontal: space(3), backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
+  search: { ...font.body, marginHorizontal: space(4), minHeight: tap, paddingHorizontal: space(3), backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
   notice: { marginHorizontal: space(4), marginTop: space(2), flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space(2) },
-  link: { ...font.body, color: colors.accent, fontWeight: '700' },
+  link: { ...font.body, color: colors.link, fontWeight: medium },
   notes: { ...font.body, marginTop: space(1) },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  day: { ...font.muted, fontWeight: '800', letterSpacing: 1, fontSize: 11, textTransform: 'uppercase', marginTop: space(4), marginBottom: space(2) },
+  day: { ...font.muted, fontWeight: bold, ...wide, fontSize: size(11), ...upper, marginTop: space(4), marginBottom: space(2) },
   row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space(2.5), marginBottom: space(2) },
   poster: { width: 64, height: 36, borderRadius: 6, backgroundColor: colors.surfaceAlt },
 });

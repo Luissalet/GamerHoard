@@ -27,14 +27,17 @@ By default, the web app in shared mode and the MCP server read and write the sam
 
 ## What the web app does
 
-- **Games**: home with "Playing now", "Almost done" and "Recently added", library grid by status (backlog, playing, paused, completed, dropped), search, sort (recent, A-Z, hours), favourites, genre filter and a weighted "what do I play now?" picker. Long-press a game for quick actions.
-- **Game page**: one-tap status, rating (1–10), personal notes, owned platforms, custom lists, a DLC checklist when RAWG lists the expansions, and Metacritic, store links, trailers, screenshots and similar games when available. In shared mode, log **play sessions** with minutes and an optional note.
-- **Saved Steam achievements**: in shared mode, the Achievements tab for a library game linked to Steam shows the snapshot date when available, overall unlocked/total progress, names, descriptions and known unlock dates. Search and unlocked/locked filters have their own result count and pages of 20. The overall progress stays the same. The tab distinguishes a missing snapshot from one with a summary only and reads local data.
+- **Today** (`/`): the games in progress with the last thing you noted, the time of each day of the last weeks, booked sessions, the up next queue, orders to receive and the last games added. The timer starts, pauses and saves from there, and saving offers to add a note.
+- **Library** (`/library`): covers or a table, search (**/**), state, platform, genre and favourites with their counts, order by latest, title, hours, rating or release, the weighted "Pick what to play" and the link to a search. Long-press a game for quick actions. With room, the chosen game shows at the side and can be changed there; arrow keys move and Enter opens.
+- **On a phone**: Today, Library and Journal in the bar at the bottom, the rest under More. Light or dark, and Spanish or English (the browser's to start with), are in that menu.
+- **Game page**: one-tap state, rating (1 to 10), timer, **play sessions** with minutes, date and a note, personal notes, goals, reservations, owned platforms, lists, wish, guides, a DLC checklist when RAWG lists the expansions, and Metacritic, store links, trailers, screenshots and similar games when available.
+- **Saved Steam achievements**: in shared mode, the Achievements part of a library game linked to Steam shows the snapshot date when available, overall unlocked/total progress, names, descriptions and known unlock dates. Search and unlocked/locked filters have their own result count and pages of 20. The overall progress stays the same. It distinguishes a missing snapshot from one with a summary only and reads local data.
 - **Explore**: search RAWG, trends, new releases, popular and top rated, by genre and platform; add straight to the backlog.
-- **Stats and profile**: totals, hours, completion, top genres, platforms and studios, games with most DLC.
+- **Statistics and profile**: time by day, by game and by hour of a period, totals, completion, average rating and the most frequent genres, platforms and studios. Every row opens what it counts.
+- **Calendar**: what was played, what is booked and what comes out each month, and the chosen day with its sessions.
 - **History**: recent activity by day, including logged sessions with minutes in shared mode.
 - **Import from Steam**: enter a profile (vanity name, URL or SteamID64) and a Steam Web API key. After a successful import the client remembers them locally. In shared mode, importing again refreshes the Steam playtime of linked games while preserving local sessions, notes and progress.
-- **Settings**: change language (English by default, or Spanish), select a data source, install the web app where supported and export data as JSON.
+- **Settings**: change language (the local web starts in the one of the browser, the native app in English), select a data source, install the web app where supported and export data as JSON.
 
 - **Where you left off**: when Baird follows your game, its page opens with the place, the quest and its next step, what you were trying and what you carried, the picture that brings it back and the last minute before saving. **Give me a hint** goes one step at a time: a question, a direction, then the solution, from your screen and the guides saved for that game. Home lists the games to pick up again. Without Baird it shows your last note and open goals. The session is logged by itself with its minutes, and a diary line waits to be kept or discarded.
 - **Sessions and reservations**: session timer (also from home), manual logging with a date, a searchable play journal with notes and several replays per session, per-game goals and reports by period. Play reservations can be scheduled (including four weekly slots), postponed, repeated, linked to the recorded session and sent to the family agenda, which updates or completes the appointment.
@@ -58,7 +61,7 @@ The server adds the Faustus button to the web app's HTML by default. The button 
 | View | What Faustus receives |
 |------|----------------------|
 | Game page (`/show/<id>`) | the open game in `active_objects` with its ID, title, state and available platform, rating, hours, favourite, DLC, studio and genre details. Unsaved notes and session minutes or notes go in `view.editor`. |
-| Library (`/`) | up to eight games from the displayed results, or from "Playing now" and "Recently added" on the home tab. The tab, filters and sort go in `view`. The search text goes in `view.editor`. |
+| Today (`/`) and Library (`/library`) | up to eight games from the displayed results, or from the ones in progress and the last added in Today. The filters, the order and the chosen game go in `view`. The search text goes in `view.editor`. |
 | Stats and profile | a summary in `view.summary` (games by status, hours, favourites, most played). The profile view also includes the profile from the selected source in `view.profile` when available. |
 | Custom list (`/list/<id>`) | a saved list from the selected source with its ID, name, item count and visibility in `active_objects` |
 | Explore | the search text in `view.editor` |

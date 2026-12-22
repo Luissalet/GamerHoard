@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { colors, space, font, radius } from '../src/theme';
+import { colors, space, font, radius, bold, medium } from '../src/theme';
 import { getPendingRequests, respondFollowRequest, type UserResult } from '../src/social';
 
 export default function RequestsScreen() {
@@ -42,14 +42,14 @@ export default function RequestsScreen() {
                   <Pressable style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }} onPress={() => router.push(`/u/${u.handle}`)}>
                     {u.avatar_url
                       ? <Image source={{ uri: u.avatar_url }} style={s.avatar} contentFit="cover" />
-                      : <View style={[s.avatar, s.avatarFallback]}><Text style={{ color: colors.text, fontWeight: '800' }}>{initial}</Text></View>}
+                      : <View style={[s.avatar, s.avatarFallback]}><Text style={{ color: colors.text, fontWeight: bold }}>{initial}</Text></View>}
                     <View style={{ flex: 1, marginLeft: space(3) }}>
                       {u.display_name ? <Text style={font.h2} numberOfLines={1}>{u.display_name}</Text> : null}
-                      <Text style={[font.muted, u.display_name ? null : { color: colors.text, fontWeight: '700' }]}>@{u.handle}</Text>
+                      <Text style={[font.muted, u.display_name ? null : { color: colors.text, fontWeight: medium }]}>@{u.handle}</Text>
                     </View>
                   </Pressable>
                   <View style={{ flexDirection: 'row', gap: space(2) }}>
-                    <Pressable onPress={() => respond(u.id, true)} disabled={busy === u.id} style={s.accept}><Text style={{ color: colors.accentInk, fontWeight: '800' }}>{t('requests.accept')}</Text></Pressable>
+                    <Pressable onPress={() => respond(u.id, true)} disabled={busy === u.id} style={s.accept}><Text style={{ color: colors.accentInk, fontWeight: bold }}>{t('requests.accept')}</Text></Pressable>
                     <Pressable onPress={() => respond(u.id, false)} disabled={busy === u.id} style={s.reject}><Ionicons name="close" size={18} color={colors.text} /></Pressable>
                   </View>
                 </View>

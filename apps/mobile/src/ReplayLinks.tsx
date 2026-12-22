@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { FamilyRef, SessionReplays } from './db/types';
 import { openFamilyItem } from './familyOpen';
-import { colors, font, space } from './theme';
+import { colors, font, space, tap, linkWeight, medium } from './theme';
 
 const SHORT_REPLAY = 12;
 
@@ -19,9 +19,9 @@ export function ReplayLinks({ session }: { session: SessionReplays }) {
   if (!replays.length) return null;
 
   const link = (ref: FamilyRef, label: string, key?: string) => (
-    <Pressable key={key} accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center' }}
+    <Pressable key={key} accessibilityRole="link" style={{ minHeight: tap, justifyContent: 'center' }}
       onPress={() => void open(ref)}>
-      <Text style={{ ...font.body, color: colors.accent }}>{label}</Text>
+      <Text style={{ ...font.body, color: colors.link, fontWeight: linkWeight }}>{label}</Text>
     </Pressable>
   );
   return (
@@ -38,9 +38,9 @@ export function ReplayLinks({ session }: { session: SessionReplays }) {
               return link(source, [name, label].filter(Boolean).join(' · ') || t('playPlan.turn', { number: turn + 1 }), source.locator ?? String(turn));
             })}
             {short ? null : (
-              <Pressable accessibilityRole="button" aria-expanded={open} style={{ minHeight: 44, justifyContent: 'center' }}
+              <Pressable accessibilityRole="button" aria-expanded={open} style={{ minHeight: tap, justifyContent: 'center' }}
                 onPress={() => setExpanded(open ? undefined : index)}>
-                <Text style={{ ...font.body, color: colors.accent, fontWeight: '700' }}>
+                <Text style={{ ...font.body, color: colors.link, fontWeight: medium }}>
                   {t(open ? 'playPlan.fewerTurns' : 'playPlan.allTurns', { total: turns.length })}
                 </Text>
               </Pressable>

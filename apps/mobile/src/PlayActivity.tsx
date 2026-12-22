@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { ShowRow } from './db';
 import { loadPlayActivity, publishPlayActivity, type ActivityPeriod } from './db/localapi';
-import { colors, font, radius, space } from './theme';
+import { colors, font, radius, space, tap, linkWeight, medium } from './theme';
 import { useQuery } from './useData';
 import { MemoryPublication } from './MemoryPublication';
 
@@ -120,18 +120,18 @@ function ActivityDetails({ games, period }: { games: ShowRow[]; period: Activity
 const s = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.md, padding: space(3), borderWidth: 1, borderColor: colors.border, gap: space(2) },
   controls: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2), alignItems: 'center' },
-  preset: { minHeight: 44, paddingHorizontal: space(3), justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border },
+  preset: { minHeight: tap, paddingHorizontal: space(3), justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border },
   selected: { backgroundColor: colors.accent },
-  selectedText: { color: colors.accentInk, fontWeight: '700' },
+  selectedText: { color: colors.accentInk, fontWeight: medium },
   details: { gap: space(2) },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: space(3), alignItems: 'center', paddingVertical: space(2) },
-  metric: { ...font.h2, color: colors.accent },
+  metric: { ...font.h2, color: colors.link, fontWeight: linkWeight },
   day: { flexDirection: 'row', gap: space(2), alignItems: 'center', minHeight: 24 },
   date: { ...font.muted, width: 52 },
   track: { height: 6, backgroundColor: colors.surfaceAlt, borderRadius: radius.pill, overflow: 'hidden', flex: 1 },
   bar: { height: '100%', backgroundColor: colors.accent },
-  game: { flexDirection: 'row', minHeight: 44, gap: space(2), alignItems: 'center', borderTopWidth: 1, borderColor: colors.border },
-  gameTitle: { ...font.body, color: colors.accent, flex: 1, minWidth: 0 },
-  action: { minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center' },
-  link: { ...font.body, color: colors.accent, fontWeight: '700' },
+  game: { flexDirection: 'row', minHeight: tap, gap: space(2), alignItems: 'center', borderTopWidth: 1, borderColor: colors.border },
+  gameTitle: { ...font.body, color: colors.link, fontWeight: linkWeight, flex: 1, minWidth: 0 },
+  action: { minHeight: tap, alignSelf: 'flex-start', justifyContent: 'center' },
+  link: { ...font.body, color: colors.link, fontWeight: medium },
 });

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { colors, space, font, radius } from '../theme';
+import { colors, space, font, radius, bold } from '../theme';
 import { useSession } from './session';
 import { banInfo } from '../moderation';
 
@@ -22,7 +22,7 @@ export function SuspendedScreen() {
       </Text>
       <Text style={[font.muted, { textAlign: 'center', lineHeight: 19 }]}>{t('suspended.contact')}</Text>
       <Pressable style={s.btn} onPress={() => signOut()}>
-        <Text style={{ color: colors.text, fontWeight: '800' }}>{t('settings.signOut')}</Text>
+        <Text style={{ color: colors.text, fontWeight: bold }}>{t('settings.signOut')}</Text>
       </Pressable>
     </View>
   );

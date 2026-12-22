@@ -4,15 +4,16 @@ import { PlayAgenda } from '../../src/PlayAgenda';
 import { PendingFamilySends } from '../../src/PendingFamilySends';
 import { ActiveTimers } from '../../src/ActiveTimers';
 import { ResumeGames } from '../../src/WhereLeft';
+import { Today } from '../../src/web/pages';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { View, Text, Pressable, StyleSheet, useWindowDimensions, TextInput, Platform, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
 import { Image } from 'expo-image';
-import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Redirect, useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, space, font, radius } from '../../src/theme';
+import { colors, space, font, radius, tap, bold, medium, size } from '../../src/theme';
 import { NotificationBell } from '../../src/NotificationBell';
 import { DragScrollView } from '../../src/DragScrollView';
 import { useQuery } from '../../src/useData';
@@ -68,8 +69,8 @@ function PlayingCard({ game, onPress, onLongPress }: { game: ShowRow; onPress: (
     <Pressable style={{ width: 230 }} onPress={onPress} onLongPress={onLongPress} delayLongPress={350}>
       <Image source={{ uri: game.poster ?? posterFor(game.tvdb_id) }} style={s.playingCover} contentFit="cover" transition={150} />
       <View style={s.playingBar}><View style={{ height: 4, width: `${Math.max(pr.frac * 100, 4)}%`, backgroundColor: barColor[pr.color] === 'transparent' ? colors.accent : barColor[pr.color] }} /></View>
-      <Text style={[font.body, { fontWeight: '700', marginTop: 6 }]} numberOfLines={1}>{game.title}</Text>
-      <Text style={[font.muted, { fontSize: 11, marginTop: 1 }]} numberOfLines={1}>
+      <Text style={[font.body, { fontWeight: medium, marginTop: 6 }]} numberOfLines={1}>{game.title}</Text>
+      <Text style={[font.muted, { fontSize: size(11), marginTop: 1 }]} numberOfLines={1}>
         {hours ? t('gameDetail.yourHours', { h: hours }) : t('categories.watching')}
         {(game.total_episodes ?? 0) > 0 ? `  ·  DLC ${game.watched_episodes}/${game.total_episodes}` : ''}
       </Text>
@@ -81,11 +82,11 @@ function Section({ title, action, onAction, children }: { title: string; action?
   return (
     <View style={{ marginTop: space(5) }}>
       <View style={s.sectionRow}>
-        <Text style={[font.h1, { fontSize: 20, flex: 1 }]}>{title}</Text>
+        <Text style={[font.h1, { fontSize: size(20), flex: 1 }]}>{title}</Text>
         {action && onAction ? (
           <Pressable onPress={onAction} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{action}</Text>
-            <Ionicons name="chevron-forward" size={14} color={colors.accent} />
+            <Text style={{ color: colors.link, fontWeight: medium, fontSize: 13 }}>{action}</Text>
+            <Ionicons name="chevron-forward" size={14} color={colors.quiet} />
           </Pressable>
         ) : null}
       </View>
@@ -94,7 +95,19 @@ function Section({ title, action, onAction, children }: { title: string; action?
   );
 }
 
-export default function GamesScreen() {
+/** The local web client: what is going on now. The old addresses of a search open the library. */
+function WebHome() {
+  const params = useLocalSearchParams<Record<string, string>>();
+  const { browse, ts, ...search } = params;
+  const asks = browse === '1' || params.fav === '1' || params.family === 'missing' || ['q', 'status', 'genre', 'sort'].some((key) => params[key]);
+  return asks ? <Redirect href={{ pathname: '/library', params: search }} /> : <Today />;
+}
+
+export default function HomeScreen() {
+  return familyWeb ? <WebHome /> : <GamesScreen />;
+}
+
+function GamesScreen() {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const { width } = useWindowDimensions();
@@ -259,11 +272,11 @@ export default function GamesScreen() {
       <Text style={[font.muted, { marginTop: space(2), textAlign: 'center', lineHeight: 20 }]}>{t('games.emptyLibrary')}</Text>
       <Pressable style={s.exploreBtn} onPress={() => router.push('/explore')}>
         <Ionicons name="compass-outline" size={18} color={colors.accentInk} />
-        <Text style={{ color: colors.accentInk, fontWeight: '800' }}>  {t('games.goExplore')}</Text>
+        <Text style={{ color: colors.accentInk, fontWeight: bold }}>  {t('games.goExplore')}</Text>
       </Pressable>
       <Pressable style={s.steamBtn} onPress={() => router.push('/import')}>
         <Ionicons name="logo-steam" size={18} color={colors.text} />
-        <Text style={{ color: colors.text, fontWeight: '800' }}>  {t('steam.title')}</Text>
+        <Text style={{ color: colors.text, fontWeight: bold }}>  {t('steam.title')}</Text>
       </Pressable>
     </View>
   );
@@ -298,12 +311,12 @@ export default function GamesScreen() {
         {screen === 'all' ? (
           <Pressable accessibilityRole="button" accessibilityLabel={t('games.orderBy', { sort: sortLabel[sort] })} onPress={() => setSort(nextSort[sort])} hitSlop={8} style={s.sortBtn}>
             <Ionicons name={sortIcon[sort]} size={15} color={colors.text} />
-            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 12 }}>{sortLabel[sort]}</Text>
+            <Text style={{ color: colors.text, fontWeight: medium, fontSize: 12 }}>{sortLabel[sort]}</Text>
           </Pressable>
         ) : null}
         {familyWeb && screen === 'all' ? (
           <Pressable accessibilityRole="button" accessibilityLabel={t('games.copySearch')} onPress={copySearch} style={s.clearSearch}>
-            <Ionicons name="link-outline" size={20} color={colors.accent} />
+            <Ionicons name="link-outline" size={20} color={colors.quiet} />
           </Pressable>
         ) : null}
       </View>
@@ -320,7 +333,7 @@ export default function GamesScreen() {
             <Pressable accessibilityRole="button" accessibilityLabel={t('games.addByTitle')}
               accessibilityState={{ expanded: manualOpen }} style={s.homeAction}
               onPress={() => setManualOpen((open) => !open)}>
-              <Ionicons name="add" size={18} color={colors.accent} />
+              <Ionicons name="add" size={18} color={colors.quiet} />
               <Text style={s.retryText}>{t('games.addByTitle')}</Text>
             </Pressable>
             <Pressable accessibilityRole="link" style={s.homeAction} onPress={() => router.push('/wishlist')}>
@@ -432,12 +445,12 @@ export default function GamesScreen() {
             {(all ?? []).length === 0 ? (
               <Pressable style={s.exploreBtn} onPress={() => router.push('/explore')}>
                 <Ionicons name="compass-outline" size={18} color={colors.accentInk} />
-                <Text style={{ color: colors.accentInk, fontWeight: '800' }}>  {t('games.goExplore')}</Text>
+                <Text style={{ color: colors.accentInk, fontWeight: bold }}>  {t('games.goExplore')}</Text>
               </Pressable>
             ) : backlogCount > 0 ? (
               <Pressable style={s.exploreBtn} onPress={() => setPickerOpen(true)}>
                 <Ionicons name="dice" size={18} color={colors.accentInk} />
-                <Text style={{ color: colors.accentInk, fontWeight: '800' }}>  {t('games.nextPick')}</Text>
+                <Text style={{ color: colors.accentInk, fontWeight: bold }}>  {t('games.nextPick')}</Text>
               </Pressable>
             ) : null}
           </View>
@@ -478,17 +491,17 @@ export default function GamesScreen() {
             <View style={s.filterSheet}>
               <Pressable onPress={() => { setFavOnly((v) => !v); setShowFilters(false); }} style={[s.filterChip, favOnly && s.filterChipActive, { flexDirection: 'row', alignItems: 'center', gap: 5 }]}>
                 <Ionicons name={favOnly ? 'heart' : 'heart-outline'} size={13} color={favOnly ? colors.accentInk : colors.danger} />
-                <Text style={{ color: favOnly ? colors.accentInk : colors.text, fontWeight: '700', fontSize: 13 }}>{t('games.favorites')}</Text>
+                <Text style={{ color: favOnly ? colors.accentInk : colors.text, fontWeight: medium, fontSize: 13 }}>{t('games.favorites')}</Text>
               </Pressable>
               {[{ key: 'all' as const }, ...CATEGORIES].map((c) => (
                 <Pressable key={c.key} onPress={() => { setFilter(c.key as any); setShowFilters(false); }} style={[s.filterChip, filter === c.key && s.filterChipActive]}>
-                  <Text style={{ color: filter === c.key ? colors.accentInk : colors.text, fontWeight: '700', fontSize: 13 }}>{c.key === 'all' ? t('categories.all') : t('categories.' + c.key)}</Text>
+                  <Text style={{ color: filter === c.key ? colors.accentInk : colors.text, fontWeight: medium, fontSize: 13 }}>{c.key === 'all' ? t('categories.all') : t('categories.' + c.key)}</Text>
                 </Pressable>
               ))}
               {libGenreIds.length > 0 && <View style={s.filterDivider} />}
               {libGenreIds.length > 0 && [{ id: 'all' as const }, ...libGenreIds.map((id) => ({ id }))].map((g) => (
                 <Pressable key={'g' + g.id} onPress={() => { setGenreFilter(g.id as any); setShowFilters(false); }} style={[s.filterChip, genreFilter === g.id && s.filterChipActive]}>
-                  <Text style={{ color: genreFilter === g.id ? colors.accentInk : colors.text, fontWeight: '700', fontSize: 13 }}>{g.id === 'all' ? t('games.allGenres') : genreNames[g.id as number]}</Text>
+                  <Text style={{ color: genreFilter === g.id ? colors.accentInk : colors.text, fontWeight: medium, fontSize: 13 }}>{g.id === 'all' ? t('games.allGenres') : genreNames[g.id as number]}</Text>
                 </Pressable>
               ))}
             </View>
@@ -511,44 +524,44 @@ const s = StyleSheet.create({
   tab: { ...font.h2, color: colors.textMuted },
   tabActive: { color: colors.text, borderBottomWidth: 2, borderBottomColor: colors.text, paddingBottom: 6 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  searchRow: { flexDirection: 'row', alignItems: 'center', gap: space(2), marginHorizontal: space(3), marginVertical: space(2), paddingHorizontal: space(3), minHeight: 44, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
-  searchInput: { flex: 1, minWidth: 0, minHeight: 44, color: colors.text, fontSize: 14 },
-  clearSearch: { minWidth: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: space(2), marginHorizontal: space(3), marginVertical: space(2), paddingHorizontal: space(3), minHeight: tap, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
+  searchInput: { flex: 1, minWidth: 0, minHeight: tap, color: colors.text, fontSize: size(14) },
+  clearSearch: { minWidth: 44, minHeight: tap, justifyContent: 'center', alignItems: 'center' },
   shareNotice: { marginHorizontal: space(3), paddingHorizontal: space(3), paddingBottom: space(2), gap: space(1) },
   homeActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space(3), marginHorizontal: space(4), alignItems: 'center' },
-  homeAction: { minHeight: 44, flexDirection: 'row', gap: space(1), alignItems: 'center', justifyContent: 'center' },
+  homeAction: { minHeight: tap, flexDirection: 'row', gap: space(1), alignItems: 'center', justifyContent: 'center' },
   manualEntry: { marginHorizontal: space(4), marginBottom: space(3), padding: space(2), gap: space(1), backgroundColor: colors.surface, borderRadius: radius.md },
   manualRow: { flexDirection: 'row', alignItems: 'center', gap: space(3) },
-  manualInput: { ...font.body, flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: space(2), backgroundColor: colors.surfaceAlt, borderRadius: radius.sm },
+  manualInput: { ...font.body, flex: 1, minWidth: 0, minHeight: tap, paddingHorizontal: space(2), backgroundColor: colors.surfaceAlt, borderRadius: radius.sm },
   loadNotice: { marginHorizontal: space(4), flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space(3) },
-  retryText: { ...font.body, color: colors.accent, fontWeight: '700' },
+  retryText: { ...font.body, color: colors.link, fontWeight: medium },
   sortBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceAlt, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5 },
   cover: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
   barTrack: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, backgroundColor: '#0007', borderBottomLeftRadius: radius.md, borderBottomRightRadius: radius.md, overflow: 'hidden' },
   favDot: { position: 'absolute', top: 6, right: 6, backgroundColor: '#000A', borderRadius: 10, padding: 3 },
   hoursTag: { position: 'absolute', top: 6, left: 6, backgroundColor: '#000A', borderRadius: radius.pill, paddingHorizontal: 6, paddingVertical: 2 },
-  hoursTagText: { color: colors.text, fontSize: 10, fontWeight: '700' },
+  hoursTagText: { color: colors.text, fontSize: size(10), fontWeight: medium },
   rateTag: { position: 'absolute', bottom: 10, right: 6, flexDirection: 'row', alignItems: 'center', backgroundColor: '#000A', borderRadius: radius.pill, paddingHorizontal: 6, paddingVertical: 2 },
-  rateTagText: { color: colors.text, fontSize: 10, fontWeight: '700' },
+  rateTagText: { color: colors.text, fontSize: size(10), fontWeight: medium },
   cellTitle: { ...font.body, fontSize: 12, marginTop: 4 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space(8) },
   exploreBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.accent, paddingHorizontal: 20, paddingVertical: 12, borderRadius: radius.pill, marginTop: space(4) },
   steamBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 20, paddingVertical: 12, borderRadius: radius.pill, marginTop: space(3) },
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: space(2), paddingHorizontal: space(3), paddingTop: space(5), paddingBottom: space(2) },
-  sectionTitle: { ...font.h1, fontSize: 20 },
+  sectionTitle: { ...font.h1, fontSize: size(20) },
   sectionCount: { ...font.muted, backgroundColor: colors.surfaceAlt, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, overflow: 'hidden' },
   sectionRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space(4), marginBottom: space(3) },
   statsStrip: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, marginHorizontal: space(4), marginTop: space(4), paddingVertical: space(3) },
   statCell: { flex: 1, alignItems: 'center' },
-  statNum: { ...font.h1, fontSize: 20 },
-  statLbl: { ...font.muted, fontSize: 11 },
+  statNum: { ...font.h1, fontSize: size(20) },
+  statLbl: { ...font.muted, fontSize: size(11) },
   statDiv: { width: 1, height: 28, backgroundColor: colors.border },
   playingCover: { width: 230, aspectRatio: 16 / 9, borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
   playingBar: { height: 4, backgroundColor: colors.surfaceAlt, borderRadius: 2, marginTop: 6, overflow: 'hidden' },
   pickCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, marginHorizontal: space(4), marginTop: space(5), padding: space(3) },
   pickIcon: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   fab: { position: 'absolute', bottom: space(4), alignSelf: 'center', flexDirection: 'row', alignItems: 'center', backgroundColor: colors.accent, paddingHorizontal: 20, paddingVertical: 12, borderRadius: radius.pill, shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
-  fabText: { color: colors.accentInk, fontWeight: '800' },
+  fabText: { color: colors.accentInk, fontWeight: bold },
   filterSheet: { position: 'absolute', bottom: space(4) + 52, alignSelf: 'center', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: space(3), maxWidth: 520 },
   filterChip: { backgroundColor: colors.surfaceAlt, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill },
   filterChipActive: { backgroundColor: colors.accent },

@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, space, font, radius } from '../src/theme';
+import { colors, space, font, radius, upper, wide } from '../src/theme';
 import { LANGS, setLanguage, type LangCode } from '../src/i18n';
 
 export default function LanguageScreen() {
@@ -41,7 +41,7 @@ export default function LanguageScreen() {
 const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: space(2), paddingHorizontal: space(3), paddingVertical: space(3), borderBottomWidth: 1, borderBottomColor: colors.border },
   backBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  section: { ...font.muted, textTransform: 'uppercase', fontSize: 12, letterSpacing: 1, marginLeft: space(1) },
+  section: { ...font.muted, ...upper, fontSize: 12, ...wide, marginLeft: space(1) },
   group: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', padding: space(4) },
   sep: { height: 1, backgroundColor: colors.border, marginLeft: space(4) },

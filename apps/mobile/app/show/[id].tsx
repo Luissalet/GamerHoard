@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, space, font, radius } from '../../src/theme';
+import { colors, space, font, radius, bold, medium, size } from '../../src/theme';
 import i18n from '../../src/i18n';
 import { useQuery } from '../../src/useData';
 import { data, type ShowRow } from '../../src/db';
@@ -24,6 +24,9 @@ import { GameGuides } from '../../src/GameGuides';
 import { GameMemory } from '../../src/GameMemory';
 import { SteamAchievementsCard } from '../../src/SteamAchievementsCard';
 import { useCopilotView } from '../../src/copilotRegistry';
+import { GamePage } from '../../src/web/pages';
+import type { Part } from '../../src/web/GamePage';
+import { LIB_STATE, UI_STATE } from '../../src/db/localapiMap';
 import { ShareButton } from '../../src/ShareButton';
 import { ListPickerModal } from '../../src/ListPickerModal';
 import { Fireworks } from '../../src/Fireworks';
@@ -247,6 +250,81 @@ function GameScreen({ id, family, section, planKey, reservationKey, deliveryId, 
     { st: 'dropped', key: 'gameDetail.stDropped' },
   ];
 
+  const dlcList = (
+    <View style={{ paddingTop: space(3) }}>
+      <Text style={[font.muted, { paddingHorizontal: space(4), marginBottom: space(2) }]}>{t('gameDetail.dlcHint')}</Text>
+      {dlcs == null ? <ActivityIndicator color={colors.accent} /> : dlcs.map((d) => {
+        const on = dlcDone.has(d.number);
+        return (
+          <Pressable key={d.number} style={s.dlcRow} onPress={() => toggleDlc(d.number)}>
+            <Image source={{ uri: gameImg(d.still) ?? cover }} style={s.dlcShot} contentFit="cover" />
+            <View style={{ flex: 1, marginHorizontal: space(3) }}>
+              <Text style={font.h2} numberOfLines={2}>{d.name}</Text>
+              {d.air ? <Text style={font.muted}>{d.air.slice(0, 4)}</Text> : null}
+            </View>
+            <View style={[s.check, { backgroundColor: on ? colors.success : 'transparent', borderColor: on ? colors.success : colors.textMuted }]}>
+              <Ionicons name="checkmark" size={18} color={on ? colors.accentInk : colors.textMuted} />
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+
+  if (familyWeb) {
+    const es = i18n.language.startsWith('es'), T = (a: string, b: string) => (es ? a : b);
+    const studio = det?.developers?.[0]?.name ?? game.network, year = det?.year;
+    const facts = [studio, year, det?.playtime ? t('detail.playHours', { n: det.playtime }) : null, det?.esrb].filter(Boolean).join(', ');
+    const parts: Part[] = [
+      ...(inLibrary ? [
+        { id: 'left', name: '', body: <WhereLeft gameId={game.tvdb_id} /> },
+        { id: 'sessions', name: t('sessions.title'), testid: 'sessions-section', panel: sessionsPanel, body: <SessionsCard gameId={game.tvdb_id} planKey={planKey} timerRefresh={timerRefresh}
+          refreshVersion={sessionVersion} onLogged={refreshGame} onOpenReservation={openSessionReservation} /> },
+        { id: 'notes', name: t('notes.title'), path: 'notes', body: <NotesCard value={game.notes ?? null} onSave={saveNotes} /> },
+        { id: 'goals', name: t('goals.title'), body: <GameGoals gameId={game.tvdb_id} /> },
+        { id: 'plan', name: T('Plan', 'Plan'), testid: 'play-plan-section', panel: planPanel, body: <PlayPlanEditor key={game.tvdb_id + ':' + (reservationKey ?? '')} gameId={game.tvdb_id} selectedKey={reservationKey}
+          deliveryId={deliveryId} focusPurchase={section === 'purchase'} purchaseKey={section === 'purchase' ? purchaseKey : undefined} onSessionUnlinked={() => setSessionVersion((version) => version + 1)} /> },
+        ...(game.steam_appid && data.getAchievements ? [{ id: 'achievements', name: t('achievements.tab'), body: <SteamAchievementsCard gameId={game.tvdb_id} /> }] : []),
+      ] : []),
+      ...(hasDlc ? [{ id: 'dlc', name: t('gameDetail.dlc'), body: dlcList }] : []),
+      { id: 'about', name: T('El juego', 'The game'), body: <>
+        {det?.overview ? <Text style={s.overview}><FamilyText>{det.overview}</FamilyText></Text> : null}
+        <StudioRow developers={det?.developers} publishers={det?.publishers} />
+        <SagaRow gameId={det?.tmdbId} currentId={det?.tmdbId} />
+        <Trailer url={det?.trailerUrl} />
+        <Screenshots gameId={det?.tmdbId} />
+        <AlsoPlayed items={det?.recommendations} />
+        <Scores metacritic={det?.metacritic} rating={det?.rating} title={game.title} website={det?.website} />
+      </> },
+      ...(inLibrary ? [
+        { id: 'guides', name: T('Guías', 'Guides'), body: <GameGuides gameId={game.tvdb_id} /> },
+        { id: 'wish', name: t('wish.title'), path: 'wish', testid: 'wishlist-section', panel: wishPanel, body: <WishEditor gameId={game.tvdb_id} /> },
+        { id: 'resources', name: t('resources.title'), body: <GameResources gameId={game.tvdb_id} /> },
+        { id: 'memory', name: '', body: <GameMemory gameId={game.tvdb_id} uri={game.family_uri} /> },
+        { id: 'related', name: relatedCount ? t('family.related') : '', body: <FamilyRelated uri={game.family_uri ?? gameUri(game.tvdb_id)} panel={relatedPanel} onCount={setRelatedCount} /> },
+      ] : []),
+    ];
+    return (
+      <GamePage id={game.tvdb_id} uri={game.family_uri ?? gameUri(game.tvdb_id)} title={game.title} cover={game.poster ?? gameImg(det?.posterPath) ?? null} inLibrary={inLibrary} arrived={family === 'game' || family === 'catalog-game'}
+        state={LIB_STATE[game.state] ?? 'backlog'} favorite={favorite} rating={game.user_rating ?? null} minutes={game.playtime_minutes ?? 0}
+        onState={(next: string) => void setState(UI_STATE[next] as GameState)} onFavorite={() => void toggleFavorite()} onRating={(value: number | null) => void setRating(value)}
+        onCover={() => setPickerOpen(true)} onLibrary={() => void toggleLibrary()} onBack={goBack} onReload={() => void refreshGame()}
+        meta={facts ? <div className="g-dato">{facts}</div> : null} parts={parts}
+        side={<>
+          <WherePlay stores={det?.stores} />
+          <PlatformOwnership platforms={det?.platforms} owned={owned} onToggle={toggleOwnedPlatform} />
+          <Genres genres={det?.genres} />
+          <button className="h-btn" onClick={() => setListPickerOpen(true)}>{t('lists.addTo')}</button>
+          {!det && !detLoading ? <button className="h-btn h-btn-0" onClick={() => setDetNonce((n) => n + 1)}>{T('Buscar los datos del juego', 'Look up the game')}</button> : null}
+        </>}
+        over={<>
+          <ListPickerModal visible={listPickerOpen} target={{ kind: 'series', tvdb: gameId }} onEnsure={ensureInLibrary} onClose={() => setListPickerOpen(false)} />
+          <PosterPickerModal visible={pickerOpen} tmdbId={det?.tmdbId} current={game.poster} onClose={() => setPickerOpen(false)} onPick={pickCover} />
+          {celebrate && <Fireworks label={celebrate} onDone={() => setCelebrate(null)} />}
+        </>} />
+    );
+  }
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Image source={{ uri: hero }} style={s.hero} contentFit="cover" blurRadius={det?.backdrop ? 0 : 3} />
@@ -261,7 +339,7 @@ function GameScreen({ id, family, section, planKey, reservationKey, deliveryId, 
           <View style={{ flex: 1, marginLeft: space(3), justifyContent: 'flex-end' }}>
             <Text accessibilityRole="header" style={font.display} numberOfLines={3}>{game.title}</Text>
             <Meta det={det} />
-            {game.playtime_minutes ? <Text style={{ color: colors.accent, fontWeight: '700', marginTop: 2 }}>{t('gameDetail.yourHours', { h: Math.round((game.playtime_minutes || 0) / 60) })}</Text> : null}
+            {game.playtime_minutes ? <Text style={{ color: colors.link, fontWeight: medium, marginTop: 2 }}>{t('gameDetail.yourHours', { h: Math.round((game.playtime_minutes || 0) / 60) })}</Text> : null}
             <Text style={[font.muted, { marginTop: 2 }]}>{inLibrary ? t('categories.' + cat) : t('gameDetail.notInLibrary')}</Text>
             {inLibrary && tab === 'info' ? (
               <View style={s.sectionShortcuts}>
@@ -293,7 +371,7 @@ function GameScreen({ id, family, section, planKey, reservationKey, deliveryId, 
             const on = inLibrary && game.state === st;
             return (
               <Pressable key={st} style={[s.stateChip, on && s.stateChipOn]} onPress={() => setState(st)}>
-                <Text style={{ color: on ? colors.accentInk : colors.text, fontWeight: '700', fontSize: 12 }}>{t(key)}</Text>
+                <Text style={{ color: on ? colors.accentInk : colors.text, fontWeight: medium, fontSize: 12 }}>{t(key)}</Text>
               </Pressable>
             );
           })}
@@ -316,12 +394,12 @@ function GameScreen({ id, family, section, planKey, reservationKey, deliveryId, 
               <Genres genres={det?.genres} />
               {det?.overview ? <Text style={s.overview}><FamilyText>{det.overview}</FamilyText></Text> : detLoading ? <ActivityIndicator style={{ marginTop: space(4) }} color={colors.textMuted} /> : !det ? (
                 <Pressable style={s.retryRow} onPress={() => setDetNonce((n) => n + 1)}>
-                  <Ionicons name="refresh" size={16} color={colors.accent} />
-                  <Text style={{ color: colors.accent, fontWeight: '700' }}>  {t('detail.loadError')} · {t('common.retry')}</Text>
+                  <Ionicons name="refresh" size={16} color={colors.quiet} />
+                  <Text style={{ color: colors.link, fontWeight: medium }}>  {t('detail.loadError')} · {t('common.retry')}</Text>
                 </Pressable>
               ) : null}
               <NotesCard value={game.notes ?? null} onSave={saveNotes} />
-              <Pressable onPress={() => setListPickerOpen(true)} style={{ padding: space(3), marginVertical: space(2) }}><Text style={[font.body, { color: colors.accent }]}>{t('lists.addTo')}</Text></Pressable>
+              <Pressable onPress={() => setListPickerOpen(true)} style={{ padding: space(3), marginVertical: space(2) }}><Text style={[font.body, { color: colors.link }]}>{t('lists.addTo')}</Text></Pressable>
               <ListPickerModal visible={listPickerOpen} target={{ kind: 'series', tvdb: gameId }} onEnsure={ensureInLibrary} onClose={() => setListPickerOpen(false)} />
               {inLibrary ? (
                 familyWeb ? React.createElement('div', { ref: sessionsPanel, tabIndex: -1, 'data-testid': 'sessions-section' },
@@ -347,26 +425,7 @@ function GameScreen({ id, family, section, planKey, reservationKey, deliveryId, 
               {inLibrary && familyWeb ? <GameResources gameId={game.tvdb_id} /> : null}
               {inLibrary ? <FamilyRelated uri={game.family_uri ?? gameUri(game.tvdb_id)} panel={relatedPanel} onCount={setRelatedCount} /> : null}
             </>
-          ) : (
-            <View style={{ paddingTop: space(3) }}>
-              <Text style={[font.muted, { paddingHorizontal: space(4), marginBottom: space(2) }]}>{t('gameDetail.dlcHint')}</Text>
-              {dlcs == null ? <ActivityIndicator color={colors.accent} /> : dlcs.map((d) => {
-                const on = dlcDone.has(d.number);
-                return (
-                  <Pressable key={d.number} style={s.dlcRow} onPress={() => toggleDlc(d.number)}>
-                    <Image source={{ uri: gameImg(d.still) ?? cover }} style={s.dlcShot} contentFit="cover" />
-                    <View style={{ flex: 1, marginHorizontal: space(3) }}>
-                      <Text style={font.h2} numberOfLines={2}>{d.name}</Text>
-                      {d.air ? <Text style={font.muted}>{d.air.slice(0, 4)}</Text> : null}
-                    </View>
-                    <View style={[s.check, { backgroundColor: on ? colors.success : 'transparent', borderColor: on ? colors.success : colors.textMuted }]}>
-                      <Ionicons name="checkmark" size={18} color={on ? colors.accentInk : colors.textMuted} />
-                    </View>
-                  </Pressable>
-                );
-              })}
-            </View>
-          )}
+          ) : dlcList}
         </View>
       </ScrollView>
 
@@ -381,7 +440,7 @@ function GameScreen({ id, family, section, planKey, reservationKey, deliveryId, 
 const s = StyleSheet.create({
   sectionShortcuts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space(3) },
   sessionShortcut: { alignSelf: 'flex-start', marginTop: space(2) },
-  shortcutText: { ...font.body, color: colors.accent, fontWeight: '700' },
+  shortcutText: { ...font.body, color: colors.link, fontWeight: medium },
   center: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   hero: { position: 'absolute', top: 0, left: 0, right: 0, height: 340 },
   fade: { position: 'absolute', top: 250, left: 0, right: 0, height: 90, backgroundColor: colors.bg, opacity: 0.65 },
@@ -392,7 +451,7 @@ const s = StyleSheet.create({
   headerBarTrack: { height: 5, backgroundColor: colors.surfaceAlt, marginTop: space(3) },
   actionRow: { flexDirection: 'row', alignItems: 'stretch', gap: space(2), marginHorizontal: space(4), marginTop: space(3) },
   lib: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: space(3), borderRadius: radius.pill },
-  libText: { fontWeight: '800', fontSize: 15 },
+  libText: { fontWeight: bold, fontSize: size(15) },
   iconBtn: { width: 52, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1.5 },
   stateRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginHorizontal: space(4), marginTop: space(3) },
   stateChip: { flexGrow: 1, alignItems: 'center', paddingVertical: 8, paddingHorizontal: space(2), borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },

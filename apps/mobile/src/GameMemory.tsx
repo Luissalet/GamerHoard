@@ -2,7 +2,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { gameMemory, publishMemory, type GameMemoryEntry } from './db/localapi';
-import { colors, font, space } from './theme';
+import { colors, font, space, tap, medium } from './theme';
 
 const copy = {
   en: {
@@ -94,6 +94,6 @@ export function GameMemory({ gameId, uri }: { gameId: number; uri?: string | nul
 const s = StyleSheet.create({
   section: { marginHorizontal: space(4), marginTop: space(4), padding: space(3), borderTopWidth: 1, borderColor: colors.border, gap: space(2) },
   controls: { flexDirection: 'row', flexWrap: 'wrap', gap: space(3) },
-  action: { minHeight: 44, justifyContent: 'center' },
-  link: { ...font.body, color: colors.accent, fontWeight: '700' },
+  action: { minHeight: tap, justifyContent: 'center' },
+  link: { ...font.body, color: colors.link, fontWeight: medium },
 });

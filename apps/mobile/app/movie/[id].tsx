@@ -4,7 +4,7 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, space, font, radius } from '../../src/theme';
+import { colors, space, font, radius, bold } from '../../src/theme';
 
 export default function MovieStub() {
   const router = useRouter();
@@ -14,7 +14,7 @@ export default function MovieStub() {
       <Text style={[font.h2, { marginTop: space(3), textAlign: 'center' }]}>GamerHoard</Text>
       <Text style={[font.muted, { marginTop: space(1), textAlign: 'center' }]}>Esta sección no está disponible.</Text>
       <Pressable style={s.btn} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
-        <Text style={{ color: colors.accentInk, fontWeight: '800' }}>Volver</Text>
+        <Text style={{ color: colors.accentInk, fontWeight: bold }}>Volver</Text>
       </Pressable>
     </View>
   );

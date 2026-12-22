@@ -2,7 +2,7 @@
 
 En la ficha de un juego, **Sesiones de juego** permite anotar los minutos o usar el cronómetro. Al registrar a mano, puedes indicar la fecha y hora a la que jugaste. Dejar el campo vacío usa la hora actual. El cronómetro de cada juego se conserva en el navegador. Al pausar, el intervalo de pausa queda fuera del total. Al guardar, se registra la fecha de inicio y se usan las notas del formulario.
 
-En **Inicio**, **Cronómetros activos** muestra los cronómetros en marcha o en pausa de ese navegador. Al pulsar un juego se abre directamente su sección de sesiones. El acceso desaparece cuando guardas o descartas el cronómetro.
+En **Hoy**, el juego con un cronómetro en marcha o en pausa en ese navegador sube al principio de **Jugando**, con su tiempo y los botones para pausar, guardar o descartar. Al guardar, **Poner un apunte** abre esa partida en el diario.
 
 **Editar sesión** cambia la duración y las notas de un registro reciente, conserva su fecha y actualiza el total de la ficha. En **Historial**, el buscador filtra por título entre las 200 entradas más recientes. Puedes ver las notas y saltar a las sesiones del juego.
 
@@ -30,17 +30,17 @@ En **Objetivos del juego**, añade tus propias metas. Puedes marcarlas como comp
 
 ## Buscar y preparar próximas partidas
 
-Usa **Añadir juego por título** desde **Inicio** para crear un pendiente sin consultar el catálogo. Al guardar se abre su ficha. Si la biblioteca ya contiene ese título, se abre directamente la ficha existente.
+Usa **Añadir juego** en la barra de arriba para crear un pendiente sin consultar el catálogo. Al guardar se abre su ficha. Si la biblioteca ya contiene ese título, se abre directamente la ficha existente.
 
-Busca por título desde **Inicio**. Los resultados aparecen en la misma pantalla. Al limpiar el campo recuperas Inicio. En los resultados, **Copiar enlace de búsqueda** conserva el texto, el estado, el género, los favoritos y el orden para que puedas recuperar la búsqueda al abrir la dirección.
+Busca por título en **Biblioteca**. **Copiar el enlace de esta búsqueda** conserva el texto, el estado, la plataforma, el género, los favoritos y el orden para que puedas recuperar la búsqueda al abrir la dirección.
 
-Añade juegos con **Añadir a próximas partidas** en sus fichas. En **Inicio** puedes reordenarlos, abrirlos, quitarlos e iniciar el primero. Al iniciarlo, el juego pasa a «Jugando», sale de la cola y la ficha abre las sesiones. Las exportaciones incluyen la cola de la biblioteca.
+Añade juegos con **Poner en próximas** en sus fichas. En **Hoy** puedes reordenarlos, abrirlos, quitarlos e iniciar el primero. Al iniciarlo, el juego pasa a «Jugando», sale de la cola y la ficha abre las sesiones. Las exportaciones incluyen la cola de la biblioteca.
 
 ## Colecciones de juegos
 
 En la ficha de un juego, **Guardar en lista** permite incluirlo en una colección nueva o existente. Las colecciones de juegos se guardan en la biblioteca compartida y se incluyen en su copia. Puedes abrirlas desde Perfil, cambiar su nombre, quitar juegos y eliminar la colección. Las listas antiguas siguen en el navegador. **Copiar juegos a la biblioteca compartida** crea una colección con los juegos que figuran en la biblioteca.
 
-Abre **Colecciones** desde Inicio para ver las colecciones compartidas o crear una vacía. Al crearla se abre su ficha. Puedes añadirle juegos desde sus fichas.
+Abre **Colecciones** en la barra (en el móvil, en **Más**) para ver las colecciones compartidas o crear una vacía. Al crearla se abre su ficha. Puedes añadirle juegos desde sus fichas.
 
 **Publicar colección en la memoria central** comparte su nombre, los juegos que contiene y sus direcciones. Si cambias la colección, vuelve a publicar para actualizar la misma entrada. **Copiar dirección de familia** permite abrir directamente la colección incluso si todavía no has publicado.
 
@@ -52,7 +52,7 @@ En la ficha, **Programar partida** reserva la próxima sesión del juego. Indica
 
 En **Sesiones de juego**, pulsa **Abrir reserva** junto a una sesión reciente para volver a la fecha en la que se registró.
 
-**Partidas programadas** en Inicio muestra las reservas por orden de fecha. El título abre la reserva. **Abrir cronómetro** lleva a **Sesiones de juego** con la reserva seleccionada. Registra el tiempo y podrás volver a esa reserva desde el diario con **Abrir reserva**.
+**Programadas** en Hoy muestra las reservas por orden de fecha. El título abre la reserva. **Cronómetro** lleva a **Sesiones de juego** con la reserva seleccionada. Registra el tiempo y podrás volver a esa reserva desde el diario con **Abrir reserva**.
 
 La agenda de la familia recoge las reservas de Gamer Hoard mientras la aplicación está en marcha. Cada entrada incluye el juego, la hora y la duración prevista. Al abrir la entrada llegas a **Programar partida** en su ficha.
 
@@ -74,23 +74,23 @@ Con varias fechas próximas, **Enviar próximas reservas a la agenda** usa el pr
 
 El **Historial de envíos** de la ficha conserva las peticiones y sus estados aunque cierres la página. Pulsa **Consultar envío** para recuperar el estado desde el destino. Si el destino indica que todavía no lo recibió, Gamer Hoard reanuda el envío con los datos guardados. Los resultados confirmados se abren desde su fila. La copia de biblioteca conserva el historial.
 
-En Inicio, **Partidas programadas** muestra **Abrir cita** cuando la agenda ha confirmado la reserva y **Abrir partida jugable** cuando el destino ha confirmado su preparación.
+En Hoy, **Programadas** muestra **Abrir cita** cuando la agenda ha confirmado la reserva y **Abrir partida jugable** cuando el destino ha confirmado su preparación.
 
 Si el juego ya tiene una preparación confirmada, una nueva reserva ofrece **Preparar con** el último formato usado. Se aplica el proyecto guardado a esa reserva. Puedes seguir utilizando **Acciones de familia** para elegir otro formato o proyecto. La opción de reutilización equivale a `action=prepare` y `reusePreparation=true` en `gamer_send_family_action`.
 
-**Envíos de familia pendientes** en Inicio lleva a la fila exacta del juego. Cuando el destino confirma el envío, deja de aparecer en Inicio y se puede seguir abriendo desde el historial.
+**Envíos de familia pendientes** en Hoy lleva a la fila exacta del juego. Cuando el destino confirma el envío, deja de aparecer en Hoy y se puede seguir abriendo desde el historial.
 
 ## Lista de deseos
 
-Desde la ficha, añade un juego a **Lista de deseos**. Puedes guardar un precio objetivo, su moneda y la URL de la tienda. **Inicio** da acceso a la lista y cada entrada lleva a su ficha. La lista se guarda con la biblioteca y se incluye en su exportación. **Ir al seguimiento del pedido** abre el formulario con la moneda del deseo y el cursor en la referencia del pedido.
+Desde la ficha, añade un juego a **Lista de deseos**. Puedes guardar un precio objetivo, su moneda y la URL de la tienda. La barra da acceso a la lista y cada entrada lleva a su ficha. La lista se guarda con la biblioteca y se incluye en su exportación. **Ir al seguimiento del pedido** abre el formulario con la moneda del deseo y el cursor en la referencia del pedido.
 
-**Pedidos en seguimiento** abre desde Inicio o desde la lista de deseos los pedidos confirmados de toda la biblioteca. Los juegos del mismo envío y moneda aparecen juntos. Busca por la referencia del pedido o por el título de cualquiera de sus juegos. Cada línea muestra el juego y las unidades confirmadas y permite abrir su seguimiento en la ficha. El pedido sigue disponible aunque quites el deseo. **Consultar unidades recibidas** trae en una sola consulta la recepción de todos los juegos del pedido. La lista muestra las últimas cantidades consultadas y la fecha de consulta al volver a abrirla. También puedes abrir directamente el envío en su aplicación. Desde la ficha puedes volver a **Pedidos en seguimiento**.
+**Pedidos en seguimiento** abre desde Hoy o desde la lista de deseos los pedidos confirmados de toda la biblioteca. Los juegos del mismo envío y moneda aparecen juntos. Busca por la referencia del pedido o por el título de cualquiera de sus juegos. Cada línea muestra el juego y las unidades confirmadas y permite abrir su seguimiento en la ficha. El pedido sigue disponible aunque quites el deseo. **Consultar unidades recibidas** trae en una sola consulta la recepción de todos los juegos del pedido. La lista muestra las últimas cantidades consultadas y la fecha de consulta al volver a abrirla. También puedes abrir directamente el envío en su aplicación. Desde la ficha puedes volver a **Pedidos en seguimiento**.
 
 **Actualizar recepciones** consulta los pedidos que están visibles en la lista. Muestra cuántos se actualizaron y señala los que no han respondido. Cada pedido conserva su última consulta si falla la actualización. Los filtros **Pendientes de recibir**, **Recibidos** y **Por consultar** se combinan con el buscador. Un pedido figura como recibido cuando la última consulta incluye todas sus líneas confirmadas y no quedan unidades pendientes.
 
 **Ver pedido** abre la ficha del pedido agrupado. **Copiar dirección de familia** permite volver a esa ficha desde otra aplicación. La ficha reúne las líneas de juego, la última recepción y el enlace al gestor de envíos. **Publicar pedido** comparte en la memoria central la referencia, la moneda, las líneas de juego y las cantidades disponibles con la fecha de consulta. La publicación abre la misma ficha.
 
-Los contadores de **Inicio** llevan directamente a los pedidos pendientes de recibir y a los que están por consultar. Se calculan con la última recepción guardada de cada pedido.
+Los contadores de **Hoy** llevan directamente a los pedidos pendientes de recibir y a los que están por consultar. Se calculan con la última recepción guardada de cada pedido.
 
 Al seguir un pedido desde la ficha, **Añadir otros juegos** permite incluir más juegos de la biblioteca con sus propias cantidades. **Seguir pedido** envía todas las líneas juntas y conserva el seguimiento en cada ficha. **Ver pedido confirmado** lleva al seguimiento exacto tras enviar. Si queda pendiente, **Ver envío pendiente** abre su entrada en el historial. En un pedido confirmado, **Editar seguimiento** recupera su referencia, moneda, cantidad y proyecto guardados. Desde ahí se puede actualizar la cantidad del juego abierto o incluir más juegos. Por MCP, `gamer_send_family_action` acepta `additionalLines` con `gameId` y `quantity` para cada juego adicional.
 

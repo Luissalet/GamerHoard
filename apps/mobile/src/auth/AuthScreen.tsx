@@ -5,7 +5,7 @@ import type { TFunction } from 'i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase, supabaseConfigured } from '../lib/supabase';
 import { setRemember } from '../lib/authStorage';
-import { colors, radius, space, font } from '../theme';
+import { colors, radius, space, font, bold, medium, size } from '../theme';
 
 const HANDLE_RE = /^[a-z0-9_]{3,20}$/;
 const RESEND_SECONDS = 120; // cooldown before a confirmation email can be re-sent
@@ -120,7 +120,7 @@ export function AuthScreen({ initialMode = 'signup', onBack }: { initialMode?: M
           {onBack && (
             <Pressable onPress={onBack} style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', marginBottom: space(4) }}>
               <Ionicons name="chevron-back" size={18} color={colors.textMuted} />
-              <Text style={{ color: colors.textMuted, fontSize: 14 }}>{t('auth.back')}</Text>
+              <Text style={{ color: colors.textMuted, fontSize: size(14) }}>{t('auth.back')}</Text>
             </Pressable>
           )}
 
@@ -150,17 +150,17 @@ export function AuthScreen({ initialMode = 'signup', onBack }: { initialMode?: M
           {mode === 'signup' && (
             <>
               <View style={{ flexDirection: 'row', alignItems: 'center', ...inputStyle, paddingVertical: 0 }}>
-                <Text style={{ color: colors.textMuted, fontSize: 15 }}>@</Text>
+                <Text style={{ color: colors.textMuted, fontSize: size(15) }}>@</Text>
                 <TextInput
                   value={handle}
                   onChangeText={(v) => setHandle(v.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase())}
                   placeholder={t('auth.phUsername')} placeholderTextColor={colors.textMuted}
                   autoCapitalize="none" autoCorrect={false}
-                  style={{ flex: 1, color: colors.text, fontSize: 15, paddingVertical: space(4) }}
+                  style={{ flex: 1, color: colors.text, fontSize: size(15), paddingVertical: space(4) }}
                 />
                 {hStatus === 'checking' && <ActivityIndicator size="small" color={colors.textMuted} />}
-                {hStatus === 'ok' && <Text style={{ color: colors.success, fontWeight: '700' }}>{t('auth.free')}</Text>}
-                {hStatus === 'taken' && <Text style={{ color: colors.danger, fontWeight: '700' }}>{t('auth.taken')}</Text>}
+                {hStatus === 'ok' && <Text style={{ color: colors.success, fontWeight: medium }}>{t('auth.free')}</Text>}
+                {hStatus === 'taken' && <Text style={{ color: colors.danger, fontWeight: medium }}>{t('auth.taken')}</Text>}
               </View>
               <HandleHint status={hStatus} />
 
@@ -189,7 +189,7 @@ export function AuthScreen({ initialMode = 'signup', onBack }: { initialMode?: M
               }}
               style={{ alignSelf: 'flex-end', marginTop: space(2) }} hitSlop={6}
             >
-              <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{t('auth.forgot')}</Text>
+              <Text style={{ color: colors.link, fontWeight: medium, fontSize: 13 }}>{t('auth.forgot')}</Text>
             </Pressable>
           )}
 
@@ -210,7 +210,7 @@ export function AuthScreen({ initialMode = 'signup', onBack }: { initialMode?: M
             }}>
               {remember && <Ionicons name="checkmark" size={16} color={colors.accentInk} />}
             </View>
-            <Text style={{ color: colors.text, fontSize: 14 }}>{t('auth.rememberMe')}</Text>
+            <Text style={{ color: colors.text, fontSize: size(14) }}>{t('auth.rememberMe')}</Text>
           </Pressable>
 
           {msg && <Text style={{ color: colors.textMuted, marginTop: space(3) }}>{msg}</Text>}
@@ -218,13 +218,13 @@ export function AuthScreen({ initialMode = 'signup', onBack }: { initialMode?: M
           <Pressable onPress={submit} disabled={!canSubmit}
             style={{ backgroundColor: colors.accent, borderRadius: radius.md, padding: space(4), alignItems: 'center', marginTop: space(5), opacity: canSubmit ? 1 : 0.5 }}>
             {busy ? <ActivityIndicator color={colors.accentInk} />
-              : <Text style={{ color: colors.accentInk, fontWeight: '800', fontSize: 16 }}>{mode === 'signin' ? t('auth.signIn') : t('auth.createAccount')}</Text>}
+              : <Text style={{ color: colors.accentInk, fontWeight: bold, fontSize: size(16) }}>{mode === 'signin' ? t('auth.signIn') : t('auth.createAccount')}</Text>}
           </Pressable>
 
           <Pressable onPress={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setMsg(null); setConfirm(''); }} style={{ marginTop: space(5), alignItems: 'center' }}>
             <Text style={{ color: colors.textMuted }}>
               {mode === 'signin' ? t('auth.noAccount') : t('auth.haveAccount')}
-              <Text style={{ color: colors.accent, fontWeight: '700' }}>{mode === 'signin' ? t('auth.signUpLink') : t('auth.signInLink')}</Text>
+              <Text style={{ color: colors.link, fontWeight: medium }}>{mode === 'signin' ? t('auth.signUpLink') : t('auth.signInLink')}</Text>
             </Text>
           </Pressable>
           </>
@@ -246,7 +246,7 @@ function PasswordField({ value, onChangeText, placeholder, show, onToggle, margi
         value={value} onChangeText={onChangeText}
         placeholder={placeholder} placeholderTextColor={colors.textMuted}
         secureTextEntry={!show} autoCapitalize="none" autoCorrect={false}
-        style={{ flex: 1, color: colors.text, fontSize: 15, paddingVertical: space(4) }}
+        style={{ flex: 1, color: colors.text, fontSize: size(15), paddingVertical: space(4) }}
       />
       <Pressable onPress={onToggle} hitSlop={8} style={{ paddingLeft: space(2) }} accessibilityRole="button">
         <Ionicons name={show ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.textMuted} />
@@ -281,7 +281,7 @@ function CheckEmailView({ email, secondsLeft, busy, message, onResend, onBack }:
         <Ionicons name="mail-outline" size={30} color={colors.accent} />
       </View>
 
-      <Text style={[font.display, { fontSize: 24, marginBottom: space(2) }]}>{t('auth.checkEmailTitle')}</Text>
+      <Text style={[font.display, { fontSize: size(24), marginBottom: space(2) }]}>{t('auth.checkEmailTitle')}</Text>
       <Text style={[font.muted, { marginBottom: space(2), lineHeight: 20 }]}>
         {t('auth.checkEmailBody', { email })}
       </Text>
@@ -295,7 +295,7 @@ function CheckEmailView({ email, secondsLeft, busy, message, onResend, onBack }:
           padding: space(4), alignItems: 'center', opacity: canResend ? 1 : 0.6,
         }}>
         {busy ? <ActivityIndicator color={colors.text} />
-          : <Text style={{ color: canResend ? colors.accent : colors.textMuted, fontWeight: '700', fontSize: 15 }}>
+          : <Text style={{ color: canResend ? colors.accent : colors.textMuted, fontWeight: medium, fontSize: size(15) }}>
               {secondsLeft > 0 ? t('auth.resendCountdown', { time }) : t('auth.resendCta')}
             </Text>}
       </Pressable>
@@ -303,7 +303,7 @@ function CheckEmailView({ email, secondsLeft, busy, message, onResend, onBack }:
       {message && <Text style={{ color: colors.textMuted, marginTop: space(3), textAlign: 'center' }}>{message}</Text>}
 
       <Pressable onPress={onBack} style={{ marginTop: space(6), alignItems: 'center' }} accessibilityRole="button">
-        <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('auth.backToSignIn')}</Text>
+        <Text style={{ color: colors.link, fontWeight: medium }}>{t('auth.backToSignIn')}</Text>
       </Pressable>
     </View>
   );
@@ -320,6 +320,6 @@ function translateError(m: string | undefined, t: TFunction) {
 
 const inputStyle = {
   backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1,
-  borderRadius: radius.md, paddingHorizontal: space(4), paddingVertical: space(4), color: colors.text, fontSize: 15,
+  borderRadius: radius.md, paddingHorizontal: space(4), paddingVertical: space(4), color: colors.text, fontSize: size(15),
 } as const;
 const hint = { color: colors.textMuted, fontSize: 12, marginTop: space(1), marginLeft: space(1) } as const;

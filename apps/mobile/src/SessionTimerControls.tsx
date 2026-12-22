@@ -4,8 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
-import { colors, font, radius, space } from './theme';
-import { createSessionTimer, elapsedMs, formatElapsed, pauseTimer, timerSession, timerStorageKey, type SessionTimer } from './sessionTimer';
+import { colors, font, radius, space, tap, linkWeight, medium } from './theme';
+import { createSessionTimer, elapsedMs, formatElapsed, pauseTimer, timerSession, timerStorageKey, TIMER_CHANGED, type SessionTimer } from './sessionTimer';
 
 const copy = {
   en: {
@@ -60,6 +60,13 @@ export function SessionTimerControls({ gameId, notes, planKey, refresh, onSave }
       .finally(() => { if (active) setReady(true); });
     return () => { active = false; };
   }, [key, refresh]);
+  // The local web client has more buttons for the same timer: each one tells the others.
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.addEventListener) return;
+    const read = () => { AsyncStorage.getItem(key).then((value) => setTimer(value ? JSON.parse(value) as SessionTimer : null)).catch(() => {}); };
+    window.addEventListener(TIMER_CHANGED, read);
+    return () => window.removeEventListener(TIMER_CHANGED, read);
+  }, [key]);
 
   const running = !!timer && timer.runningSince !== null;
   const toggleLabel = running ? labels.pause : timer ? labels.resume : labels.start;
@@ -75,6 +82,7 @@ export function SessionTimerControls({ gameId, notes, planKey, refresh, onSave }
     else await AsyncStorage.removeItem(key);
     setNow(Date.now());
     setTimer(value);
+    if (typeof window !== 'undefined' && window.dispatchEvent && typeof Event !== 'undefined') window.dispatchEvent(new Event(TIMER_CHANGED));
   };
 
   const run = async (action: () => Promise<void>, failure: 'timer' | 'save' = 'timer') => {
@@ -129,7 +137,7 @@ export function SessionTimerControls({ gameId, notes, planKey, refresh, onSave }
         <Pressable accessibilityRole="link" style={s.discard} onPress={() => router.push({
           pathname: '/show/[id]', params: { id: String(gameId), section: 'plan', reservation: timer.planKey },
         })}>
-          <Text style={{ ...font.body, color: colors.accent }}>{t('playPlan.timedReservation')}</Text>
+          <Text style={{ ...font.body, color: colors.link, fontWeight: linkWeight }}>{t('playPlan.timedReservation')}</Text>
         </Pressable>
       ) : null}
       {timer && !running ? (
@@ -148,10 +156,10 @@ const s = StyleSheet.create({
   clock: { ...font.h1, fontVariant: ['tabular-nums'] },
   button: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space(1),
-    paddingHorizontal: space(3), minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md,
+    paddingHorizontal: space(3), minHeight: tap, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md,
   },
   primary: { backgroundColor: colors.accent, borderColor: colors.accent },
-  control: { ...font.body, fontWeight: '700' },
-  discard: { minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center' },
+  control: { ...font.body, fontWeight: medium },
+  discard: { minHeight: tap, alignSelf: 'flex-start', justifyContent: 'center' },
   error: { ...font.body, color: colors.danger },
 });

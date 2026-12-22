@@ -3,7 +3,7 @@ import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Link, useRouter } from 'expo-router';
 import { familyWeb } from './FamilyRelated';
-import { colors, space, font, radius } from './theme';
+import { colors, space, font, radius, tap, bold, medium, size, web } from './theme';
 import { data, type GameSession } from './db';
 import { localDay, localHm } from './dates';
 import { useCopilotView } from './copilotRegistry';
@@ -148,7 +148,7 @@ export function SessionsCard({ gameId, planKey, timerRefresh, refreshVersion, on
 
   return (
     <View style={s.card} testID="sessions-card">
-      <View style={s.actions}>
+      <View style={[s.actions, web && { alignItems: 'center' as const }]}>
         <Text style={[font.h2, s.notes]}>{t('sessions.title')}</Text>
         {familyWeb ? <Pressable accessibilityRole="link" style={s.action} onPress={() =>
           router.push({ pathname: '/journal', params: { game: String(gameId) } })}>
@@ -162,7 +162,7 @@ export function SessionsCard({ gameId, planKey, timerRefresh, refreshVersion, on
           {React.createElement('input', {
             type: 'datetime-local', value: playedWhen, 'aria-label': t('sessions.playedAt'), disabled: busy,
             onChange: (event: React.ChangeEvent<HTMLInputElement>) => setPlayedWhen(event.target.value),
-            style: { colorScheme: 'dark', minHeight: 44, minWidth: 0, padding: '0 8px', color: colors.text,
+            style: { minHeight: tap, minWidth: 0, padding: '0 8px', color: colors.text,
               backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, border: '1px solid ' + colors.border },
           })}
         </View>
@@ -186,7 +186,7 @@ export function SessionsCard({ gameId, planKey, timerRefresh, refreshVersion, on
         <View key={row.sessionId} style={s.entry} testID="recent-session">
           <View style={s.entryHeader}>
             <View style={s.entryStamp}>
-              <Text style={font.muted}>{localDay(row.playedAt)} · {localHm(row.playedAt)}</Text>
+              <Text style={font.muted}>{familyWeb ? new Intl.DateTimeFormat(i18n.language, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(row.playedAt)) : localDay(row.playedAt) + ' · ' + localHm(row.playedAt)}</Text>
               <Text style={s.actionText}>{t('sessions.min', { n: row.minutes })}</Text>
             </View>
             <View style={s.actions}>
@@ -239,19 +239,19 @@ const s = StyleSheet.create({
   card: { marginHorizontal: space(4), marginTop: space(4), padding: space(3), borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, gap: space(2) },
   date: { gap: space(1), alignSelf: 'stretch' },
   formRow: { flexDirection: 'row', gap: space(2) },
-  input: { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: space(3), minHeight: 44, color: colors.text, fontSize: 14 },
-  minutes: { width: 104 },
+  input: { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: space(3), minHeight: tap, color: colors.text, fontSize: size(14) },
+  minutes: { width: web ? 136 : 104 },
   notes: { flex: 1, minWidth: 0 },
-  btn: { backgroundColor: colors.accent, borderRadius: radius.md, minHeight: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: space(3) },
-  btnText: { color: colors.accentInk, fontWeight: '800' },
+  btn: { backgroundColor: colors.accent, borderRadius: radius.md, minHeight: tap, justifyContent: 'center', alignItems: 'center', paddingHorizontal: space(3) },
+  btnText: { color: colors.accentInk, fontWeight: bold },
   disabled: { opacity: 0.5 },
   entry: { borderTopWidth: 1, borderColor: colors.border, paddingVertical: space(2), gap: space(1) },
   entryHeader: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space(2) },
   entryStamp: { flexGrow: 1, flexBasis: 105 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2) },
-  action: { minHeight: 44, paddingHorizontal: space(2), justifyContent: 'center' },
-  actionText: { color: colors.accent, fontWeight: '700' },
+  action: { minHeight: tap, paddingHorizontal: space(2), justifyContent: 'center' },
+  actionText: { color: colors.link, fontWeight: medium },
   error: { ...font.body, color: colors.danger },
   editor: { gap: space(2), paddingTop: space(2) },
 });

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, space, font } from '../theme';
+import { colors, radius, space, font, bold, medium, size, web } from '../theme';
 
 type Mode = 'signin' | 'signup';
 
@@ -23,16 +23,16 @@ export function Landing({ onStart }: { onStart: (mode: Mode) => void }) {
             width: 56, height: 56, borderRadius: radius.lg, backgroundColor: colors.accent,
             alignItems: 'center', justifyContent: 'center', marginRight: space(3),
           }}>
-            <Text style={{ color: colors.accentInk, fontWeight: '900', fontSize: 22 }}>GH</Text>
+            <Text style={{ color: colors.accentInk, fontWeight: (web ? '600' : '900'), fontSize: size(22) }}>GH</Text>
           </View>
-          <Text style={[font.display, { fontSize: 28 }]}>GamerHoard</Text>
+          <Text style={[font.display, { fontSize: size(28) }]}>GamerHoard</Text>
         </View>
 
         {/* Headline + tagline */}
-        <Text style={{ color: colors.text, fontWeight: '800', fontSize: 34, lineHeight: 40, marginBottom: space(3) }}>
+        <Text style={{ color: colors.text, fontWeight: bold, fontSize: size(34), lineHeight: 40, marginBottom: space(3) }}>
           {t('landing.headline')}
         </Text>
-        <Text style={{ color: colors.textMuted, fontSize: 16, lineHeight: 23, marginBottom: space(7) }}>
+        <Text style={{ color: colors.textMuted, fontSize: size(16), lineHeight: 23, marginBottom: space(7) }}>
           {t('landing.tagline')}
         </Text>
 
@@ -52,7 +52,7 @@ export function Landing({ onStart }: { onStart: (mode: Mode) => void }) {
             alignItems: 'center', marginTop: space(6),
           }}
         >
-          <Text style={{ color: colors.accentInk, fontWeight: '800', fontSize: 16 }}>{t('landing.getStarted')}</Text>
+          <Text style={{ color: colors.accentInk, fontWeight: bold, fontSize: size(16) }}>{t('landing.getStarted')}</Text>
         </Pressable>
 
         <Pressable
@@ -62,7 +62,7 @@ export function Landing({ onStart }: { onStart: (mode: Mode) => void }) {
             alignItems: 'center', marginTop: space(3),
           }}
         >
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }}>{t('landing.signInCta')}</Text>
+          <Text style={{ color: colors.text, fontWeight: medium, fontSize: size(16) }}>{t('landing.signInCta')}</Text>
         </Pressable>
 
         <Text style={{ color: colors.textMuted, fontSize: 12, textAlign: 'center', marginTop: space(5) }}>
@@ -83,7 +83,7 @@ function Feature({ icon, tint, title, sub }: { icon: keyof typeof Ionicons.glyph
         <Ionicons name={icon} size={20} color={tint} />
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15, marginBottom: 2 }}>{title}</Text>
+        <Text style={{ color: colors.text, fontWeight: medium, fontSize: size(15), marginBottom: 2 }}>{title}</Text>
         <Text style={{ color: colors.textMuted, fontSize: 13, lineHeight: 18 }}>{sub}</Text>
       </View>
     </View>

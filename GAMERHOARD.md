@@ -25,10 +25,11 @@ Carga todos tus juegos con sus **horas jugadas**, marca la plataforma **PC** y c
 
 ## Qué incluye
 
-- **Inicio**: «Jugando ahora», «A punto de acabar» (DLC a medias), añadidos recientes, franja de stats y el selector **«¿A qué juego ahora?»** (aleatorio ponderado del backlog; favoritos x3, pausados x2).
+- **Hoy**: los juegos en marcha y dónde lo dejaste, el cronómetro, las últimas semanas, lo programado, la cola y el selector **«Elegir a qué jugar»** (aleatorio ponderado de lo pendiente; favoritos x3, pausados x2).
 - **Acciones rápidas**: mantén pulsado un juego para cambiar estado, marcar favorito o quitarlo.
 - **Ficha de juego**: estados de un toque, nota 1-10 con estrellas, notas personales, descripción, géneros, dónde jugar, plataformas con propiedad, DLC marcables, **sesiones de juego**, Metacritic y enlaces, saga, estudio, capturas, tráiler, similares y tus horas.
-- **Biblioteca**: rejilla por estado, buscador (en web, **/**), orden, favoritos, filtro por género.
+- **Biblioteca**: portadas o tabla, buscador (en web, **/**), estado, plataforma, género, favoritos y orden.
+- **Diario, Calendario, Deseos y pedidos, Colecciones**: en el móvil, desde la barra de abajo y Más.
 - **Explora**: buscar, tendencias, novedades, populares, mejor valorados, por género y plataforma; **+** añade al backlog (mantén pulsado para elegir estado).
 - **Perfil, Stats, Historial, Ajustes** (idioma, instalar, importar Steam, exportar).
 - **Copiloto de Faustus**: botón en todas las páginas con el contexto de la vista (juego abierto, juegos listados, campos sin guardar).

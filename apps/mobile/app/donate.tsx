@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { View, Text, Pressable, Platform, Linking, ActivityIndicator } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, space, font, radius } from '../src/theme';
+import { colors, space, font, radius, bold } from '../src/theme';
 
 // watchhoard.com/donate -> GoFundMe. A stable short link for socials, the README and the
 // campaign itself; redirects instantly on web and opens the browser on native.
@@ -24,7 +24,7 @@ export default function Donate() {
         style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.accent, paddingHorizontal: 20, paddingVertical: 12, borderRadius: radius.pill, marginTop: space(5) }}
       >
         <Ionicons name="open-outline" size={18} color={colors.accentInk} />
-        <Text style={{ color: colors.accentInk, fontWeight: '800' }}>  {t('settings.donate')}</Text>
+        <Text style={{ color: colors.accentInk, fontWeight: bold }}>  {t('settings.donate')}</Text>
       </Pressable>
       <Text style={[font.muted, { marginTop: space(3), textAlign: 'center' }]}>{t('settings.donateSub')}</Text>
     </View>

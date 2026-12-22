@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { colors, space, font, radius } from '../src/theme';
+import { colors, space, font, radius, medium, size, web } from '../src/theme';
 import { useQuery } from '../src/useData';
 import { posterFor } from '../src/img';
 import type { MovieRow } from '../src/db';
@@ -93,6 +93,6 @@ const s = StyleSheet.create({
   poster: { width: 54, height: 81, borderRadius: 8, backgroundColor: colors.surfaceAlt },
   meta: { flexDirection: 'row', alignItems: 'center', gap: space(2), marginTop: space(2), flexWrap: 'wrap' },
   metaText: { ...font.muted, fontSize: 12 },
-  chip: { backgroundColor: colors.danger + '22', paddingHorizontal: space(2), paddingVertical: 2, borderRadius: radius.sm },
-  chipText: { color: colors.danger, fontSize: 11, fontWeight: '700' },
+  chip: { backgroundColor: (web ? colors.dangerSoft : colors.danger + '22'), paddingHorizontal: space(2), paddingVertical: 2, borderRadius: radius.sm },
+  chipText: { color: colors.danger, fontSize: size(11), fontWeight: medium },
 });

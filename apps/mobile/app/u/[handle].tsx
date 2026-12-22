@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { colors, space, font, radius } from '../../src/theme';
+import { colors, space, font, radius, bold, medium, size } from '../../src/theme';
 import { getProfileByHandle, getFollowState, getFollowCounts, followUser, unfollowUser, getReviewsByAuthor, logActivity, type PublicProfile, type FollowStatus, type AuthoredReview } from '../../src/social';
 import { useSession } from '../../src/auth/session';
 import { ShareButton } from '../../src/ShareButton';
@@ -102,7 +102,7 @@ export default function UserProfileScreen() {
         {busy ? <ActivityIndicator color={filled ? colors.accentInk : colors.text} size="small" /> : (
           <>
             {fstate === 'accepted' ? <Ionicons name="checkmark" size={16} color={colors.text} /> : fstate === 'pending' ? <Ionicons name="time-outline" size={16} color={colors.text} /> : <Ionicons name="person-add-outline" size={16} color={colors.accentInk} />}
-            <Text style={{ color: filled ? colors.accentInk : colors.text, fontWeight: '800', marginLeft: 6 }}>{label}</Text>
+            <Text style={{ color: filled ? colors.accentInk : colors.text, fontWeight: bold, marginLeft: 6 }}>{label}</Text>
           </>
         )}
       </Pressable>
@@ -137,9 +137,9 @@ export default function UserProfileScreen() {
           <View style={{ padding: space(5), paddingTop: profile.banner_url ? 0 : space(5), alignItems: 'center', gap: space(2), marginTop: profile.banner_url ? -space(10) : 0 }}>
           {profile.avatar_url
             ? <Image source={{ uri: profile.avatar_url }} style={s.avatar} contentFit="cover" />
-            : <View style={[s.avatar, s.avatarFallback]}><Text style={{ color: colors.text, fontSize: 40, fontWeight: '800' }}>{initial}</Text></View>}
+            : <View style={[s.avatar, s.avatarFallback]}><Text style={{ color: colors.text, fontSize: size(40), fontWeight: bold }}>{initial}</Text></View>}
           {profile.display_name ? <Text style={[font.h1, { marginTop: space(2) }]}>{profile.display_name}</Text> : null}
-          <Text style={[font.muted, { fontSize: 15 }]}>@{profile.handle}{profile.is_public ? '' : t('userProfile.privateSuffix')}</Text>
+          <Text style={[font.muted, { fontSize: size(15) }]}>@{profile.handle}{profile.is_public ? '' : t('userProfile.privateSuffix')}</Text>
           {profile.bio ? <Text style={[font.body, { textAlign: 'center', marginTop: space(2), color: colors.textMuted }]}>{profile.bio}</Text> : null}
 
           <View style={s.countsRow}>
@@ -153,9 +153,9 @@ export default function UserProfileScreen() {
           </View>
 
           {isMe
-            ? <Pressable style={[s.btnOutline, { marginTop: space(4) }]} onPress={() => router.push('/account')}><Text style={{ color: colors.text, fontWeight: '700' }}>{t('userProfile.editProfile')}</Text></Pressable>
+            ? <Pressable style={[s.btnOutline, { marginTop: space(4) }]} onPress={() => router.push('/account')}><Text style={{ color: colors.text, fontWeight: medium }}>{t('userProfile.editProfile')}</Text></Pressable>
             : blocked
-              ? <Pressable style={[s.btnOutline, { marginTop: space(4), borderColor: colors.danger }]} onPress={doUnblock}><Ionicons name="ban" size={16} color={colors.danger} /><Text style={{ color: colors.danger, fontWeight: '800', marginLeft: 6 }}>{t('block.unblock')}</Text></Pressable>
+              ? <Pressable style={[s.btnOutline, { marginTop: space(4), borderColor: colors.danger }]} onPress={doUnblock}><Ionicons name="ban" size={16} color={colors.danger} /><Text style={{ color: colors.danger, fontWeight: bold, marginLeft: 6 }}>{t('block.unblock')}</Text></Pressable>
               : followBtn()}
 
           {!isMe && blocked && (
@@ -168,7 +168,7 @@ export default function UserProfileScreen() {
 
           {(reviews?.length ?? 0) > 0 && (
             <View style={{ paddingHorizontal: space(4), gap: space(2) }}>
-              <Text style={[font.h1, { fontSize: 20, marginBottom: space(1) }]}>{t('userProfile.recentReviews')}</Text>
+              <Text style={[font.h1, { fontSize: size(20), marginBottom: space(1) }]}>{t('userProfile.recentReviews')}</Text>
               {(reviews ?? []).map((r) => (
                 <Pressable
                   key={r.id}
@@ -180,9 +180,9 @@ export default function UserProfileScreen() {
                     else if (r.entity_type === 'episode') { const [tv, se2, ep] = k.split(':'); router.push(`/episode/${tv}-${se2}-${ep}`); }
                   }}
                 >
-                  {r.rating != null ? <Text style={{ color: colors.accent }}>{'★'.repeat(Math.min(5, r.rating))}</Text> : null}
+                  {r.rating != null ? <Text style={{ color: colors.link }}>{'★'.repeat(Math.min(5, r.rating))}</Text> : null}
                   {r.body ? <Text style={[font.body, { color: colors.text, marginTop: 4 }]} numberOfLines={3}>{r.contains_spoiler ? '⚠️ ' : ''}{r.body}</Text> : null}
-                  <Text style={[font.muted, { fontSize: 11, marginTop: 4 }]}>{r.created_at.slice(0, 10)}</Text>
+                  <Text style={[font.muted, { fontSize: size(11), marginTop: 4 }]}>{r.created_at.slice(0, 10)}</Text>
                 </Pressable>
               ))}
             </View>
@@ -235,6 +235,6 @@ const s = StyleSheet.create({
   menuOverlay: { flex: 1, backgroundColor: '#0007', alignItems: 'flex-end', paddingTop: space(12), paddingRight: space(3) },
   menuSheet: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', minWidth: 210 },
   menuItem: { flexDirection: 'row', alignItems: 'center', gap: space(3), paddingHorizontal: space(4), paddingVertical: space(3) },
-  menuText: { color: colors.text, fontWeight: '700', fontSize: 15 },
+  menuText: { color: colors.text, fontWeight: medium, fontSize: size(15) },
   menuSep: { height: 1, backgroundColor: colors.border },
 });

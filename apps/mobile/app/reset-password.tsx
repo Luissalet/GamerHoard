@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { TextInput } from 'react-native';
-import { colors, space, font, radius } from '../src/theme';
+import { colors, space, font, radius, bold, size } from '../src/theme';
 import { supabase } from '../src/lib/supabase';
 
 // Landing page of the Supabase recovery email link (…/reset-password#access_token=…&type=recovery).
@@ -92,7 +92,7 @@ export default function ResetPasswordScreen() {
 const s = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: space(5), width: '100%', maxWidth: 420 },
   pwRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, paddingHorizontal: space(3), marginTop: space(3) },
-  input: { flex: 1, color: colors.text, fontSize: 15, paddingVertical: space(3) } as any,
+  input: { flex: 1, color: colors.text, fontSize: size(15), paddingVertical: space(3) } as any,
   btn: { backgroundColor: colors.accent, borderRadius: radius.md, padding: space(4), alignItems: 'center', marginTop: space(4) },
-  btnText: { color: colors.accentInk, fontWeight: '800', fontSize: 16 },
+  btnText: { color: colors.accentInk, fontWeight: bold, fontSize: size(16) },
 });

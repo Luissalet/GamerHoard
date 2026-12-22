@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { colors, font, space } from './theme';
+import { colors, font, space, tap, medium } from './theme';
 
 export function MemoryPublication({ kind, publish, address }: {
   kind: 'activity' | 'journal' | 'collections' | 'orderMemory' | 'reservationMemory';
@@ -60,6 +60,6 @@ export function MemoryPublication({ kind, publish, address }: {
 const s = StyleSheet.create({
   publication: { borderTopWidth: 1, borderColor: colors.border, gap: space(1) },
   controls: { flexDirection: 'row', flexWrap: 'wrap', gap: space(3) },
-  action: { minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center' },
-  link: { ...font.body, color: colors.accent, fontWeight: '700' },
+  action: { minHeight: tap, alignSelf: 'flex-start', justifyContent: 'center' },
+  link: { ...font.body, color: colors.link, fontWeight: medium },
 });

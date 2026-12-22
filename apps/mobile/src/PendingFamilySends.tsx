@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { loadPendingFamilySends } from './db/localapi';
-import { colors, font, radius, space } from './theme';
+import { colors, font, radius, space, tap, medium } from './theme';
 import { useQuery } from './useData';
 
 export function PendingFamilySends() {
@@ -39,6 +39,6 @@ export function PendingFamilySends() {
 
 const s = StyleSheet.create({
   card: { marginHorizontal: space(4), marginTop: space(4), padding: space(3), borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface, gap: space(2) },
-  row: { minHeight: 44, paddingVertical: space(2), borderTopWidth: 1, borderTopColor: colors.border, justifyContent: 'center' },
-  link: { ...font.body, color: colors.accent, fontWeight: '700' },
+  row: { minHeight: tap, paddingVertical: space(2), borderTopWidth: 1, borderTopColor: colors.border, justifyContent: 'center' },
+  link: { ...font.body, color: colors.link, fontWeight: medium },
 });

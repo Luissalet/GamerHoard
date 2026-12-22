@@ -1,4 +1,6 @@
 export const TIMER_STORAGE_PREFIX = 'gamerhoard:session-timer:';
+/** Heard on the window of the web client when a timer moves. */
+export const TIMER_CHANGED = 'gamer-timer';
 export const timerStorageKey = (gameId: number) => TIMER_STORAGE_PREFIX + gameId;
 
 export type SessionTimer = {
