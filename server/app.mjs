@@ -24,6 +24,7 @@ import { publishCollection } from './collection-memory.mjs';
 import { installProposals } from './hoard-commons/fam-proposals.js';
 import { createGameProposals } from './game-proposals.mjs';
 import { installGameMaterials } from './game-materials.mjs';
+import { installGameMilestones } from './game-milestones.mjs';
 import { installCovers } from './game-covers.mjs';
 import { changePlanWithAgenda, findTrackedOrder, gameDeliveries, gameFamilyOutputs, groupTrackedPurchases, lastPreparation, logSessionWithAgenda, pendingGameDeliveries, playProjects, readPurchaseProgress, readTrackedOrderProgress, refreshTrackedOrderReceipts, resumeGameHandoff, sendGameHandoff, sendUpcomingAgenda, trackedGamePurchases, trackedOrderCounts, unlinkSessionWithAgenda } from './game-handoffs.mjs';
 
@@ -118,6 +119,7 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
   }).install(app);
   installProposals(app, proposals);
   installGameMaterials(app, { library });
+  installGameMilestones(app, { library });
   installCovers(app, library);
 
   api.get('/health', route(async (req, res) => {
