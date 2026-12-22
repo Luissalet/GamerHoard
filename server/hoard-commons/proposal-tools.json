@@ -213,7 +213,7 @@
   }
  },
  "proposal_decide": {
-  "description": "Keep or discard changes when the person says which ones. Keeping writes them.\nConservar o descartar cambios.",
+  "description": "Keep or discard changes when the person says which ones. Keeping writes them. why: their own words, if they gave a reason; alone it is the reason of the last decision.\nConservar o descartar cambios.",
   "readOnly": false,
   "inputSchema": {
    "type": "object",
@@ -224,6 +224,11 @@
     "proposal": {
      "type": "string",
      "description": "The proposal's id."
+    },
+    "why": {
+     "type": "string",
+     "maxLength": 400,
+     "description": "The reason they gave, in their words."
     },
     "keep": {
      "description": "Change ids or their numbers, or \"all\".",
@@ -312,6 +317,37 @@
        ]
       }
      ]
+    }
+   }
+  }
+ },
+ "proposal_document": {
+  "description": "Read a thing as its changes address it: its tables (lists whose rows have an id, with path and columns) and, if it is short, the whole document. With path, the rows of that table or the value there. Call it before proposal_add to know the places. uri is {kinds}.\nLeer una cosa con sus sitios y sus tablas.",
+  "readOnly": true,
+  "inputSchema": {
+   "type": "object",
+   "required": [
+    "uri"
+   ],
+   "properties": {
+    "uri": {
+     "type": "string",
+     "description": "The thing."
+    },
+    "path": {
+     "type": "string",
+     "description": "A table (\"rows\") or any place (\"slides/01KB/title\"). Empty: the outline."
+    },
+    "offset": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "First row."
+    },
+    "limit": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 1000,
+     "description": "Rows, 200 by default."
     }
    }
   }
