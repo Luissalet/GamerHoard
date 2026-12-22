@@ -72,7 +72,7 @@ let server, base, game;
 const call = (method, url, body) => new Promise((resolve, reject) => {
   const payload = body === undefined ? undefined : JSON.stringify(body);
   const req = http.request(base + url, {
-    method, agent: false, headers: { ...(payload === undefined ? {} : { 'Content-Type': 'application/json' }), ...(url === '/api/agent/call' ? { Authorization: 'Bearer ' + agentToken() } : {}) },
+    method, agent: false, headers: { ...(payload === undefined ? {} : { 'Content-Type': 'application/json' }), ...(url === '/api/agent/call' || url === '/api/family/agenda/change' ? { Authorization: 'Bearer ' + agentToken() } : {}) },
   }, (res) => {
     res.setEncoding('utf8');
     let text = '';
@@ -543,6 +543,28 @@ test('family agenda shows time ranges and opens the corresponding game plan', as
   assert.deepEqual((await call('GET', query)).json.items, []);
   await call('PUT', endpoint, { plan: null });
   assert.deepEqual((await call('GET', '/api/family/agenda?from=2030-04-05&to=2030-04-05')).json.items, []);
+});
+
+test('a reserved session moves, lasts longer and goes from the family calendar, and each can be put back', async () => {
+  const start = new Date('2031-04-04T18:00:00').toISOString(), plus = (minutes, from = start) => new Date(Date.parse(from) + minutes * 60_000).toISOString();
+  const items = async () => (await call('GET', '/api/family/agenda?from=2031-04-01&to=2031-04-20')).json.items;
+  const change = async (body) => (await call('POST', '/api/family/agenda/change', body)).json;
+  await call('PUT', '/api/games/' + game.tvdbId + '/play-plan', { plan: { start, minutes: 45 }, create: true });
+  const [item] = await items();
+  assert.deepEqual([item.kind, item.can], ['play', ['move', 'resize', 'remove']]);
+  const later = plus(24 * 60);
+  const moved = await change({ id: item.id, action: 'move', start: later, end: plus(90, later) });
+  const after = (await items())[0];
+  assert.deepEqual([Date.parse(after.start), Date.parse(after.end) - Date.parse(after.start)], [Date.parse(later), 90 * 60_000]);
+  await change(moved.undo);
+  const back = (await items())[0];
+  assert.deepEqual([Date.parse(back.start), Date.parse(back.end) - Date.parse(back.start)], [Date.parse(start), 45 * 60_000]);
+  const gone = await change({ id: item.id, action: 'remove' });
+  assert.deepEqual(await items(), []);
+  const again = await change(gone.undo);
+  assert.equal((await items())[0].id, again.id);
+  assert.equal((await change({ id: 'gamerhoard:plan:nobody:x', action: 'remove' })).code, 'gone');
+  await change({ id: again.id, action: 'remove' });
 });
 
 test('shared game collections keep their address and members in REST, MCP and a backup', async () => {

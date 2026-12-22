@@ -10,7 +10,7 @@ import * as famRelated from './hoard-commons/fam-related.js';
 import { reservationAddress, sessionAddress } from '../mcp/session-ref.mjs';
 import { activityDates } from './activity-memory.mjs';
 import { installOpen } from './hoard-commons/fam-open.js';
-import { AGENDA_PATH, agendaAnswer } from './hoard-link.js';
+import { AGENDA_PATH, agendaAnswer, agendaError, installAgenda } from './hoard-link.js';
 import { gameUri } from '../mcp/library.mjs';
 import { findGame, tvdbIdOf } from './mapping.mjs';
 
@@ -62,12 +62,36 @@ async function upcomingAgenda(library, from, to, sphere, origin) {
       title: game.title,
       start: beginsAt,
       end: endsAt,
-      kind: 'other',
+      kind: 'play',
       sphere: AGENDA_SPHERE,
       url: url.href,
+      uri: gameUri(game.id),
+      can: ['move', 'resize', 'remove'],
     });
   }
   return items;
+}
+
+/** A reserved session moved, stretched or dropped from the family calendar, as on the page of its game. */
+async function changeReservation(library, change, c) {
+  const cut = c.ref.lastIndexOf(':');
+  const [id, key] = [c.ref.slice(0, cut), c.ref.slice(cut + 1)];
+  const { game, plan } = (await library.scheduledReservations()).find((row) => String(row.game.id) === id && row.plan.key === key) ?? {};
+  if (!game && !c.raw.plan) throw agendaError('gone', 'Esa partida ya no está reservada', 'That session is no longer reserved');
+  if (c.action === 'remove') {
+    await change(library, game.id, null, { key });
+    return { undo: { action: 'move', start: plan.start, plan: { start: plan.start, minutes: plan.minutes } } };
+  }
+  if (c.action !== 'move') throw agendaError('fixed', 'Eso se cambia en Gamer', 'That is changed in Gamer');
+  if (!game) {
+    await change(library, id, c.raw.plan, { create: true });
+    const again = (await library.scheduledReservations()).find((row) => String(row.game.id) === id && row.plan.start === c.raw.plan.start);
+    return { id: `gamerhoard:plan:${id}:${again?.plan.key ?? key}` };
+  }
+  const starts = new Date(c.allDay ? `${String(c.start).slice(0, 10)}T${new Date(plan.start).toTimeString().slice(0, 5)}` : c.start);
+  const minutes = c.end && !c.allDay ? Math.max(5, Math.round((new Date(c.end) - starts) / 60_000)) : plan.minutes;
+  await change(library, game.id, { start: starts.toISOString(), minutes }, { key });
+  return { undo: { action: 'move', start: plan.start, end: new Date(Date.parse(plan.start) + plan.minutes * 60_000).toISOString() } };
 }
 
 /** The address of the page that shows `game`. */
@@ -100,7 +124,7 @@ export function relatedReader(ask, now = Date.now) {
  * GET /open/game/:id, /api/family/related, /api/family/related/open and /api/family/related.js. Call it before installSpa.
  * `ask` / `open` default to the shared package's related() / openTarget() (tests pass fakes only when they must).
  */
-export function installGameFamily(app, { library, ask = related, open = openTarget, timeoutS = 3.5 } = {}) {
+export function installGameFamily(app, { library, ask = related, open = openTarget, timeoutS = 3.5, changePlan = null } = {}) {
   const read = relatedReader(ask);
   const panelScript = relatedScript();
   installOpen(app, { timeoutS: 3 });
@@ -137,6 +161,7 @@ export function installGameFamily(app, { library, ask = related, open = openTarg
     res.json(await agendaAnswer((from, to, sphere) => upcomingAgenda(library, from, to, sphere, origin),
       one(req.query.from), one(req.query.to), one(req.query.sphere) || ''));
   });
+  if (changePlan) installAgenda(app, () => [], { change: (c) => changeReservation(library, changePlan, c) });       // the route above answers the reading
   app.get('/open/session/:id', (req, res) => {
     const address = sessionAddress(req.params.id);
     res.set('Cache-Control', 'no-store').redirect(302, address ? '/journal?' + new URLSearchParams(address) : '/?family=missing');

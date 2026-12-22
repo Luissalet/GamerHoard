@@ -435,7 +435,7 @@ export function createApp({ libraryPath, dataDir, distDir, port = null, allowedH
 
   app.use('/api', api);
   // Open by URI (/open/game/<id> -> the game page) and «Related across the family» on a game (title only). Before the SPA.
-  installGameFamily(app, { library });
+  installGameFamily(app, { library, changePlan: changePlanWithAgenda });
   if (serveStatic && fs.existsSync(distDir)) installSpa(app, distDir, { express });
   else app.all(/^\/api(\/.*)?$/, (req, res) => res.status(404).json({ error: 'Not found.', code: 'not_found' }));
   // Expected failures (a missing key, a bad request) carry expose=true and are not logged as crashes.
