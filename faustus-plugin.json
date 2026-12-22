@@ -293,7 +293,7 @@
             "en": "Adds the games of the sheet and gathers them in a collection"
           },
           "time": "seconds",
-          "quality": "good"
+          "quality": "guess"
         },
         {
           "id": "cover",
