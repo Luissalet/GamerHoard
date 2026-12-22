@@ -4,11 +4,14 @@ import { fileURLToPath } from 'node:url';
 import { Library, DATA_PATH } from './library.mjs';
 import { configure } from '../server/hoard-link.js';
 import { createToolCaller, object, tools as libraryTools } from './tools.mjs';
+import { createThroughApp, errorBody, proposalTools } from './through-app.mjs';
 
 const db = new Library();
 configure({ app: 'gamerhoard', dataDir: dirname(DATA_PATH) });
 const S = { type: 'string' };
-const tools = [...libraryTools];
+const tools = [...libraryTools, ...proposalTools()];
+const app = createThroughApp({ libraryPath: DATA_PATH });
+const reads = new Set(tools.filter((tool) => tool.annotations?.readOnlyHint).map((tool) => tool.name));
 export const call = createToolCaller(db);
 
 // Skills: procedures from the family's library copied beside the data (the hub keeps the copy). HOARD_SKILLS=0 turns them off.
@@ -28,6 +31,11 @@ function skillCall(name, a) {
 }
 
 
+async function answer(name, args, meta) {
+  const known = tools.some((tool) => tool.name === name);
+  const given = known ? await app.call(name, args, meta, { readOnly: reads.has(name) }) : undefined;
+  return given === undefined ? call(name, args) : given;
+}
 function send(message) { process.stdout.write(JSON.stringify(message) + '\n'); }
 async function handle(request) {
   const { id, method, params = {} } = request;
@@ -39,8 +47,8 @@ async function handle(request) {
     else if (method === 'ping') result = {};
     else if (method === 'tools/list') result = { tools };
     else if (method === 'tools/call') {
-      try { result = { content: [{ type: 'text', text: JSON.stringify(skillCall(params.name, params.arguments || {}) ?? await call(params.name, params.arguments || {})) }] }; }
-      catch (error) { result = { isError: true, content: [{ type: 'text', text: error.message }] }; }
+      try { result = { content: [{ type: 'text', text: JSON.stringify(skillCall(params.name, params.arguments || {}) ?? await answer(params.name, params.arguments || {}, params._meta)) }] }; }
+      catch (error) { result = { isError: true, content: [{ type: 'text', text: errorBody(error) }] }; }
     } else if (carried.length && method === 'prompts/list') result = { prompts: carried.map((s) => ({ name: `skill-${s.slug}`, description: String(s.description ?? '').slice(0, 300) })) };
     else if (carried.length && method === 'prompts/get') result = { messages: [{ role: 'user', content: { type: 'text', text: shelf.readSkill(SKILLS_DIR, params.name).text.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---\r?\n/, '') } }] };
     else { send({ jsonrpc: '2.0', id, error: { code: -32601, message: `Método desconocido: ${method}` } }); return; }

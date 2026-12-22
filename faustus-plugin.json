@@ -69,7 +69,7 @@
     "args": [
       "{GAMERHOARD_DIR}/mcp/server.mjs"
     ],
-    "env": {},
+    "env": { "GAMERHOARD_URL": "{APP_URL}" },
     "optional_env": [
       "RAWG_API_KEY",
       "GAMERHOARD_DATA_FILE"

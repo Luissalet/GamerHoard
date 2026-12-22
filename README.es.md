@@ -102,6 +102,7 @@ Los estados son `backlog`, `playing`, `paused`, `completed` y `dropped`. La app 
 |----------|-------------|-------------|
 | `GAMERHOARD_PORT` | `5207` | puerto de la app web |
 | `GAMERHOARD_DATA_FILE` | `~/.gamerhoard/library.json` | archivo de la biblioteca (lo comparten servidor y MCP; defínela en ambos) |
+| `GAMERHOARD_URL` | `http://127.0.0.1:5207` | app web por la que pasa el servidor MCP mientras esté abierta con la misma biblioteca: ahí cada conversación tiene sus propuestas y su historial. Con la app cerrada usa la biblioteca directamente, salvo para las propuestas |
 | `GAMERHOARD_DATA_DIR` | carpeta de la biblioteca | carpeta de estado del servidor para el copiloto. Si `GAMERHOARD_DATA_FILE` no está definida, el servidor web usa `library.json` en esta carpeta. Define `GAMERHOARD_DATA_FILE` en ambos procesos para compartir la biblioteca de esta carpeta. |
 | `GAMERHOARD_DIST` | `apps/mobile/dist` | cliente web compilado |
 | `GAMERHOARD_ALLOWED_HOSTS` | solo nombres locales | nombres de host HTTP adicionales separados por comas. El servidor escucha en `127.0.0.1`. |

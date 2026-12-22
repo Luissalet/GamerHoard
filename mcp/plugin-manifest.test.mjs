@@ -22,5 +22,6 @@ test('manifest describes the local web app and the MCP bridge', () => {
   assert.equal(manifest.app.launch_hint.env.GAMERHOARD_PORT, '5207');
   assert.ok(fs.existsSync(path.join(root, manifest.app.launch_hint.argv[0])));
   assert.equal(manifest.mcp.transport, 'stdio');
+  assert.equal(manifest.mcp.env.GAMERHOARD_URL, '{APP_URL}');
   assert.ok(!/no web app/i.test(manifest.notes));
 });

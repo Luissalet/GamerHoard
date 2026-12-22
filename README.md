@@ -102,6 +102,7 @@ Statuses are `backlog`, `playing`, `paused`, `completed` and `dropped`. The web 
 |----------|---------|---------|
 | `GAMERHOARD_PORT` | `5207` | port of the web app |
 | `GAMERHOARD_DATA_FILE` | `~/.gamerhoard/library.json` | library file (shared by server and MCP; set it in both) |
+| `GAMERHOARD_URL` | `http://127.0.0.1:5207` | web app the MCP server goes through while it is open with the same library: proposals and history are kept per conversation there. With the app closed the library is used directly, except for proposals |
 | `GAMERHOARD_DATA_DIR` | folder of the library | server state folder for the copilot. If `GAMERHOARD_DATA_FILE` is unset, the web server uses `library.json` in this folder. Set `GAMERHOARD_DATA_FILE` explicitly in both processes to share a library here. |
 | `GAMERHOARD_DIST` | `apps/mobile/dist` | built web client |
 | `GAMERHOARD_ALLOWED_HOSTS` | local names only | comma-separated extra HTTP host names. The server binds to `127.0.0.1`. |
