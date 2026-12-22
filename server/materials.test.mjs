@@ -9,7 +9,7 @@ import { gamesFromTable } from '../mcp/table-import.mjs';
 import { checkTools, readDeclaration } from './hoard-commons/materials.js';
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gamer-materials-'));
-const { app, library } = createApp({ libraryPath: path.join(dir, 'library.json'), dataDir: dir, serveStatic: false, env: {} });
+const { app, library, proposals } = createApp({ libraryPath: path.join(dir, 'library.json'), dataDir: dir, serveStatic: false, env: {} });
 const server = app.listen(0, '127.0.0.1');
 await new Promise((resolve) => server.once('listening', resolve));
 const base = 'http://127.0.0.1:' + server.address().port;
@@ -18,7 +18,7 @@ const get = async (url) => (await fetch(base + url)).json();
 const post = async (url, body, headers = {}) => (await fetch(base + url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) })).json();
 const tool = (name, args, headers = {}) => post('/api/agent/call', { name, arguments: args }, { authorization: 'Bearer ' + token, ...headers });
 const at = (uri) => encodeURIComponent(uri);
-test.after(() => { server.close(); fs.rmSync(dir, { recursive: true, force: true }); });
+test.after(() => { server.close(); proposals.close(); fs.rmSync(dir, { recursive: true, force: true }); });
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const { game } = await library.add({ title: 'Valle de Cobre', state: 'playing', ownedPlatforms: ['PC'], genres: ['Estrategia'], playtimeMinutes: 120 });
