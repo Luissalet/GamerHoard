@@ -10,6 +10,7 @@ import { PurchaseProgress } from '../src/PurchaseProgress';
 import { MemoryPublication } from '../src/MemoryPublication';
 import { colors, font, radius, space } from '../src/theme';
 import { useQuery } from '../src/useData';
+import { asGame } from '../src/asGame';
 
 export default function WishlistScreen() {
   const router = useRouter();
@@ -58,7 +59,7 @@ function Wishes() {
       ) : null}
       {data?.items.length === 0 ? <Text style={font.muted}>{t('wish.empty')}</Text> : null}
       {data?.items.map(({ gameId, title, tvdbId, wish }) => (
-        <Pressable key={gameId} accessibilityRole="link" onPress={() =>
+        <Pressable key={gameId} {...asGame(gameId, title)} accessibilityRole="link" onPress={() =>
           router.push({ pathname: '/show/[id]', params: { id: String(tvdbId), section: 'wishlist' } })} style={s.item}>
           <View style={s.content}>
             <Text style={font.h2}>{title}</Text>

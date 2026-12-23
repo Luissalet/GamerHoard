@@ -17,6 +17,7 @@ import { searchUsers, type UserResult } from '../../src/social';
 import { searchMulti, searchPeople, trending, newReleases, popularList, topRatedList, upcomingMovies, upcomingShows, detailsById, movieReleaseDate, tvdbForTmdb, tmdbImg, tmdbConfigured, genreList, discoverByGenres, platformList, discoverByPlatform, type DiscoverItem, type PersonHit, type PlatformDef } from '../../src/tmdb';
 import { FriendsFeed } from '../../src/FriendsFeed';
 import { SkeletonRow, SkeletonGrid } from '../../src/Skeleton';
+import { asGame } from '../../src/asGame';
 
 const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const chunk = <T,>(arr: T[], n: number) => { const r: T[][] = []; for (let i = 0; i < arr.length; i += n) r.push(arr.slice(i, i + n)); return r; };
@@ -27,7 +28,7 @@ function Card({ item, onPress, onAdd, onAddLong, added, busy, width = 120 as num
   return (
     <View style={{ width: width as any, transform: [{ scale: hover ? 1.03 : 1 }] }}>
       <View>
-        <Pressable onPress={onPress} onHoverIn={() => setHover(true)} onHoverOut={() => setHover(false)}>
+        <Pressable {...(item.kind === 'tv' ? asGame(item.id, item.title) : {})} onPress={onPress} onHoverIn={() => setHover(true)} onHoverOut={() => setHover(false)}>
           <Image source={{ uri: tmdbImg(item.poster, 'w342') ?? undefined }} style={s.poster} contentFit="cover" transition={120} />
         </Pressable>
         {/* Sibling of the poster press target — never nested inside it — so the tap can't be

@@ -25,6 +25,7 @@ import { genreNameMap, parseGenres, libraryGenres, backfillShowGenres } from '..
 import { GameActionsModal } from '../../src/GameActionsModal';
 import { NextGameModal } from '../../src/NextGameModal';
 import { SkeletonGrid, SkeletonRow } from '../../src/Skeleton';
+import { asGame, ownLongPress } from '../../src/asGame';
 
 const normQ = (x: string) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 const chunk = <T,>(arr: T[], n: number) => { const r: T[][] = []; for (let i = 0; i < arr.length; i += n) r.push(arr.slice(i, i + n)); return r; };
@@ -38,9 +39,10 @@ function GameCell({ game, width, onPress, onLongPress }: { game: ShowRow; width:
   const [hover, setHover] = useState(false);
   return (
     <Pressable
+      {...asGame(game.tvdb_id, game.title, game.family_uri)}
       style={{ width, padding: space(1.5), transform: [{ scale: hover ? 1.03 : 1 }] }}
       onPress={onPress}
-      onLongPress={onLongPress}
+      onLongPress={ownLongPress(onLongPress)}
       delayLongPress={350}
       onHoverIn={() => setHover(true)}
       onHoverOut={() => setHover(false)}
@@ -65,7 +67,7 @@ function PlayingCard({ game, onPress, onLongPress }: { game: ShowRow; onPress: (
   const pr = progress(game);
   const hours = game.playtime_minutes ? Math.round(game.playtime_minutes / 60) : null;
   return (
-    <Pressable style={{ width: 230 }} onPress={onPress} onLongPress={onLongPress} delayLongPress={350}>
+    <Pressable {...asGame(game.tvdb_id, game.title, game.family_uri)} style={{ width: 230 }} onPress={onPress} onLongPress={ownLongPress(onLongPress)} delayLongPress={350}>
       <Image source={{ uri: game.poster ?? posterFor(game.tvdb_id) }} style={s.playingCover} contentFit="cover" transition={150} />
       <View style={s.playingBar}><View style={{ height: 4, width: `${Math.max(pr.frac * 100, 4)}%`, backgroundColor: barColor[pr.color] === 'transparent' ? colors.accent : barColor[pr.color] }} /></View>
       <Text style={[font.body, { fontWeight: '700', marginTop: 6 }]} numberOfLines={1}>{game.title}</Text>

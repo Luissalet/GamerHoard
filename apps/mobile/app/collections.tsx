@@ -9,6 +9,7 @@ import { useCopilotView } from '../src/copilotRegistry';
 import { createCollection, loadCollections } from '../src/db/localapi';
 import { colors, font, radius, space } from '../src/theme';
 import { useQuery } from '../src/useData';
+import { asThing } from '../src/asGame';
 
 export default function CollectionsScreen() {
   const router = useRouter();
@@ -70,7 +71,7 @@ export default function CollectionsScreen() {
             ) : null}
             {!error && data?.collections.length === 0 ? <Text style={font.muted}>{t('collections.empty')}</Text> : null}
             {data?.collections.map((row) => (
-              <Pressable key={row.id} accessibilityRole="link" accessibilityLabel={row.title}
+              <Pressable key={row.id} {...asThing('list', row.id, row.title)} accessibilityRole="link" accessibilityLabel={row.title}
                 onPress={() => router.push(`/list/${row.id}`)} style={s.row}>
                 <View style={s.label}>
                   <Text style={font.h2}>{row.title}</Text>

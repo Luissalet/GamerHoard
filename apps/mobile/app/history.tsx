@@ -13,6 +13,7 @@ import { posterFor } from '../src/img';
 import type { RecentRow } from '../src/db';
 import { localHm, localDay } from '../src/dates';
 import { familyWeb } from '../src/FamilyRelated';
+import { asGame } from '../src/asGame';
 
 const searchText = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -83,6 +84,7 @@ export default function HistoryScreen() {
               const target = item.show_tvdb ? `/show/${item.show_tvdb}` : null;
               return (
                 <Pressable accessibilityRole={target ? 'link' : undefined} style={s.row} disabled={!target}
+                  {...(item.show_tvdb ? asGame(item.show_tvdb, item.title) : {})}
                   onPress={() => item.show_tvdb && router.push({ pathname: '/show/[id]', params: { id: String(item.show_tvdb), section: item.kind === 'game' ? 'sessions' : undefined } })}>
                   <Image source={{ uri: item.poster ?? posterFor(item.title) }} style={s.poster} contentFit="cover" />
                   <View style={{ flex: 1, marginLeft: space(3) }}>

@@ -9,6 +9,7 @@ import { useCopilotView } from './copilotRegistry';
 import { localHm } from './dates';
 import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';
+import { asGame } from './asGame';
 
 const copy = {
   en: {
@@ -150,7 +151,7 @@ export function ResumeGames() {
     <View style={s.resume} testID="resume-games">
       <Text accessibilityRole="header" style={[font.h1, { fontSize: 20 }]}>{words.resume}</Text>
       {games.map((game) => (
-        <Pressable key={game.gameId} accessibilityRole="link" onPress={() => router.push(`/show/${game.tvdbId}`)} style={s.resumeRow}>
+        <Pressable key={game.gameId} {...asGame(game.tvdbId, game.title, game.uri)} accessibilityRole="link" onPress={() => router.push(`/show/${game.tvdbId}`)} style={s.resumeRow}>
           {game.recap?.picture ? <View style={s.thumb}><Image source={{ uri: game.recap.picture }} style={StyleSheet.absoluteFill} contentFit="cover" /></View> : null}
           <View style={{ flex: 1, minWidth: 0 }}>
             <View style={s.header}>

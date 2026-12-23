@@ -29,6 +29,7 @@ import { ListPickerModal } from '../../src/ListPickerModal';
 import { Fireworks } from '../../src/Fireworks';
 import { progress, categoryOf, type GameState } from '../../src/categories';
 import { familyWeb, focusSection, FamilyArrival, FamilyNotice, FamilyRelated, FamilyText, RelatedJump, gameUri } from '../../src/FamilyRelated';
+import { asGame } from '../../src/asGame';
 
 const addPayload = (g: ShowRow) => ({ tvdb_id: g.tvdb_id, title: g.title, poster: g.poster, tmdb_status: g.tmdb_status, total_episodes: g.total_episodes, network: g.network, last_aired_season: g.last_aired_season, last_aired_episode: g.last_aired_episode });
 const virtualGame = (id: number, d: Details): ShowRow => ({
@@ -258,7 +259,7 @@ function GameScreen({ id, family, section, planKey, reservationKey, deliveryId, 
             <Image source={{ uri: cover }} style={s.cover} contentFit="cover" />
             <View style={s.coverEdit}><Ionicons name="brush" size={12} color={colors.text} /></View>
           </Pressable>
-          <View style={{ flex: 1, marginLeft: space(3), justifyContent: 'flex-end' }}>
+          <View style={{ flex: 1, marginLeft: space(3), justifyContent: 'flex-end' }} {...asGame(game.tvdb_id, game.title, game.family_uri)}>
             <Text accessibilityRole="header" style={font.display} numberOfLines={3}>{game.title}</Text>
             <Meta det={det} />
             {game.playtime_minutes ? <Text style={{ color: colors.accent, fontWeight: '700', marginTop: 2 }}>{t('gameDetail.yourHours', { h: Math.round((game.playtime_minutes || 0) / 60) })}</Text> : null}

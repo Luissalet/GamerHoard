@@ -14,6 +14,7 @@ import { createCollection, isSharedCollection, loadSharedList, publishCollection
 import { posterFor } from '../../src/img';
 import { useCopilotView } from '../../src/copilotRegistry';
 import { MemoryPublication } from '../../src/MemoryPublication';
+import { asGame } from '../../src/asGame';
 
 export default function ListDetail() {
   const { id, family } = useLocalSearchParams<{ id: string; family?: string }>();
@@ -145,6 +146,7 @@ export default function ListDetail() {
             const uri = item.poster ?? posterFor(item.kind === 'series' ? (item.tvdb_id ?? item.title) : item.title + (item.year ?? ''));
             return (
               <Pressable accessibilityRole={editing ? 'button' : 'link'}
+                {...(item.kind === 'series' && item.tvdb_id != null ? asGame(item.tvdb_id, item.title) : {})}
                 accessibilityLabel={editing ? t('collections.removeGame', { title: item.title }) : item.title} style={{ width: itemWidth, marginBottom: gutter, marginRight: gutter }} onPress={() => (editing ? removeItem(item) : open(item))}>
                 <View>
                   <Image source={{ uri }} style={{ width: itemWidth, height: itemWidth * 1.5, borderRadius: radius.md, backgroundColor: colors.surfaceAlt, opacity: editing ? 0.6 : 1 } as any} contentFit="cover" transition={120} />
