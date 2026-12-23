@@ -1,7 +1,7 @@
 # GamerHoard — Living Knowledge Graph
 
 > Auto-generated map of the codebase. Regenerate with `node docs/knowledge-graph/generate.mjs`.
-> Last generated: **2026-12-10T09:47:45.433Z**
+> Last generated: **2026-12-23T13:40:44.199Z**
 
 Open **`graph.html`** in a browser for the interactive, clickable version. This file is the readable companion.
 
@@ -19,11 +19,11 @@ GamerHoard is a **local, single-user video-game library**: a web app served by `
 | --- | --- |
 | Screens (routes) | 33 |
 | Layouts / special files | 4 |
-| Source modules | 96 |
+| Source modules | 97 |
 | DataSource methods | 58 |
 | External APIs | 4 |
-| Languages (i18n) | 2 (822 keys) |
-| Graph nodes / edges | 195 / 448 |
+| Languages (i18n) | 2 (823 keys) |
+| Graph nodes / edges | 196 / 456 |
 
 ## Architecture
 
@@ -211,6 +211,7 @@ File-based routing under `apps/mobile/app/`. `(tabs)` is a layout group (not par
 | `ShareButton.tsx` |  |
 | `Skeleton.tsx` |  |
 | `SteamAchievementsCard.tsx` |  |
+| `WhereLeft.tsx` |  |
 | `WishEditor.tsx` |  |
 
 ### Low-level libs (`src/lib/`)
@@ -371,7 +372,7 @@ Entity/row types: `Profile`, `ShowRow`, `RecentRow`, `SessionReplays`, `SteamAch
 
 ## i18n & configuration
 
-Languages: en (822 keys), es (822 keys). Default English; EN is the source of truth — other locales are typed against it so `tsc` catches missing keys. Add strings in `src/i18n/{en,es}.ts` and reference them with the t() helper.
+Languages: en (823 keys), es (823 keys). Default English; EN is the source of truth — other locales are typed against it so `tsc` catches missing keys. Add strings in `src/i18n/{en,es}.ts` and reference them with the t() helper.
 
 Environment variables (names only; see `.env.example`): `EXPO_PUBLIC_BACKEND`, `EXPO_PUBLIC_RAWG_KEY`.
 

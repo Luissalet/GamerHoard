@@ -64,6 +64,18 @@ export const publishReservation = (gameId: number, key: string, language: string
     'POST', '/api/games/' + gameId + '/reservation/' + encodeURIComponent(key) + '/memory', { language, requestId },
   );
 
+export type WhereLeftInfo = {
+  gameId: string; tvdbId: number; uri: string; title: string; days: number | null; known: boolean; goals: string[];
+  live: { sessionId: string; startedAt: string; seenAt: string } | null;
+  session: { sessionId: string; uri: string; playedAt: string; minutes: number; notes: string | null } | null;
+  recap: { text: { es: string; en: string }; zone: string; quest: string; steps: string[]; things: string[]; savedAt: string | null; picture: string | null; clip: string | null } | null;
+};
+export type GameHint = { level: number; text: string; more: boolean; guide: { title: string; uri: string } | null };
+export const loadWhereLeft = (gameId: number) => request<WhereLeftInfo>('GET', '/api/games/' + gameId + '/where-left');
+export const loadWhereLeftGames = () => request<{ games: WhereLeftInfo[] }>('GET', '/api/where-left');
+export const askForHint = (gameId: number, body: { question: string; level: number; language: string }) =>
+  request<GameHint>('POST', '/api/games/' + gameId + '/hint', body);
+
 type CollectionRow = { id: number; title: string; gameIds: string[] };
 export const isSharedCollection = (id: number) => id >= 1_000_000_000;
 export const loadCollections = () => request<{ collections: CollectionRow[] }>('GET', '/api/collections');

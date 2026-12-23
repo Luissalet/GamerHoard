@@ -483,6 +483,7 @@ const en = {
     published: 'Published in central memory.', pending: 'The session is pending. Publish again to retry.',
     publishError: 'The session could not be published.', copy: 'Copy family address', copied: 'Address copied.',
     copyError: 'Copy the address below.', missing: 'This session is no longer available.',
+    edit: 'Edit session', save: 'Save changes', cancel: 'Cancel', saveError: 'Could not save the session. Try again.',
     previous: 'Previous page', next: 'Next page', webOnly: 'The journal is available in the shared web library.',
   },
   history: {

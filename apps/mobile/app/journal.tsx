@@ -8,7 +8,8 @@ import { loadJournal, loadJournalEntry, LocalApiError, publishJournalEntry, type
 import { localDay, localHm } from '../src/dates';
 import { familyWeb, focusSection } from '../src/FamilyRelated';
 import { colors, font, radius, space } from '../src/theme';
-import { useQuery } from '../src/useData';
+import { refreshAllQueries, useQuery } from '../src/useData';
+import { data } from '../src/db';
 import { ReservationDestinationLink } from '../src/ReservationDestinationLink';
 import { ReplayLinks } from '../src/ReplayLinks';
 import { MemoryPublication } from '../src/MemoryPublication';
@@ -126,6 +127,22 @@ function JournalExact({ game, session }: { game: string; session: string }) {
 function JournalEntry({ session }: { session: JournalSession }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const [edit, setEdit] = useState<{ minutes: string; notes: string }>();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const minutes = Number(edit?.minutes.trim().replace(',', '.'));
+  const valid = Boolean(edit?.minutes.trim()) && Number.isFinite(minutes) && minutes >= 0;
+  const save = async () => {
+    if (!edit || !valid || busy) return;
+    setBusy(true);
+    setFailed(false);
+    try {
+      await data.logSession!(session.tvdbId!, { sessionId: session.sessionId, playedAt: session.playedAt, minutes, notes: edit.notes.trim() });
+      setEdit(undefined);
+      refreshAllQueries();
+    } catch { setFailed(true); }
+    finally { setBusy(false); }
+  };
   return (
     <View style={s.entry} testID="journal-entry">
       <Pressable accessibilityRole="link" disabled={!session.tvdbId} onPress={() =>
@@ -133,7 +150,30 @@ function JournalEntry({ session }: { session: JournalSession }) {
         <Text style={s.link}>{session.title}</Text>
       </Pressable>
       <Text style={font.muted}>{localDay(session.playedAt)} · {localHm(session.playedAt)} · {t('sessions.min', { n: session.minutes })}</Text>
-      {session.notes ? <Text style={font.body}>{session.notes}</Text> : null}
+      {session.notes && !edit ? <Text style={font.body}>{session.notes}</Text> : null}
+      {!session.tvdbId || !data.logSession ? null : edit ? (
+        <View style={s.results}>
+          <View style={s.fields}>
+            <TextInput value={edit.minutes} onChangeText={(value) => setEdit({ ...edit, minutes: value })} accessibilityLabel={t('sessions.minutes')}
+              placeholder={t('sessions.minutes')} placeholderTextColor={colors.textMuted} keyboardType="numeric" style={[s.search, s.minutes]} />
+            <TextInput value={edit.notes} onChangeText={(value) => setEdit({ ...edit, notes: value })} accessibilityLabel={t('sessions.notes')}
+              placeholder={t('sessions.notes')} placeholderTextColor={colors.textMuted} style={[s.search, s.notes]} />
+          </View>
+          {failed ? <Text accessibilityRole="alert" style={s.error}>{t('journal.saveError')}</Text> : null}
+          <View style={s.actions}>
+            <Pressable accessibilityRole="button" disabled={!valid || busy} style={[s.save, !valid && s.disabled]} onPress={() => void save()}>
+              <Text style={s.saveText}>{t('journal.save')}</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" disabled={busy} style={s.action} onPress={() => { setEdit(undefined); setFailed(false); }}>
+              <Text style={s.link}>{t('journal.cancel')}</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : (
+        <Pressable accessibilityRole="button" style={s.action} onPress={() => setEdit({ minutes: String(session.minutes), notes: session.notes ?? '' })}>
+          <Text style={s.link}>{t('journal.edit')}</Text>
+        </Pressable>
+      )}
       {session.planned?.key && session.tvdbId ? (
         <Pressable accessibilityRole="link" style={s.action}
           onPress={() => router.push({ pathname: '/show/[id]', params: {
@@ -203,4 +243,11 @@ const s = StyleSheet.create({
   results: { gap: space(2) },
   entry: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface, padding: space(3), gap: space(1) },
   unavailable: { ...font.muted, margin: space(4) },
+  fields: { flexDirection: 'row', gap: space(2) },
+  minutes: { width: 104 },
+  notes: { flex: 1, minWidth: 0 },
+  save: { backgroundColor: colors.accent, borderRadius: radius.md, minHeight: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: space(3) },
+  saveText: { color: colors.accentInk, fontWeight: '800' },
+  disabled: { opacity: 0.5 },
+  error: { ...font.body, color: colors.danger },
 });

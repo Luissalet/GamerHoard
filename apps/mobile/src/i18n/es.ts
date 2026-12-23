@@ -485,6 +485,7 @@ const es: Dict = {
     published: 'Publicada en la memoria central.', pending: 'La publicación está pendiente. Vuelve a publicar para reintentar.',
     publishError: 'No se ha podido publicar la partida.', copy: 'Copiar dirección de familia', copied: 'Dirección copiada.',
     copyError: 'Copia la dirección que aparece debajo.', missing: 'Esta partida ya no está disponible.',
+    edit: 'Editar sesión', save: 'Guardar cambios', cancel: 'Cancelar', saveError: 'No se ha podido guardar la sesión. Inténtalo de nuevo.',
     previous: 'Página anterior', next: 'Página siguiente', webOnly: 'El diario está disponible en la biblioteca web compartida.',
   },
   history: {

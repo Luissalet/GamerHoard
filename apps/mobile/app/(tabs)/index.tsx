@@ -3,6 +3,7 @@ import { PlayQueue } from '../../src/PlayQueue';
 import { PlayAgenda } from '../../src/PlayAgenda';
 import { PendingFamilySends } from '../../src/PendingFamilySends';
 import { ActiveTimers } from '../../src/ActiveTimers';
+import { ResumeGames } from '../../src/WhereLeft';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { View, Text, Pressable, StyleSheet, useWindowDimensions, TextInput, Platform, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -384,6 +385,8 @@ export default function GamesScreen() {
               <View style={s.statCell}><Text style={s.statNum}>{homeStats.completed}</Text><Text style={s.statLbl}>{t('profile.completed')}</Text></View>
               <Ionicons name="chevron-forward" size={16} color={colors.textMuted} style={{ marginRight: space(2) }} />
             </Pressable>
+
+            {familyWeb && all ? <ResumeGames /> : null}
 
             {playing.length > 0 && (
               <Section title={t('games.playingNow')} action={t('games.seeAll')} onAction={() => setTab('playing')}>

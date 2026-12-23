@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-12-10T09:47:45.433Z",
+  "generatedAt": "2026-12-23T13:40:44.199Z",
   "repo": "GamerHoard",
   "stats": {
     "routes": 33,
     "layouts": 4,
-    "modules": 96,
+    "modules": 97,
     "methods": 58,
     "migrations": 14,
     "tables": 41,
     "apis": 4,
     "functions": 1,
-    "edges": 448,
+    "edges": 456,
     "languages": 2,
-    "i18nKeys": 822
+    "i18nKeys": 823
   },
   "nodes": [
     {
@@ -56,6 +56,20 @@
       "deg": 2
     },
     {
+      "id": "route:(tabs)/_layout.tsx",
+      "type": "route",
+      "kind": "layout",
+      "area": "route",
+      "label": "(tabs)/_layout.tsx",
+      "file": "apps/mobile/app/(tabs)/_layout.tsx",
+      "url": null,
+      "group": "tabs",
+      "dynamic": false,
+      "loc": 37,
+      "desc": "",
+      "deg": 1
+    },
+    {
       "id": "route:(tabs)/explore.tsx",
       "type": "route",
       "kind": "route",
@@ -79,9 +93,9 @@
       "url": "/",
       "group": "tabs",
       "dynamic": false,
-      "loc": 555,
+      "loc": 558,
       "desc": "",
-      "deg": 18
+      "deg": 19
     },
     {
       "id": "route:(tabs)/movies.tsx",
@@ -112,20 +126,6 @@
       "deg": 11
     },
     {
-      "id": "route:(tabs)/_layout.tsx",
-      "type": "route",
-      "kind": "layout",
-      "area": "route",
-      "label": "(tabs)/_layout.tsx",
-      "file": "apps/mobile/app/(tabs)/_layout.tsx",
-      "url": null,
-      "group": "tabs",
-      "dynamic": false,
-      "loc": 37,
-      "desc": "",
-      "deg": 1
-    },
-    {
       "id": "route:+html.tsx",
       "type": "route",
       "kind": "special",
@@ -152,6 +152,20 @@
       "loc": 28,
       "desc": "",
       "deg": 1
+    },
+    {
+      "id": "route:_layout.tsx",
+      "type": "route",
+      "kind": "layout",
+      "area": "route",
+      "label": "_layout.tsx",
+      "file": "apps/mobile/app/_layout.tsx",
+      "url": null,
+      "group": null,
+      "dynamic": false,
+      "loc": 69,
+      "desc": "",
+      "deg": 10
     },
     {
       "id": "route:account.tsx",
@@ -359,9 +373,9 @@
       "url": "/journal",
       "group": null,
       "dynamic": false,
-      "loc": 207,
+      "loc": 254,
       "desc": "",
-      "deg": 8
+      "deg": 9
     },
     {
       "id": "route:language.tsx",
@@ -499,9 +513,9 @@
       "url": "/show/[id]",
       "group": null,
       "dynamic": true,
-      "loc": 407,
+      "loc": 409,
       "desc": "",
-      "deg": 23
+      "deg": 24
     },
     {
       "id": "route:stats.tsx",
@@ -560,20 +574,6 @@
       "deg": 6
     },
     {
-      "id": "route:_layout.tsx",
-      "type": "route",
-      "kind": "layout",
-      "area": "route",
-      "label": "_layout.tsx",
-      "file": "apps/mobile/app/_layout.tsx",
-      "url": null,
-      "group": null,
-      "dynamic": false,
-      "loc": 69,
-      "desc": "",
-      "deg": 10
-    },
-    {
       "id": "mod:apps/mobile/src/ActiveTimers.tsx",
       "type": "module",
       "area": "ui",
@@ -584,226 +584,6 @@
       "deg": 4
     },
     {
-      "id": "mod:apps/mobile/src/auth/AuthFlow.tsx",
-      "type": "module",
-      "area": "auth",
-      "label": "auth/AuthFlow.tsx",
-      "file": "apps/mobile/src/auth/AuthFlow.tsx",
-      "loc": 23,
-      "desc": "",
-      "deg": 5
-    },
-    {
-      "id": "mod:apps/mobile/src/auth/AuthScreen.tsx",
-      "type": "module",
-      "area": "auth",
-      "label": "auth/AuthScreen.tsx",
-      "file": "apps/mobile/src/auth/AuthScreen.tsx",
-      "loc": 326,
-      "desc": "",
-      "deg": 4
-    },
-    {
-      "id": "mod:apps/mobile/src/auth/Landing.tsx",
-      "type": "module",
-      "area": "auth",
-      "label": "auth/Landing.tsx",
-      "file": "apps/mobile/src/auth/Landing.tsx",
-      "loc": 92,
-      "desc": "",
-      "deg": 2
-    },
-    {
-      "id": "mod:apps/mobile/src/auth/session.tsx",
-      "type": "module",
-      "area": "auth",
-      "label": "auth/session.tsx",
-      "file": "apps/mobile/src/auth/session.tsx",
-      "loc": 149,
-      "desc": "",
-      "deg": 11
-    },
-    {
-      "id": "mod:apps/mobile/src/auth/Suspended.tsx",
-      "type": "module",
-      "area": "auth",
-      "label": "auth/Suspended.tsx",
-      "file": "apps/mobile/src/auth/Suspended.tsx",
-      "loc": 36,
-      "desc": "",
-      "deg": 4
-    },
-    {
-      "id": "mod:apps/mobile/src/categories.ts",
-      "type": "module",
-      "area": "feature",
-      "label": "categories.ts",
-      "file": "apps/mobile/src/categories.ts",
-      "loc": 41,
-      "desc": "",
-      "deg": 6
-    },
-    {
-      "id": "mod:apps/mobile/src/components.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "components.tsx",
-      "file": "apps/mobile/src/components.tsx",
-      "loc": 80,
-      "desc": "",
-      "deg": 2
-    },
-    {
-      "id": "mod:apps/mobile/src/copilot.ts",
-      "type": "module",
-      "area": "feature",
-      "label": "copilot.ts",
-      "file": "apps/mobile/src/copilot.ts",
-      "loc": 63,
-      "desc": "",
-      "deg": 9
-    },
-    {
-      "id": "mod:apps/mobile/src/copilotContext.ts",
-      "type": "module",
-      "area": "feature",
-      "label": "copilotContext.ts",
-      "file": "apps/mobile/src/copilotContext.ts",
-      "loc": 119,
-      "desc": "Pure context builders for the Faustus copilot (window.hoardCopilot.context).",
-      "deg": 4
-    },
-    {
-      "id": "mod:apps/mobile/src/copilotRegistry.ts",
-      "type": "module",
-      "area": "feature",
-      "label": "copilotRegistry.ts",
-      "file": "apps/mobile/src/copilotRegistry.ts",
-      "loc": 21,
-      "desc": "",
-      "deg": 13
-    },
-    {
-      "id": "mod:apps/mobile/src/data.ts",
-      "type": "module",
-      "area": "feature",
-      "label": "data.ts",
-      "file": "apps/mobile/src/data.ts",
-      "loc": 42,
-      "desc": "Domain types (mirror the Postgres schema) + demo data.",
-      "deg": 0
-    },
-    {
-      "id": "mod:apps/mobile/src/dates.ts",
-      "type": "module",
-      "area": "feature",
-      "label": "dates.ts",
-      "file": "apps/mobile/src/dates.ts",
-      "loc": 40,
-      "desc": "Date-only helpers with LOCAL-day semantics.",
-      "deg": 10
-    },
-    {
-      "id": "mod:apps/mobile/src/db/index.ts",
-      "type": "module",
-      "area": "data",
-      "label": "db/index.ts",
-      "file": "apps/mobile/src/db/index.ts",
-      "loc": 10,
-      "desc": "Native (iOS/Android) data source: on-device SQLite.",
-      "deg": 31
-    },
-    {
-      "id": "mod:apps/mobile/src/db/index.web.ts",
-      "type": "module",
-      "area": "data",
-      "label": "db/index.web.ts",
-      "file": "apps/mobile/src/db/index.web.ts",
-      "loc": 13,
-      "desc": "Web data source. Never imports ./local (keeps expo-sqlite out of the web bundle). localapi (default) -> the local server and the shared library memory -> browser-only demo data",
-      "deg": 5
-    },
-    {
-      "id": "mod:apps/mobile/src/db/local.ts",
-      "type": "module",
-      "area": "data",
-      "label": "db/local.ts",
-      "file": "apps/mobile/src/db/local.ts",
-      "loc": 275,
-      "desc": "",
-      "deg": 4
-    },
-    {
-      "id": "mod:apps/mobile/src/db/localapi.ts",
-      "type": "module",
-      "area": "data",
-      "label": "db/localapi.ts",
-      "file": "apps/mobile/src/db/localapi.ts",
-      "loc": 426,
-      "desc": "Local web data source: the browser talks to server/index.mjs, which reads and writes the same library file as the Faustus MCP tools (~/.gamerhoard/library.json).",
-      "deg": 24
-    },
-    {
-      "id": "mod:apps/mobile/src/db/localapiMap.ts",
-      "type": "module",
-      "area": "data",
-      "label": "db/localapiMap.ts",
-      "file": "apps/mobile/src/db/localapiMap.ts",
-      "loc": 65,
-      "desc": "Pure mapping between the library JSON served by server/index.mjs and the rows the screens use.",
-      "deg": 8
-    },
-    {
-      "id": "mod:apps/mobile/src/db/memory.ts",
-      "type": "module",
-      "area": "data",
-      "label": "db/memory.ts",
-      "file": "apps/mobile/src/db/memory.ts",
-      "loc": 349,
-      "desc": "Web / SSR fallback: same DataSource contract, backed by the seed JSON held in memory.",
-      "deg": 4
-    },
-    {
-      "id": "mod:apps/mobile/src/db/schema.ts",
-      "type": "module",
-      "area": "data",
-      "label": "db/schema.ts",
-      "file": "apps/mobile/src/db/schema.ts",
-      "loc": 52,
-      "desc": "Local (on-device) SQLite schema — a pragmatic mirror of the Postgres schema in supabase/migrations.",
-      "deg": 1
-    },
-    {
-      "id": "mod:apps/mobile/src/db/supabase.ts",
-      "type": "module",
-      "area": "data",
-      "label": "db/supabase.ts",
-      "file": "apps/mobile/src/db/supabase.ts",
-      "loc": 433,
-      "desc": "",
-      "deg": 6
-    },
-    {
-      "id": "mod:apps/mobile/src/db/types.ts",
-      "type": "module",
-      "area": "data",
-      "label": "db/types.ts",
-      "file": "apps/mobile/src/db/types.ts",
-      "loc": 135,
-      "desc": "",
-      "deg": 13
-    },
-    {
-      "id": "mod:apps/mobile/src/detail.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "detail.tsx",
-      "file": "apps/mobile/src/detail.tsx",
-      "loc": 373,
-      "desc": "Shared building blocks for the game-detail screen (GamerHoard).",
-      "deg": 5
-    },
-    {
       "id": "mod:apps/mobile/src/DragScrollView.tsx",
       "type": "module",
       "area": "ui",
@@ -812,26 +592,6 @@
       "loc": 28,
       "desc": "",
       "deg": 3
-    },
-    {
-      "id": "mod:apps/mobile/src/export.ts",
-      "type": "module",
-      "area": "feature",
-      "label": "export.ts",
-      "file": "apps/mobile/src/export.ts",
-      "loc": 39,
-      "desc": "",
-      "deg": 4
-    },
-    {
-      "id": "mod:apps/mobile/src/familyOpen.ts",
-      "type": "module",
-      "area": "feature",
-      "label": "familyOpen.ts",
-      "file": "apps/mobile/src/familyOpen.ts",
-      "loc": 19,
-      "desc": "",
-      "deg": 9
     },
     {
       "id": "mod:apps/mobile/src/FamilyRelated.tsx",
@@ -909,7 +669,7 @@
       "area": "ui",
       "label": "GameHandoffs.tsx",
       "file": "apps/mobile/src/GameHandoffs.tsx",
-      "loc": 322,
+      "loc": 321,
       "desc": "",
       "deg": 8
     },
@@ -934,6 +694,456 @@
       "deg": 5
     },
     {
+      "id": "mod:apps/mobile/src/ListPickerModal.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "ListPickerModal.tsx",
+      "file": "apps/mobile/src/ListPickerModal.tsx",
+      "loc": 147,
+      "desc": "",
+      "deg": 6
+    },
+    {
+      "id": "mod:apps/mobile/src/MemoryPublication.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "MemoryPublication.tsx",
+      "file": "apps/mobile/src/MemoryPublication.tsx",
+      "loc": 66,
+      "desc": "",
+      "deg": 6
+    },
+    {
+      "id": "mod:apps/mobile/src/NextGameModal.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "NextGameModal.tsx",
+      "file": "apps/mobile/src/NextGameModal.tsx",
+      "loc": 138,
+      "desc": "",
+      "deg": 5
+    },
+    {
+      "id": "mod:apps/mobile/src/NotificationBell.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "NotificationBell.tsx",
+      "file": "apps/mobile/src/NotificationBell.tsx",
+      "loc": 33,
+      "desc": "",
+      "deg": 6
+    },
+    {
+      "id": "mod:apps/mobile/src/PendingFamilySends.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "PendingFamilySends.tsx",
+      "file": "apps/mobile/src/PendingFamilySends.tsx",
+      "loc": 45,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/PlayActivity.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "PlayActivity.tsx",
+      "file": "apps/mobile/src/PlayActivity.tsx",
+      "loc": 138,
+      "desc": "",
+      "deg": 6
+    },
+    {
+      "id": "mod:apps/mobile/src/PlayAgenda.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "PlayAgenda.tsx",
+      "file": "apps/mobile/src/PlayAgenda.tsx",
+      "loc": 63,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "PlayPlanEditor.tsx",
+      "file": "apps/mobile/src/PlayPlanEditor.tsx",
+      "loc": 341,
+      "desc": "",
+      "deg": 10
+    },
+    {
+      "id": "mod:apps/mobile/src/PlayQueue.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "PlayQueue.tsx",
+      "file": "apps/mobile/src/PlayQueue.tsx",
+      "loc": 112,
+      "desc": "",
+      "deg": 6
+    },
+    {
+      "id": "mod:apps/mobile/src/PurchaseProgress.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "PurchaseProgress.tsx",
+      "file": "apps/mobile/src/PurchaseProgress.tsx",
+      "loc": 80,
+      "desc": "",
+      "deg": 6
+    },
+    {
+      "id": "mod:apps/mobile/src/ReplayLinks.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "ReplayLinks.tsx",
+      "file": "apps/mobile/src/ReplayLinks.tsx",
+      "loc": 55,
+      "desc": "",
+      "deg": 6
+    },
+    {
+      "id": "mod:apps/mobile/src/ReportSheet.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "ReportSheet.tsx",
+      "file": "apps/mobile/src/ReportSheet.tsx",
+      "loc": 94,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/ReservationDestinationLink.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "ReservationDestinationLink.tsx",
+      "file": "apps/mobile/src/ReservationDestinationLink.tsx",
+      "loc": 28,
+      "desc": "",
+      "deg": 5
+    },
+    {
+      "id": "mod:apps/mobile/src/ReviewsSection.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "ReviewsSection.tsx",
+      "file": "apps/mobile/src/ReviewsSection.tsx",
+      "loc": 191,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/SessionTimerControls.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "SessionTimerControls.tsx",
+      "file": "apps/mobile/src/SessionTimerControls.tsx",
+      "loc": 158,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/SessionsCard.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "SessionsCard.tsx",
+      "file": "apps/mobile/src/SessionsCard.tsx",
+      "loc": 258,
+      "desc": "",
+      "deg": 10
+    },
+    {
+      "id": "mod:apps/mobile/src/ShareButton.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "ShareButton.tsx",
+      "file": "apps/mobile/src/ShareButton.tsx",
+      "loc": 29,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/Skeleton.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "Skeleton.tsx",
+      "file": "apps/mobile/src/Skeleton.tsx",
+      "loc": 51,
+      "desc": "",
+      "deg": 3
+    },
+    {
+      "id": "mod:apps/mobile/src/SteamAchievementsCard.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "SteamAchievementsCard.tsx",
+      "file": "apps/mobile/src/SteamAchievementsCard.tsx",
+      "loc": 90,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/WhereLeft.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "WhereLeft.tsx",
+      "file": "apps/mobile/src/WhereLeft.tsx",
+      "loc": 190,
+      "desc": "",
+      "deg": 7
+    },
+    {
+      "id": "mod:apps/mobile/src/WishEditor.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "WishEditor.tsx",
+      "file": "apps/mobile/src/WishEditor.tsx",
+      "loc": 165,
+      "desc": "",
+      "deg": 5
+    },
+    {
+      "id": "mod:apps/mobile/src/auth/AuthFlow.tsx",
+      "type": "module",
+      "area": "auth",
+      "label": "auth/AuthFlow.tsx",
+      "file": "apps/mobile/src/auth/AuthFlow.tsx",
+      "loc": 23,
+      "desc": "",
+      "deg": 5
+    },
+    {
+      "id": "mod:apps/mobile/src/auth/AuthScreen.tsx",
+      "type": "module",
+      "area": "auth",
+      "label": "auth/AuthScreen.tsx",
+      "file": "apps/mobile/src/auth/AuthScreen.tsx",
+      "loc": 326,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/auth/Landing.tsx",
+      "type": "module",
+      "area": "auth",
+      "label": "auth/Landing.tsx",
+      "file": "apps/mobile/src/auth/Landing.tsx",
+      "loc": 92,
+      "desc": "",
+      "deg": 2
+    },
+    {
+      "id": "mod:apps/mobile/src/auth/Suspended.tsx",
+      "type": "module",
+      "area": "auth",
+      "label": "auth/Suspended.tsx",
+      "file": "apps/mobile/src/auth/Suspended.tsx",
+      "loc": 36,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/auth/session.tsx",
+      "type": "module",
+      "area": "auth",
+      "label": "auth/session.tsx",
+      "file": "apps/mobile/src/auth/session.tsx",
+      "loc": 149,
+      "desc": "",
+      "deg": 11
+    },
+    {
+      "id": "mod:apps/mobile/src/categories.ts",
+      "type": "module",
+      "area": "feature",
+      "label": "categories.ts",
+      "file": "apps/mobile/src/categories.ts",
+      "loc": 41,
+      "desc": "",
+      "deg": 6
+    },
+    {
+      "id": "mod:apps/mobile/src/components.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "components.tsx",
+      "file": "apps/mobile/src/components.tsx",
+      "loc": 80,
+      "desc": "",
+      "deg": 2
+    },
+    {
+      "id": "mod:apps/mobile/src/copilot.ts",
+      "type": "module",
+      "area": "feature",
+      "label": "copilot.ts",
+      "file": "apps/mobile/src/copilot.ts",
+      "loc": 63,
+      "desc": "",
+      "deg": 9
+    },
+    {
+      "id": "mod:apps/mobile/src/copilotContext.ts",
+      "type": "module",
+      "area": "feature",
+      "label": "copilotContext.ts",
+      "file": "apps/mobile/src/copilotContext.ts",
+      "loc": 119,
+      "desc": "Pure context builders for the Faustus copilot (window.hoardCopilot.context).",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/copilotRegistry.ts",
+      "type": "module",
+      "area": "feature",
+      "label": "copilotRegistry.ts",
+      "file": "apps/mobile/src/copilotRegistry.ts",
+      "loc": 21,
+      "desc": "",
+      "deg": 14
+    },
+    {
+      "id": "mod:apps/mobile/src/data.ts",
+      "type": "module",
+      "area": "feature",
+      "label": "data.ts",
+      "file": "apps/mobile/src/data.ts",
+      "loc": 42,
+      "desc": "Domain types (mirror the Postgres schema) + demo data.",
+      "deg": 0
+    },
+    {
+      "id": "mod:apps/mobile/src/dates.ts",
+      "type": "module",
+      "area": "feature",
+      "label": "dates.ts",
+      "file": "apps/mobile/src/dates.ts",
+      "loc": 40,
+      "desc": "Date-only helpers with LOCAL-day semantics.",
+      "deg": 11
+    },
+    {
+      "id": "mod:apps/mobile/src/db/index.ts",
+      "type": "module",
+      "area": "data",
+      "label": "db/index.ts",
+      "file": "apps/mobile/src/db/index.ts",
+      "loc": 10,
+      "desc": "Native (iOS/Android) data source: on-device SQLite.",
+      "deg": 32
+    },
+    {
+      "id": "mod:apps/mobile/src/db/index.web.ts",
+      "type": "module",
+      "area": "data",
+      "label": "db/index.web.ts",
+      "file": "apps/mobile/src/db/index.web.ts",
+      "loc": 13,
+      "desc": "Web data source. Never imports ./local (keeps expo-sqlite out of the web bundle). localapi (default) -> the local server and the shared library memory -> browser-only demo data",
+      "deg": 5
+    },
+    {
+      "id": "mod:apps/mobile/src/db/local.ts",
+      "type": "module",
+      "area": "data",
+      "label": "db/local.ts",
+      "file": "apps/mobile/src/db/local.ts",
+      "loc": 275,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "module",
+      "area": "data",
+      "label": "db/localapi.ts",
+      "file": "apps/mobile/src/db/localapi.ts",
+      "loc": 438,
+      "desc": "Local web data source: the browser talks to server/index.mjs, which reads and writes the same library file as the Faustus MCP tools (~/.gamerhoard/library.json).",
+      "deg": 25
+    },
+    {
+      "id": "mod:apps/mobile/src/db/localapiMap.ts",
+      "type": "module",
+      "area": "data",
+      "label": "db/localapiMap.ts",
+      "file": "apps/mobile/src/db/localapiMap.ts",
+      "loc": 65,
+      "desc": "Pure mapping between the library JSON served by server/index.mjs and the rows the screens use.",
+      "deg": 8
+    },
+    {
+      "id": "mod:apps/mobile/src/db/memory.ts",
+      "type": "module",
+      "area": "data",
+      "label": "db/memory.ts",
+      "file": "apps/mobile/src/db/memory.ts",
+      "loc": 349,
+      "desc": "Web / SSR fallback: same DataSource contract, backed by the seed JSON held in memory.",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/db/schema.ts",
+      "type": "module",
+      "area": "data",
+      "label": "db/schema.ts",
+      "file": "apps/mobile/src/db/schema.ts",
+      "loc": 52,
+      "desc": "Local (on-device) SQLite schema — a pragmatic mirror of the Postgres schema in supabase/migrations.",
+      "deg": 1
+    },
+    {
+      "id": "mod:apps/mobile/src/db/supabase.ts",
+      "type": "module",
+      "area": "data",
+      "label": "db/supabase.ts",
+      "file": "apps/mobile/src/db/supabase.ts",
+      "loc": 433,
+      "desc": "",
+      "deg": 6
+    },
+    {
+      "id": "mod:apps/mobile/src/db/types.ts",
+      "type": "module",
+      "area": "data",
+      "label": "db/types.ts",
+      "file": "apps/mobile/src/db/types.ts",
+      "loc": 135,
+      "desc": "",
+      "deg": 13
+    },
+    {
+      "id": "mod:apps/mobile/src/detail.tsx",
+      "type": "module",
+      "area": "ui",
+      "label": "detail.tsx",
+      "file": "apps/mobile/src/detail.tsx",
+      "loc": 373,
+      "desc": "Shared building blocks for the game-detail screen (GamerHoard).",
+      "deg": 5
+    },
+    {
+      "id": "mod:apps/mobile/src/export.ts",
+      "type": "module",
+      "area": "feature",
+      "label": "export.ts",
+      "file": "apps/mobile/src/export.ts",
+      "loc": 39,
+      "desc": "",
+      "deg": 4
+    },
+    {
+      "id": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "module",
+      "area": "feature",
+      "label": "familyOpen.ts",
+      "file": "apps/mobile/src/familyOpen.ts",
+      "loc": 19,
+      "desc": "",
+      "deg": 9
+    },
+    {
       "id": "mod:apps/mobile/src/genres.ts",
       "type": "module",
       "area": "feature",
@@ -949,7 +1159,7 @@
       "area": "i18n",
       "label": "i18n/en.ts",
       "file": "apps/mobile/src/i18n/en.ts",
-      "loc": 954,
+      "loc": 955,
       "desc": "English translations (default language).",
       "deg": 2
     },
@@ -959,7 +1169,7 @@
       "area": "i18n",
       "label": "i18n/es.ts",
       "file": "apps/mobile/src/i18n/es.ts",
-      "loc": 955,
+      "loc": 956,
       "desc": "Spanish translations. Typed as `Dict` (the shape of en.ts) so tsc flags any missing OR extra key versus English — this is our \"nothing left behind\" guard.",
       "deg": 2
     },
@@ -1064,26 +1274,6 @@
       "deg": 9
     },
     {
-      "id": "mod:apps/mobile/src/ListPickerModal.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "ListPickerModal.tsx",
-      "file": "apps/mobile/src/ListPickerModal.tsx",
-      "loc": 147,
-      "desc": "",
-      "deg": 6
-    },
-    {
-      "id": "mod:apps/mobile/src/MemoryPublication.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "MemoryPublication.tsx",
-      "file": "apps/mobile/src/MemoryPublication.tsx",
-      "loc": 66,
-      "desc": "",
-      "deg": 6
-    },
-    {
       "id": "mod:apps/mobile/src/moderation.ts",
       "type": "module",
       "area": "feature",
@@ -1092,26 +1282,6 @@
       "loc": 135,
       "desc": "Moderation & safety client (cloud only): user blocks, content reports, staff actions, account deletion.",
       "deg": 10
-    },
-    {
-      "id": "mod:apps/mobile/src/NextGameModal.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "NextGameModal.tsx",
-      "file": "apps/mobile/src/NextGameModal.tsx",
-      "loc": 138,
-      "desc": "",
-      "deg": 5
-    },
-    {
-      "id": "mod:apps/mobile/src/NotificationBell.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "NotificationBell.tsx",
-      "file": "apps/mobile/src/NotificationBell.tsx",
-      "loc": 33,
-      "desc": "",
-      "deg": 6
     },
     {
       "id": "mod:apps/mobile/src/notifications.ts",
@@ -1124,56 +1294,6 @@
       "deg": 3
     },
     {
-      "id": "mod:apps/mobile/src/PendingFamilySends.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "PendingFamilySends.tsx",
-      "file": "apps/mobile/src/PendingFamilySends.tsx",
-      "loc": 45,
-      "desc": "",
-      "deg": 4
-    },
-    {
-      "id": "mod:apps/mobile/src/PlayActivity.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "PlayActivity.tsx",
-      "file": "apps/mobile/src/PlayActivity.tsx",
-      "loc": 138,
-      "desc": "",
-      "deg": 6
-    },
-    {
-      "id": "mod:apps/mobile/src/PlayAgenda.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "PlayAgenda.tsx",
-      "file": "apps/mobile/src/PlayAgenda.tsx",
-      "loc": 63,
-      "desc": "",
-      "deg": 4
-    },
-    {
-      "id": "mod:apps/mobile/src/PlayPlanEditor.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "PlayPlanEditor.tsx",
-      "file": "apps/mobile/src/PlayPlanEditor.tsx",
-      "loc": 341,
-      "desc": "",
-      "deg": 10
-    },
-    {
-      "id": "mod:apps/mobile/src/PlayQueue.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "PlayQueue.tsx",
-      "file": "apps/mobile/src/PlayQueue.tsx",
-      "loc": 112,
-      "desc": "",
-      "deg": 6
-    },
-    {
       "id": "mod:apps/mobile/src/posterSweep.ts",
       "type": "module",
       "area": "feature",
@@ -1182,16 +1302,6 @@
       "loc": 78,
       "desc": "One-shot bulk poster/genre resolver for freshly imported libraries.",
       "deg": 2
-    },
-    {
-      "id": "mod:apps/mobile/src/PurchaseProgress.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "PurchaseProgress.tsx",
-      "file": "apps/mobile/src/PurchaseProgress.tsx",
-      "loc": 80,
-      "desc": "",
-      "deg": 6
     },
     {
       "id": "mod:apps/mobile/src/pwa.ts",
@@ -1224,56 +1334,6 @@
       "deg": 6
     },
     {
-      "id": "mod:apps/mobile/src/ReplayLinks.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "ReplayLinks.tsx",
-      "file": "apps/mobile/src/ReplayLinks.tsx",
-      "loc": 37,
-      "desc": "",
-      "deg": 6
-    },
-    {
-      "id": "mod:apps/mobile/src/ReportSheet.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "ReportSheet.tsx",
-      "file": "apps/mobile/src/ReportSheet.tsx",
-      "loc": 94,
-      "desc": "",
-      "deg": 4
-    },
-    {
-      "id": "mod:apps/mobile/src/ReservationDestinationLink.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "ReservationDestinationLink.tsx",
-      "file": "apps/mobile/src/ReservationDestinationLink.tsx",
-      "loc": 28,
-      "desc": "",
-      "deg": 5
-    },
-    {
-      "id": "mod:apps/mobile/src/ReviewsSection.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "ReviewsSection.tsx",
-      "file": "apps/mobile/src/ReviewsSection.tsx",
-      "loc": 191,
-      "desc": "",
-      "deg": 4
-    },
-    {
-      "id": "mod:apps/mobile/src/SessionsCard.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "SessionsCard.tsx",
-      "file": "apps/mobile/src/SessionsCard.tsx",
-      "loc": 258,
-      "desc": "",
-      "deg": 10
-    },
-    {
       "id": "mod:apps/mobile/src/sessionTimer.ts",
       "type": "module",
       "area": "feature",
@@ -1282,36 +1342,6 @@
       "loc": 53,
       "desc": "",
       "deg": 2
-    },
-    {
-      "id": "mod:apps/mobile/src/SessionTimerControls.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "SessionTimerControls.tsx",
-      "file": "apps/mobile/src/SessionTimerControls.tsx",
-      "loc": 158,
-      "desc": "",
-      "deg": 4
-    },
-    {
-      "id": "mod:apps/mobile/src/ShareButton.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "ShareButton.tsx",
-      "file": "apps/mobile/src/ShareButton.tsx",
-      "loc": 29,
-      "desc": "",
-      "deg": 4
-    },
-    {
-      "id": "mod:apps/mobile/src/Skeleton.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "Skeleton.tsx",
-      "file": "apps/mobile/src/Skeleton.tsx",
-      "loc": 51,
-      "desc": "",
-      "deg": 3
     },
     {
       "id": "mod:apps/mobile/src/social.ts",
@@ -1354,16 +1384,6 @@
       "deg": 6
     },
     {
-      "id": "mod:apps/mobile/src/SteamAchievementsCard.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "SteamAchievementsCard.tsx",
-      "file": "apps/mobile/src/SteamAchievementsCard.tsx",
-      "loc": 90,
-      "desc": "",
-      "deg": 4
-    },
-    {
       "id": "mod:apps/mobile/src/steamCloud.ts",
       "type": "module",
       "area": "feature",
@@ -1391,7 +1411,7 @@
       "file": "apps/mobile/src/theme.ts",
       "loc": 25,
       "desc": "GamerHoard design tokens — dark, cover-forward, cyan + violet accents (gaming vibe).",
-      "deg": 73
+      "deg": 74
     },
     {
       "id": "mod:apps/mobile/src/tmdb.ts",
@@ -1411,17 +1431,7 @@
       "file": "apps/mobile/src/useData.ts",
       "loc": 33,
       "desc": "",
-      "deg": 25
-    },
-    {
-      "id": "mod:apps/mobile/src/WishEditor.tsx",
-      "type": "module",
-      "area": "ui",
-      "label": "WishEditor.tsx",
-      "file": "apps/mobile/src/WishEditor.tsx",
-      "loc": 165,
-      "desc": "",
-      "deg": 5
+      "deg": 26
     },
     {
       "id": "mod:packages/core/src/index.ts",
@@ -2309,6 +2319,11 @@
       "type": "defines"
     },
     {
+      "from": "route:(tabs)/_layout.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
       "from": "route:(tabs)/explore.tsx",
       "to": "mod:apps/mobile/src/theme.ts",
       "type": "imports"
@@ -2381,6 +2396,11 @@
     {
       "from": "route:(tabs)/index.tsx",
       "to": "mod:apps/mobile/src/ActiveTimers.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:(tabs)/index.tsx",
+      "to": "mod:apps/mobile/src/WhereLeft.tsx",
       "type": "imports"
     },
     {
@@ -2544,13 +2564,58 @@
       "type": "imports"
     },
     {
-      "from": "route:(tabs)/_layout.tsx",
+      "from": "route:+not-found.tsx",
       "to": "mod:apps/mobile/src/theme.ts",
       "type": "imports"
     },
     {
-      "from": "route:+not-found.tsx",
+      "from": "route:_layout.tsx",
+      "to": "mod:apps/mobile/src/pwa.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:_layout.tsx",
       "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:_layout.tsx",
+      "to": "mod:apps/mobile/src/auth/session.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:_layout.tsx",
+      "to": "mod:apps/mobile/src/auth/AuthFlow.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:_layout.tsx",
+      "to": "mod:apps/mobile/src/auth/Suspended.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:_layout.tsx",
+      "to": "mod:apps/mobile/src/moderation.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:_layout.tsx",
+      "to": "mod:apps/mobile/src/i18n/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:_layout.tsx",
+      "to": "mod:apps/mobile/src/copilot.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:_layout.tsx",
+      "to": "mod:apps/mobile/src/tmdb.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:_layout.tsx",
+      "to": "mod:apps/mobile/src/lib/backend.ts",
       "type": "imports"
     },
     {
@@ -2805,6 +2870,11 @@
     },
     {
       "from": "route:journal.tsx",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "route:journal.tsx",
       "to": "mod:apps/mobile/src/ReservationDestinationLink.tsx",
       "type": "imports"
     },
@@ -3025,6 +3095,11 @@
     },
     {
       "from": "route:show/[id].tsx",
+      "to": "mod:apps/mobile/src/WhereLeft.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "route:show/[id].tsx",
       "to": "mod:apps/mobile/src/WishEditor.tsx",
       "type": "imports"
     },
@@ -3209,56 +3284,6 @@
       "type": "imports"
     },
     {
-      "from": "route:_layout.tsx",
-      "to": "mod:apps/mobile/src/pwa.ts",
-      "type": "imports"
-    },
-    {
-      "from": "route:_layout.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "route:_layout.tsx",
-      "to": "mod:apps/mobile/src/auth/session.tsx",
-      "type": "imports"
-    },
-    {
-      "from": "route:_layout.tsx",
-      "to": "mod:apps/mobile/src/auth/AuthFlow.tsx",
-      "type": "imports"
-    },
-    {
-      "from": "route:_layout.tsx",
-      "to": "mod:apps/mobile/src/auth/Suspended.tsx",
-      "type": "imports"
-    },
-    {
-      "from": "route:_layout.tsx",
-      "to": "mod:apps/mobile/src/moderation.ts",
-      "type": "imports"
-    },
-    {
-      "from": "route:_layout.tsx",
-      "to": "mod:apps/mobile/src/i18n/index.ts",
-      "type": "imports"
-    },
-    {
-      "from": "route:_layout.tsx",
-      "to": "mod:apps/mobile/src/copilot.ts",
-      "type": "imports"
-    },
-    {
-      "from": "route:_layout.tsx",
-      "to": "mod:apps/mobile/src/tmdb.ts",
-      "type": "imports"
-    },
-    {
-      "from": "route:_layout.tsx",
-      "to": "mod:apps/mobile/src/lib/backend.ts",
-      "type": "imports"
-    },
-    {
       "from": "mod:apps/mobile/src/ActiveTimers.tsx",
       "to": "mod:apps/mobile/src/db/index.ts",
       "type": "imports"
@@ -3271,6 +3296,566 @@
     {
       "from": "mod:apps/mobile/src/ActiveTimers.tsx",
       "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "to": "mod:apps/mobile/src/lib/backend.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "to": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/Fireworks.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/Fireworks.tsx",
+      "to": "mod:apps/mobile/src/i18n/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/FriendsFeed.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/FriendsFeed.tsx",
+      "to": "mod:apps/mobile/src/social.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameActionsModal.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameActionsModal.tsx",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameActionsModal.tsx",
+      "to": "mod:apps/mobile/src/img.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameActionsModal.tsx",
+      "to": "mod:apps/mobile/src/categories.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameDeliveryLog.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameDeliveryLog.tsx",
+      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameDeliveryLog.tsx",
+      "to": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameDeliveryLog.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameGoals.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameGoals.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameGoals.tsx",
+      "to": "mod:apps/mobile/src/copilotRegistry.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameGoals.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameGuides.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameGuides.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameGuides.tsx",
+      "to": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
+      "to": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
+      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
+      "to": "mod:apps/mobile/src/GameDeliveryLog.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
+      "to": "mod:apps/mobile/src/PurchaseProgress.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameMemory.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameMemory.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameResources.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameResources.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameResources.tsx",
+      "to": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/GameResources.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ListPickerModal.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ListPickerModal.tsx",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ListPickerModal.tsx",
+      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ListPickerModal.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ListPickerModal.tsx",
+      "to": "mod:apps/mobile/src/copilotRegistry.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/MemoryPublication.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/NextGameModal.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/NextGameModal.tsx",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/NextGameModal.tsx",
+      "to": "mod:apps/mobile/src/img.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/NextGameModal.tsx",
+      "to": "mod:apps/mobile/src/genres.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/NotificationBell.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/NotificationBell.tsx",
+      "to": "mod:apps/mobile/src/notifications.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PendingFamilySends.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PendingFamilySends.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PendingFamilySends.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayActivity.tsx",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayActivity.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayActivity.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayActivity.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayActivity.tsx",
+      "to": "mod:apps/mobile/src/MemoryPublication.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayAgenda.tsx",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayAgenda.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayAgenda.tsx",
+      "to": "mod:apps/mobile/src/ReservationDestinationLink.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "to": "mod:apps/mobile/src/db/types.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "to": "mod:apps/mobile/src/dates.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "to": "mod:apps/mobile/src/ReplayLinks.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "to": "mod:apps/mobile/src/SessionTimerControls.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "to": "mod:apps/mobile/src/GameHandoffs.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
+      "to": "mod:apps/mobile/src/MemoryPublication.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayQueue.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayQueue.tsx",
+      "to": "mod:apps/mobile/src/db/localapiMap.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayQueue.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PlayQueue.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PurchaseProgress.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PurchaseProgress.tsx",
+      "to": "mod:apps/mobile/src/db/types.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PurchaseProgress.tsx",
+      "to": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/PurchaseProgress.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReplayLinks.tsx",
+      "to": "mod:apps/mobile/src/db/types.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReplayLinks.tsx",
+      "to": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReplayLinks.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReportSheet.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReportSheet.tsx",
+      "to": "mod:apps/mobile/src/moderation.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReservationDestinationLink.tsx",
+      "to": "mod:apps/mobile/src/db/types.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReservationDestinationLink.tsx",
+      "to": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReservationDestinationLink.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReviewsSection.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReviewsSection.tsx",
+      "to": "mod:apps/mobile/src/auth/session.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReviewsSection.tsx",
+      "to": "mod:apps/mobile/src/social.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ReviewsSection.tsx",
+      "to": "mod:apps/mobile/src/ReportSheet.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SessionTimerControls.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SessionTimerControls.tsx",
+      "to": "mod:apps/mobile/src/sessionTimer.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SessionsCard.tsx",
+      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SessionsCard.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SessionsCard.tsx",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SessionsCard.tsx",
+      "to": "mod:apps/mobile/src/dates.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SessionsCard.tsx",
+      "to": "mod:apps/mobile/src/copilotRegistry.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SessionsCard.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SessionsCard.tsx",
+      "to": "mod:apps/mobile/src/SessionTimerControls.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SessionsCard.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SessionsCard.tsx",
+      "to": "mod:apps/mobile/src/ReplayLinks.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/ShareButton.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/Skeleton.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SteamAchievementsCard.tsx",
+      "to": "mod:apps/mobile/src/db/index.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SteamAchievementsCard.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/SteamAchievementsCard.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/WhereLeft.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/WhereLeft.tsx",
+      "to": "mod:apps/mobile/src/copilotRegistry.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/WhereLeft.tsx",
+      "to": "mod:apps/mobile/src/dates.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/WhereLeft.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/WhereLeft.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/WishEditor.tsx",
+      "to": "mod:apps/mobile/src/db/localapi.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/WishEditor.tsx",
+      "to": "mod:apps/mobile/src/familyOpen.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/WishEditor.tsx",
+      "to": "mod:apps/mobile/src/theme.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/WishEditor.tsx",
+      "to": "mod:apps/mobile/src/useData.ts",
       "type": "imports"
     },
     {
@@ -3314,21 +3899,6 @@
       "type": "imports"
     },
     {
-      "from": "mod:apps/mobile/src/auth/session.tsx",
-      "to": "mod:apps/mobile/src/lib/supabase.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/auth/session.tsx",
-      "to": "mod:apps/mobile/src/lib/authStorage.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/auth/session.tsx",
-      "to": "mod:apps/mobile/src/i18n/index.ts",
-      "type": "imports"
-    },
-    {
       "from": "mod:apps/mobile/src/auth/Suspended.tsx",
       "to": "mod:apps/mobile/src/theme.ts",
       "type": "imports"
@@ -3341,6 +3911,21 @@
     {
       "from": "mod:apps/mobile/src/auth/Suspended.tsx",
       "to": "mod:apps/mobile/src/moderation.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/auth/session.tsx",
+      "to": "mod:apps/mobile/src/lib/supabase.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/auth/session.tsx",
+      "to": "mod:apps/mobile/src/lib/authStorage.ts",
+      "type": "imports"
+    },
+    {
+      "from": "mod:apps/mobile/src/auth/session.tsx",
+      "to": "mod:apps/mobile/src/i18n/index.ts",
       "type": "imports"
     },
     {
@@ -3559,181 +4144,6 @@
       "type": "uses-api"
     },
     {
-      "from": "mod:apps/mobile/src/FamilyRelated.tsx",
-      "to": "mod:apps/mobile/src/lib/backend.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/FamilyRelated.tsx",
-      "to": "mod:apps/mobile/src/familyOpen.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/FamilyRelated.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/Fireworks.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/Fireworks.tsx",
-      "to": "mod:apps/mobile/src/i18n/index.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/FriendsFeed.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/FriendsFeed.tsx",
-      "to": "mod:apps/mobile/src/social.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameActionsModal.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameActionsModal.tsx",
-      "to": "mod:apps/mobile/src/db/index.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameActionsModal.tsx",
-      "to": "mod:apps/mobile/src/img.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameActionsModal.tsx",
-      "to": "mod:apps/mobile/src/categories.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameDeliveryLog.tsx",
-      "to": "mod:apps/mobile/src/db/localapi.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameDeliveryLog.tsx",
-      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameDeliveryLog.tsx",
-      "to": "mod:apps/mobile/src/familyOpen.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameDeliveryLog.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameGoals.tsx",
-      "to": "mod:apps/mobile/src/db/localapi.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameGoals.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameGoals.tsx",
-      "to": "mod:apps/mobile/src/copilotRegistry.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameGoals.tsx",
-      "to": "mod:apps/mobile/src/useData.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameGuides.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameGuides.tsx",
-      "to": "mod:apps/mobile/src/db/localapi.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameGuides.tsx",
-      "to": "mod:apps/mobile/src/familyOpen.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
-      "to": "mod:apps/mobile/src/db/localapi.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
-      "to": "mod:apps/mobile/src/familyOpen.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
-      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
-      "to": "mod:apps/mobile/src/GameDeliveryLog.tsx",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
-      "to": "mod:apps/mobile/src/PurchaseProgress.tsx",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameHandoffs.tsx",
-      "to": "mod:apps/mobile/src/useData.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameMemory.tsx",
-      "to": "mod:apps/mobile/src/db/localapi.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameMemory.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameResources.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameResources.tsx",
-      "to": "mod:apps/mobile/src/db/localapi.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameResources.tsx",
-      "to": "mod:apps/mobile/src/familyOpen.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/GameResources.tsx",
-      "to": "mod:apps/mobile/src/useData.ts",
-      "type": "imports"
-    },
-    {
       "from": "mod:apps/mobile/src/genres.ts",
       "to": "mod:apps/mobile/src/db/index.ts",
       "type": "imports"
@@ -3789,36 +4199,6 @@
       "type": "imports"
     },
     {
-      "from": "mod:apps/mobile/src/ListPickerModal.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/ListPickerModal.tsx",
-      "to": "mod:apps/mobile/src/db/index.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/ListPickerModal.tsx",
-      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/ListPickerModal.tsx",
-      "to": "mod:apps/mobile/src/db/localapi.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/ListPickerModal.tsx",
-      "to": "mod:apps/mobile/src/copilotRegistry.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/MemoryPublication.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
       "from": "mod:apps/mobile/src/moderation.ts",
       "to": "mod:apps/mobile/src/lib/supabase.ts",
       "type": "imports"
@@ -3829,158 +4209,8 @@
       "type": "imports"
     },
     {
-      "from": "mod:apps/mobile/src/NextGameModal.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/NextGameModal.tsx",
-      "to": "mod:apps/mobile/src/db/index.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/NextGameModal.tsx",
-      "to": "mod:apps/mobile/src/img.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/NextGameModal.tsx",
-      "to": "mod:apps/mobile/src/genres.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/NotificationBell.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/NotificationBell.tsx",
-      "to": "mod:apps/mobile/src/notifications.ts",
-      "type": "imports"
-    },
-    {
       "from": "mod:apps/mobile/src/notifications.ts",
       "to": "mod:apps/mobile/src/supabase.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PendingFamilySends.tsx",
-      "to": "mod:apps/mobile/src/db/localapi.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PendingFamilySends.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PendingFamilySends.tsx",
-      "to": "mod:apps/mobile/src/useData.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayActivity.tsx",
-      "to": "mod:apps/mobile/src/db/index.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayActivity.tsx",
-      "to": "mod:apps/mobile/src/db/localapi.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayActivity.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayActivity.tsx",
-      "to": "mod:apps/mobile/src/useData.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayActivity.tsx",
-      "to": "mod:apps/mobile/src/MemoryPublication.tsx",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayAgenda.tsx",
-      "to": "mod:apps/mobile/src/db/index.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayAgenda.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayAgenda.tsx",
-      "to": "mod:apps/mobile/src/ReservationDestinationLink.tsx",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
-      "to": "mod:apps/mobile/src/db/localapi.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
-      "to": "mod:apps/mobile/src/db/types.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
-      "to": "mod:apps/mobile/src/dates.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
-      "to": "mod:apps/mobile/src/useData.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
-      "to": "mod:apps/mobile/src/ReplayLinks.tsx",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
-      "to": "mod:apps/mobile/src/SessionTimerControls.tsx",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
-      "to": "mod:apps/mobile/src/GameHandoffs.tsx",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayPlanEditor.tsx",
-      "to": "mod:apps/mobile/src/MemoryPublication.tsx",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayQueue.tsx",
-      "to": "mod:apps/mobile/src/db/localapi.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayQueue.tsx",
-      "to": "mod:apps/mobile/src/db/localapiMap.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayQueue.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PlayQueue.tsx",
-      "to": "mod:apps/mobile/src/useData.ts",
       "type": "imports"
     },
     {
@@ -3991,26 +4221,6 @@
     {
       "from": "mod:apps/mobile/src/posterSweep.ts",
       "to": "mod:apps/mobile/src/tmdb.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PurchaseProgress.tsx",
-      "to": "mod:apps/mobile/src/db/localapi.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PurchaseProgress.tsx",
-      "to": "mod:apps/mobile/src/db/types.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PurchaseProgress.tsx",
-      "to": "mod:apps/mobile/src/familyOpen.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/PurchaseProgress.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
       "type": "imports"
     },
     {
@@ -4027,131 +4237,6 @@
       "from": "mod:apps/mobile/src/rawg.ts",
       "to": "api:localserver",
       "type": "uses-api"
-    },
-    {
-      "from": "mod:apps/mobile/src/ReplayLinks.tsx",
-      "to": "mod:apps/mobile/src/db/types.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/ReplayLinks.tsx",
-      "to": "mod:apps/mobile/src/familyOpen.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/ReplayLinks.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/ReportSheet.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/ReportSheet.tsx",
-      "to": "mod:apps/mobile/src/moderation.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/ReservationDestinationLink.tsx",
-      "to": "mod:apps/mobile/src/db/types.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/ReservationDestinationLink.tsx",
-      "to": "mod:apps/mobile/src/familyOpen.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/ReservationDestinationLink.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/ReviewsSection.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/ReviewsSection.tsx",
-      "to": "mod:apps/mobile/src/auth/session.tsx",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/ReviewsSection.tsx",
-      "to": "mod:apps/mobile/src/social.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/ReviewsSection.tsx",
-      "to": "mod:apps/mobile/src/ReportSheet.tsx",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/SessionsCard.tsx",
-      "to": "mod:apps/mobile/src/FamilyRelated.tsx",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/SessionsCard.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/SessionsCard.tsx",
-      "to": "mod:apps/mobile/src/db/index.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/SessionsCard.tsx",
-      "to": "mod:apps/mobile/src/dates.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/SessionsCard.tsx",
-      "to": "mod:apps/mobile/src/copilotRegistry.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/SessionsCard.tsx",
-      "to": "mod:apps/mobile/src/useData.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/SessionsCard.tsx",
-      "to": "mod:apps/mobile/src/SessionTimerControls.tsx",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/SessionsCard.tsx",
-      "to": "mod:apps/mobile/src/db/localapi.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/SessionsCard.tsx",
-      "to": "mod:apps/mobile/src/ReplayLinks.tsx",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/SessionTimerControls.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/SessionTimerControls.tsx",
-      "to": "mod:apps/mobile/src/sessionTimer.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/ShareButton.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/Skeleton.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
     },
     {
       "from": "mod:apps/mobile/src/social.ts",
@@ -4204,21 +4289,6 @@
       "type": "uses-api"
     },
     {
-      "from": "mod:apps/mobile/src/SteamAchievementsCard.tsx",
-      "to": "mod:apps/mobile/src/db/index.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/SteamAchievementsCard.tsx",
-      "to": "mod:apps/mobile/src/useData.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/SteamAchievementsCard.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
       "from": "mod:apps/mobile/src/steamCloud.ts",
       "to": "mod:apps/mobile/src/db/index.ts",
       "type": "imports"
@@ -4246,26 +4316,6 @@
     {
       "from": "mod:apps/mobile/src/useData.ts",
       "to": "mod:apps/mobile/src/db/index.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/WishEditor.tsx",
-      "to": "mod:apps/mobile/src/db/localapi.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/WishEditor.tsx",
-      "to": "mod:apps/mobile/src/familyOpen.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/WishEditor.tsx",
-      "to": "mod:apps/mobile/src/theme.ts",
-      "type": "imports"
-    },
-    {
-      "from": "mod:apps/mobile/src/WishEditor.tsx",
-      "to": "mod:apps/mobile/src/useData.ts",
       "type": "imports"
     },
     {
@@ -5175,11 +5225,11 @@
   "i18n": [
     {
       "code": "en",
-      "keys": 822
+      "keys": 823
     },
     {
       "code": "es",
-      "keys": 822
+      "keys": 823
     }
   ],
   "envVars": [
