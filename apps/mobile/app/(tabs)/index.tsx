@@ -26,11 +26,13 @@ import { GameActionsModal } from '../../src/GameActionsModal';
 import { NextGameModal } from '../../src/NextGameModal';
 import { SkeletonGrid, SkeletonRow } from '../../src/Skeleton';
 import { asGame, ownLongPress } from '../../src/asGame';
+import { ownedOn, prettyPlat } from '../../src/platforms';
 
 const normQ = (x: string) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 const chunk = <T,>(arr: T[], n: number) => { const r: T[][] = []; for (let i = 0; i < arr.length; i += n) r.push(arr.slice(i, i + n)); return r; };
 const barColor = { watching: colors.accent, up_to_date: colors.success, finished: colors.purple, none: 'transparent' } as const;
-type SortMode = 'recent' | 'az' | 'hours';
+type SortMode = 'recent' | 'az' | 'hours' | 'rating' | 'released';
+const SORTS: SortMode[] = ['recent', 'az', 'hours', 'rating', 'released'];
 type Tab = 'home' | 'all' | 'playing';
 
 function GameCell({ game, width, onPress, onLongPress }: { game: ShowRow; width: number; onPress: () => void; onLongPress?: () => void }) {
@@ -57,6 +59,23 @@ function GameCell({ game, width, onPress, onLongPress }: { game: ShowRow; width:
         {game.user_rating ? <View style={s.rateTag}><Ionicons name="star" size={9} color={colors.accent} /><Text style={s.rateTagText}> {(game.user_rating / 2).toFixed(game.user_rating % 2 ? 1 : 0)}</Text></View> : null}
       </View>
       <Text style={s.cellTitle} numberOfLines={1}>{game.title}</Text>
+    </Pressable>
+  );
+}
+
+/** One game as a line of the table: where it stands, how long, the rating, the last time and where it is owned. */
+function GameLine({ game, wide, state, onPress, onLongPress }: { game: ShowRow; wide: boolean; state: string; onPress: () => void; onLongPress?: () => void }) {
+  const minutes = game.playtime_minutes ?? 0;
+  return (
+    <Pressable {...asGame(game.tvdb_id, game.title, game.family_uri)} accessibilityRole="link" style={s.line} onPress={onPress} onLongPress={ownLongPress(onLongPress)} delayLongPress={350}>
+      <Image source={{ uri: game.poster ?? posterFor(game.title) }} style={s.lineCover} contentFit="cover" />
+      <Text style={[font.body, { flex: 2, minWidth: 0, fontWeight: '700' }]} numberOfLines={1}>{game.title}</Text>
+      {wide ? <Text style={[font.muted, { flex: 1 }]} numberOfLines={1}>{state}</Text> : null}
+      {wide ? <Text style={[font.muted, { flex: 1 }]} numberOfLines={1}>{ownedOn(game).map(prettyPlat).join(', ')}</Text> : null}
+      {wide ? <Text style={[font.muted, { flex: 1 }]} numberOfLines={1}>{game.network}</Text> : null}
+      {wide ? <Text style={[font.muted, s.lineNum]}>{game.released?.slice(0, 4)}</Text> : null}
+      <Text style={[font.muted, s.lineNum]}>{minutes >= 60 ? Math.round(minutes / 60) + ' h' : minutes ? minutes + ' min' : ''}</Text>
+      <Text style={[font.muted, s.lineNum]}>{game.user_rating ? game.user_rating + '/10' : ''}</Text>
     </Pressable>
   );
 }
@@ -112,6 +131,9 @@ export default function GamesScreen() {
   const [searchShare, setSearchShare] = useState<{ copied: boolean; url: string }>();
   const [filter, setFilter] = useState<Category | 'all'>('all');
   const [genreFilter, setGenreFilter] = useState<number | 'all'>('all');
+  const [platformFilter, setPlatformFilter] = useState('');
+  const [table, setTable] = useState(() => { try { return globalThis.localStorage?.getItem('gamer-library-table') === '1'; } catch { return false; } });
+  const swapTable = () => { setTable(!table); try { globalThis.localStorage?.setItem('gamer-library-table', table ? '0' : '1'); } catch { /* private window */ } };
   const [favOnly, setFavOnly] = useState(false);
   const [genreNames, setGenreNames] = useState<Record<number, string>>({});
   const [showFilters, setShowFilters] = useState(false);
@@ -124,7 +146,8 @@ export default function GamesScreen() {
   const [addingGame, setAddingGame] = useState(false);
   const searchRef = useRef<TextInput>(null);
   const { loading: lAll, data: all, error: libraryError } = useQuery((d) => d.getShows(), [nonce]);
-  const { fav, ts, family, browse, q: openedQuery, status, genre, sort: openedSort } = useLocalSearchParams<{
+  const { fav, ts, family, browse, q: openedQuery, status, genre, platform, sort: openedSort } = useLocalSearchParams<{
+    platform?: string;
     fav?: string; ts?: string; family?: string; browse?: string; q?: string; status?: string; genre?: string; sort?: string;
   }>();
   const refresh = () => setNonce((n) => n + 1);
@@ -137,32 +160,35 @@ export default function GamesScreen() {
       setFavOnly(false);
       setFilter('all');
       setGenreFilter('all');
+      setPlatformFilter('');
     }
     setQ(value);
   };
 
   useEffect(() => {
-    if (browse === '1' || openedQuery !== undefined || status || genre || openedSort) {
+    if (browse === '1' || openedQuery !== undefined || status || genre || platform || openedSort) {
       setTab('all');
       setQ(typeof openedQuery === 'string' ? openedQuery : '');
       setFilter(CATEGORIES.find(({ key }) => key === status)?.key ?? 'all');
       const genreId = Number(genre);
       setGenreFilter(Number.isInteger(genreId) && genreId > 0 ? genreId : 'all');
+      setPlatformFilter(platform ?? '');
       setFavOnly(fav === '1');
-      setSort(openedSort === 'az' || openedSort === 'hours' ? openedSort : 'recent');
+      setSort(SORTS.find((mode) => mode === openedSort) ?? 'recent');
     } else if (fav === '1') {
       setFavOnly(true);
       setTab('all');
     }
-  }, [browse, openedQuery, status, genre, fav, openedSort, ts]);
+  }, [browse, openedQuery, status, genre, platform, fav, openedSort, ts]);
 
-  useEffect(() => { setSearchShare(undefined); }, [q, filter, genreFilter, favOnly, sort]);
+  useEffect(() => { setSearchShare(undefined); }, [q, filter, genreFilter, platformFilter, favOnly, sort]);
 
   const copySearch = async () => {
     const params = new URLSearchParams({ browse: '1' });
     if (q.trim()) params.set('q', q.trim());
     if (filter !== 'all') params.set('status', filter);
     if (genreFilter !== 'all') params.set('genre', String(genreFilter));
+    if (platformFilter) params.set('platform', platformFilter);
     if (favOnly) params.set('fav', '1');
     if (sort !== 'recent') params.set('sort', sort);
     const url = new URL('/?' + params, window.location.origin).href;
@@ -186,6 +212,11 @@ export default function GamesScreen() {
   }, []);
 
   const libGenreIds = useMemo(() => libraryGenres(all ?? []).filter((id) => genreNames[id]).sort((a, b) => (genreNames[a] || '').localeCompare(genreNames[b] || '')), [all, genreNames]);
+  const libPlatforms = useMemo(() => {
+    const count = new Map<string, number>();
+    for (const g of all ?? []) for (const slug of ownedOn(g)) count.set(slug, (count.get(slug) ?? 0) + 1);
+    return [...count].sort((a, b) => b[1] - a[1]).map(([slug]) => slug);
+  }, [all]);
   const playing = useMemo(() => (all ?? []).filter((g) => categoryOf(g) === 'watching').sort((a, b) => (b.last_watched_at ?? '').localeCompare(a.last_watched_at ?? '')), [all]);
   const backlogCount = useMemo(() => (all ?? []).filter((g) => g.state === 'backlog' || g.state === 'stopped').length, [all]);
   const recentlyAdded = useMemo(() => [...(all ?? [])].sort((a, b) => (b.last_watched_at ?? '').localeCompare(a.last_watched_at ?? '')).slice(0, 12), [all]);
@@ -213,9 +244,11 @@ export default function GamesScreen() {
   const items = useMemo(() => {
     const byCat = new Map<Category, ShowRow[]>();
     const term = normQ(q);
-    const src = (all ?? []).filter((g) => (genreFilter === 'all' || parseGenres(g.genres).includes(genreFilter)) && (!favOnly || g.is_favorite === 1) && (!term || normQ(g.title).includes(term)));
+    const src = (all ?? []).filter((g) => (genreFilter === 'all' || parseGenres(g.genres).includes(genreFilter)) && (!favOnly || g.is_favorite === 1) && (!platformFilter || ownedOn(g).includes(platformFilter)) && (!term || normQ([g.title, g.network].filter(Boolean).join(' ')).includes(term)));
     if (sort === 'az') src.sort((a, b) => a.title.localeCompare(b.title));
     else if (sort === 'hours') src.sort((a, b) => (b.playtime_minutes ?? 0) - (a.playtime_minutes ?? 0));
+    else if (sort === 'rating') src.sort((a, b) => (b.user_rating ?? 0) - (a.user_rating ?? 0));
+    else if (sort === 'released') src.sort((a, b) => (b.released ?? '').localeCompare(a.released ?? ''));
     for (const g of src) { const c = categoryOf(g); if (!byCat.has(c)) byCat.set(c, []); byCat.get(c)!.push(g); }
     const out: any[] = [];
     for (const { key } of CATEGORIES) {
@@ -223,18 +256,18 @@ export default function GamesScreen() {
       const list = byCat.get(key) ?? [];
       if (!list.length) continue;
       out.push({ kind: 'header', key, label: t('categories.' + key), count: list.length });
-      for (const row of chunk(list, numColumns)) out.push({ kind: 'row', games: row });
+      for (const row of chunk(list, table ? 1 : numColumns)) out.push({ kind: table ? 'line' : 'row', games: row });
     }
     return out;
-  }, [all, filter, genreFilter, favOnly, q, sort, numColumns, i18n.language]);
+  }, [all, filter, genreFilter, platformFilter, favOnly, q, sort, table, numColumns, i18n.language]);
 
   useCopilotView('library', {
-    view: { tab: screen, filter, genre: genreFilter === 'all' ? undefined : genreNames[genreFilter], favorites_only: favOnly || undefined, sort },
+    view: { tab: screen, filter, genre: genreFilter === 'all' ? undefined : genreNames[genreFilter], platform: platformFilter || undefined, favorites_only: favOnly || undefined, sort },
     editor: q.trim() ? { kind: 'search', fields: { query: q } } : undefined,
     visibleIds: screen === 'home'
       ? [...new Set([...playing, ...recentlyAdded].map((g) => g.tvdb_id))]
-      : items.flatMap((i: any) => (i.kind === 'row' ? i.games.map((g: ShowRow) => g.tvdb_id) : [])),
-  }, [items, screen, filter, genreFilter, favOnly, sort, q, playing, recentlyAdded]);
+      : items.flatMap((i: any) => (i.kind !== 'header' ? i.games.map((g: ShowRow) => g.tvdb_id) : [])),
+  }, [items, screen, filter, genreFilter, platformFilter, favOnly, sort, q, playing, recentlyAdded]);
 
   const addManualGame = async () => {
     const title = manualTitle.trim();
@@ -251,9 +284,8 @@ export default function GamesScreen() {
   };
 
   const openGame = (g: ShowRow) => router.push(`/show/${g.tvdb_id}`);
-  const sortIcon: Record<SortMode, keyof typeof Ionicons.glyphMap> = { recent: 'time-outline', az: 'text-outline', hours: 'hourglass-outline' };
-  const sortLabel: Record<SortMode, string> = { recent: t('games.sortRecent'), az: 'A-Z', hours: t('games.sortHours') };
-  const nextSort: Record<SortMode, SortMode> = { recent: 'az', az: 'hours', hours: 'recent' };
+  const sortIcon: Record<SortMode, keyof typeof Ionicons.glyphMap> = { recent: 'time-outline', az: 'text-outline', hours: 'hourglass-outline', rating: 'star-outline', released: 'calendar-outline' };
+  const sortLabel: Record<SortMode, string> = { recent: t('games.sortRecent'), az: 'A-Z', hours: t('games.sortHours'), rating: t('games.sortRating'), released: t('games.sortReleased') };
 
   const EmptyLibrary = (
     <View style={s.empty}>
@@ -298,9 +330,14 @@ export default function GamesScreen() {
           <Ionicons name="close-circle" size={18} color={colors.textMuted} />
         </Pressable> : null}
         {screen === 'all' ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={t('games.orderBy', { sort: sortLabel[sort] })} onPress={() => setSort(nextSort[sort])} hitSlop={8} style={s.sortBtn}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('games.orderBy', { sort: sortLabel[sort] })} onPress={() => setSort(SORTS[(SORTS.indexOf(sort) + 1) % SORTS.length])} hitSlop={8} style={s.sortBtn}>
             <Ionicons name={sortIcon[sort]} size={15} color={colors.text} />
             <Text style={{ color: colors.text, fontWeight: '700', fontSize: 12 }}>{sortLabel[sort]}</Text>
+          </Pressable>
+        ) : null}
+        {screen === 'all' ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={t(table ? 'games.asCovers' : 'games.asTable')} onPress={swapTable} style={s.clearSearch}>
+            <Ionicons name={table ? 'grid-outline' : 'list-outline'} size={20} color={colors.accent} />
           </Pressable>
         ) : null}
         {familyWeb && screen === 'all' ? (
@@ -469,6 +506,8 @@ export default function GamesScreen() {
               renderItem={({ item }) =>
                 item.kind === 'header' ? (
                   <View style={s.sectionHead}><Text style={s.sectionTitle}>{item.label}</Text><Text style={s.sectionCount}>{item.count}</Text></View>
+                ) : item.kind === 'line' ? (
+                  <GameLine game={item.games[0]} wide={width >= 760} state={t('categories.' + categoryOf(item.games[0]))} onPress={() => openGame(item.games[0])} onLongPress={() => setActionsFor(item.games[0])} />
                 ) : (
                   <View style={{ flexDirection: 'row' }}>
                     {item.games.map((g: ShowRow) => <GameCell key={g.tvdb_id} game={g} width={itemWidth} onPress={() => openGame(g)} onLongPress={() => setActionsFor(g)} />)}
@@ -488,6 +527,12 @@ export default function GamesScreen() {
                   <Text style={{ color: filter === c.key ? colors.accentInk : colors.text, fontWeight: '700', fontSize: 13 }}>{c.key === 'all' ? t('categories.all') : t('categories.' + c.key)}</Text>
                 </Pressable>
               ))}
+              {libPlatforms.length > 0 && <View style={s.filterDivider} />}
+              {libPlatforms.length > 0 && ['', ...libPlatforms].map((slug) => (
+                <Pressable key={'p' + slug} onPress={() => { setPlatformFilter(slug); setShowFilters(false); }} style={[s.filterChip, platformFilter === slug && s.filterChipActive]}>
+                  <Text style={{ color: platformFilter === slug ? colors.accentInk : colors.text, fontWeight: '700', fontSize: 13 }}>{slug ? prettyPlat(slug) : t('games.allPlatforms')}</Text>
+                </Pressable>
+              ))}
               {libGenreIds.length > 0 && <View style={s.filterDivider} />}
               {libGenreIds.length > 0 && [{ id: 'all' as const }, ...libGenreIds.map((id) => ({ id }))].map((g) => (
                 <Pressable key={'g' + g.id} onPress={() => { setGenreFilter(g.id as any); setShowFilters(false); }} style={[s.filterChip, genreFilter === g.id && s.filterChipActive]}>
@@ -498,7 +543,7 @@ export default function GamesScreen() {
           )}
           <Pressable accessibilityRole="button" accessibilityLabel={t('games.filters')} style={s.fab} onPress={() => setShowFilters((v) => !v)}>
             <Ionicons name="options-outline" size={18} color={colors.accentInk} />
-            <Text style={s.fabText}>  {filter === 'all' && genreFilter === 'all' && !favOnly ? t('games.filters') : [favOnly ? t('games.favorites') : null, filter !== 'all' ? t('categories.' + filter) : null, genreFilter !== 'all' ? genreNames[genreFilter] : null].filter(Boolean).join(' · ')}</Text>
+            <Text style={s.fabText}>  {filter === 'all' && genreFilter === 'all' && !platformFilter && !favOnly ? t('games.filters') : [favOnly ? t('games.favorites') : null, platformFilter ? prettyPlat(platformFilter) : null, filter !== 'all' ? t('categories.' + filter) : null, genreFilter !== 'all' ? genreNames[genreFilter] : null].filter(Boolean).join(' · ')}</Text>
           </Pressable>
         </View>
       )}
@@ -533,6 +578,9 @@ const s = StyleSheet.create({
   hoursTagText: { color: colors.text, fontSize: 10, fontWeight: '700' },
   rateTag: { position: 'absolute', bottom: 10, right: 6, flexDirection: 'row', alignItems: 'center', backgroundColor: '#000A', borderRadius: radius.pill, paddingHorizontal: 6, paddingVertical: 2 },
   rateTagText: { color: colors.text, fontSize: 10, fontWeight: '700' },
+  line: { flexDirection: 'row', alignItems: 'center', gap: space(3), minHeight: 44, marginHorizontal: space(3), paddingVertical: space(1), borderBottomWidth: 1, borderColor: colors.border },
+  lineCover: { width: 56, height: 32, borderRadius: 6, backgroundColor: colors.surfaceAlt },
+  lineNum: { width: 52, textAlign: 'right' },
   cellTitle: { ...font.body, fontSize: 12, marginTop: 4 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space(8) },
   exploreBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.accent, paddingHorizontal: 20, paddingVertical: 12, borderRadius: radius.pill, marginTop: space(4) },

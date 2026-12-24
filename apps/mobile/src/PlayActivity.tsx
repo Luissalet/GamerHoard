@@ -3,12 +3,13 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { ShowRow } from './db';
-import { loadPlayActivity, publishPlayActivity, type ActivityPeriod } from './db/localapi';
+import { loadPlayActivity, loadSessionsBetween, publishPlayActivity, type ActivityPeriod } from './db/localapi';
 import { colors, font, radius, space } from './theme';
 import { useQuery } from './useData';
+import { localDay } from './dates';
 import { MemoryPublication } from './MemoryPublication';
 
-const presets = [7, 30, 90] as const;
+const presets = [7, 30, 90, 365] as const;
 type Preset = typeof presets[number];
 
 function recentPeriod(days: Preset): ActivityPeriod {
@@ -57,6 +58,11 @@ function ActivityDetails({ games, period }: { games: ShowRow[]; period: Activity
   const number = new Intl.NumberFormat(language);
   const minutes = (value: number) => t('activity.minutes', { value: number.format(value) });
   const selectedDates = dateLabel(period.from, language, 'numeric') + ' – ' + dateLabel(period.to, language, 'numeric');
+  // The report counts days in UTC and the calendar in local time: it opens on the day its sessions have there.
+  const openDay = async (date: string) => {
+    const [first] = await loadSessionsBetween(date + 'T00:00:00.000Z', date + 'T23:59:59.999Z').catch(() => []);
+    router.push({ pathname: '/calendar', params: { day: first ? localDay(first.playedAt) : date } });
+  };
   const open = (id: string) => {
     const uri = 'hoard://gamerhoard/game/' + encodeURIComponent(id).replace(/[!'()*]/g, (c) =>
       '%' + c.charCodeAt(0).toString(16).toUpperCase());
@@ -89,13 +95,13 @@ function ActivityDetails({ games, period }: { games: ShowRow[]; period: Activity
             <>
               <Text accessibilityRole="header" style={font.h2}>{t('activity.byDay')}</Text>
               {(allDays ? report.days : report.days.slice(-7)).map((row) => (
-                <View key={row.date} style={s.day}>
+                <Pressable key={row.date} accessibilityRole="link" onPress={() => void openDay(row.date)} style={s.day}>
                   <Text style={s.date}>{dateLabel(row.date, language)}</Text>
                   <View style={s.track}>
                     <View style={[s.bar, { width: Math.round(row.minutes / maxDay * 100) + '%' as `${number}%` }]} />
                   </View>
                   <Text style={font.muted}>{minutes(row.minutes)}</Text>
-                </View>
+                </Pressable>
               ))}
               {report.days.length > 7 ? (
                 <Pressable accessibilityRole="button" onPress={() => setAllDays((value) => !value)} style={s.action}>
@@ -106,9 +112,10 @@ function ActivityDetails({ games, period }: { games: ShowRow[]; period: Activity
               {report.games.map((game) => (
                 <Pressable key={game.gameId} accessibilityRole="link" onPress={() => open(game.gameId)} style={s.game}>
                   <Text style={s.gameTitle}>{game.title}</Text>
-                  <Text style={font.muted}>{minutes(game.minutes)}</Text>
+                  <Text style={font.muted}>{t('activity.sessions', { count: game.sessions })} · {minutes(game.minutes)}</Text>
                 </Pressable>
               ))}
+              <Hours period={period} />
             </>
           )}
         </>
@@ -117,7 +124,34 @@ function ActivityDetails({ games, period }: { games: ShowRow[]; period: Activity
   );
 }
 
+/** The same period by the hour of the day the sessions started. */
+function Hours({ period }: { period: ActivityPeriod }) {
+  const { t } = useTranslation();
+  const { data } = useQuery(() => loadSessionsBetween(period.from + 'T00:00:00.000Z', period.to + 'T23:59:59.999Z'), []);
+  if (!data?.length) return null;
+  const hours = Array<number>(24).fill(0);
+  for (const row of data) hours[new Date(row.playedAt).getHours()] += row.minutes;
+  const most = Math.max(...hours, 1);
+  return (
+    <>
+      <Text accessibilityRole="header" style={font.h2}>{t('activity.byHour')}</Text>
+      <View style={s.hours} testID="activity-hours">
+        {hours.map((value, hour) => (
+          <View key={hour} style={s.hour} accessible accessibilityLabel={hour + ':00, ' + t('activity.minutes', { value })}>
+            <View style={[s.hourBar, { height: value ? Math.max(3, Math.round(value / most * 64)) : 1 }]} />
+            <Text style={s.hourName}>{hour % 6 === 0 ? hour : ''}</Text>
+          </View>
+        ))}
+      </View>
+    </>
+  );
+}
+
 const s = StyleSheet.create({
+  hours: { flexDirection: 'row', alignItems: 'flex-end', gap: 2 },
+  hour: { flex: 1, alignItems: 'stretch' },
+  hourBar: { backgroundColor: colors.accent, borderRadius: 2 },
+  hourName: { ...font.muted, fontSize: 10, height: 14, textAlign: 'center' },
   card: { backgroundColor: colors.surface, borderRadius: radius.md, padding: space(3), borderWidth: 1, borderColor: colors.border, gap: space(2) },
   controls: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2), alignItems: 'center' },
   preset: { minHeight: 44, paddingHorizontal: space(3), justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border },

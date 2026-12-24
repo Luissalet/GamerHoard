@@ -56,7 +56,8 @@ export default function JournalScreen() {
         <Pressable accessibilityRole="button" accessibilityLabel={t('journal.back')} style={s.action} onPress={back}>
           <Ionicons name="chevron-back" size={24} color={colors.text} />
         </Pressable>
-        <Text accessibilityRole="header" style={font.h1}>{t('journal.title')}</Text>
+        <Text accessibilityRole="header" style={[font.h1, { flex: 1 }]}>{t('journal.title')}</Text>
+        {familyWeb ? <Pressable accessibilityRole="link" style={s.action} onPress={() => router.push('/calendar')}><Text style={s.link}>{t('calendar.title')}</Text></Pressable> : null}
       </View>
       {familyWeb ? (
         <ScrollView contentContainerStyle={s.body}>
@@ -208,7 +209,7 @@ function JournalResults({ filters, onPage }: { filters: JournalFilters; onPage: 
       {data && (data.total === 0 ? <Text style={font.muted}>{t('journal.empty')}</Text> : (
         <>
           <Text accessibilityLiveRegion="polite" style={font.muted}>
-            {t('journal.range', { from: filters.offset + 1, to: filters.offset + data.sessions.length, total: data.total })}
+            {t('journal.range', { from: filters.offset + 1, to: filters.offset + data.sessions.length, total: data.total })} · {t('journal.time', { n: Math.round(data.minutes).toLocaleString() })}
           </Text>
           {data.sessions.map((session) => <JournalEntry key={JSON.stringify([session.gameId, session.sessionId])} session={session} />)}
           <View style={s.actions}>

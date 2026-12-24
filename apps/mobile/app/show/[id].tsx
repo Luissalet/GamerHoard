@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, space, font, radius } from '../../src/theme';
 import i18n from '../../src/i18n';
-import { useQuery } from '../../src/useData';
+import { refreshAllQueries, useQuery } from '../../src/useData';
 import { data, type ShowRow } from '../../src/db';
 import { posterFor } from '../../src/img';
 import { showDetails, movieDetails, seasonEpisodes, gameImg, type Details, type TmdbEpisode } from '../../src/rawg';
@@ -21,6 +21,7 @@ import { GameGoals } from '../../src/GameGoals';
 import { GameResources } from '../../src/GameResources';
 import { PlayQueueToggle } from '../../src/PlayQueue';
 import { GameGuides } from '../../src/GameGuides';
+import { Proposals } from '../../src/Proposals';
 import { GameMemory } from '../../src/GameMemory';
 import { SteamAchievementsCard } from '../../src/SteamAchievementsCard';
 import { useCopilotView } from '../../src/copilotRegistry';
@@ -309,6 +310,7 @@ function GameScreen({ id, family, section, planKey, reservationKey, deliveryId, 
         </View>
 
         <View>
+          {inLibrary && familyWeb ? <Proposals uri={game.family_uri} onApplied={() => { void refreshGame(); refreshAllQueries(); }} /> : null}
           {tab === 'achievements' ? <SteamAchievementsCard gameId={game.tvdb_id} /> : tab === 'info' ? (
             <>
               {inLibrary && familyWeb ? <WhereLeft gameId={game.tvdb_id} /> : null}

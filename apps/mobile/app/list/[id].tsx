@@ -15,6 +15,8 @@ import { posterFor } from '../../src/img';
 import { useCopilotView } from '../../src/copilotRegistry';
 import { MemoryPublication } from '../../src/MemoryPublication';
 import { asGame } from '../../src/asGame';
+import { Proposals } from '../../src/Proposals';
+import { AddLibraryGame } from '../../src/AddLibraryGame';
 
 export default function ListDetail() {
   const { id, family } = useLocalSearchParams<{ id: string; family?: string }>();
@@ -123,6 +125,13 @@ export default function ListDetail() {
         <View style={s.notice}>
           <MemoryPublication key={listId} kind="collections" address={`hoard://gamerhoard/list/${listId}`}
             publish={(_, requestId) => publishCollection(listId, requestId)} />
+        </View>
+      ) : null}
+      {shared && list ? <Proposals uri={`hoard://gamerhoard/list/${listId}`} onApplied={() => setNonce((n) => n + 1)} /> : null}
+      {shared && list ? (
+        <View style={{ paddingHorizontal: space(3), paddingTop: space(3) }}>
+          <AddLibraryGame taken={(tvdb) => items.some((it) => it.tvdb_id === tvdb)}
+            onAdd={async (tvdb) => { await data.addToList(listId, { kind: 'series', tvdb }); setNonce((n) => n + 1); }} />
         </View>
       ) : null}
       {saveError ? <Text accessibilityRole="alert" style={s.notice}>{t('collections.saveError')}</Text> : null}

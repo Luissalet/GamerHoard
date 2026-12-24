@@ -50,6 +50,9 @@ export default function HistoryScreen() {
           <Ionicons name="chevron-back" size={26} color={colors.text} />
         </Pressable>
         <Text accessibilityRole="header" style={[font.h1, s.title]}>{t('history.title')}</Text>
+        {familyWeb ? <Pressable accessibilityRole="link" style={[s.back, { marginRight: space(3) }]} onPress={() => router.push('/calendar')}>
+          <Text style={s.link}>{t('calendar.title')}</Text>
+        </Pressable> : null}
         {familyWeb ? <Pressable accessibilityRole="link" style={s.back} onPress={() => router.push('/journal')}>
           <Text style={s.link}>{t('journal.shortTitle')}</Text>
         </Pressable> : null}

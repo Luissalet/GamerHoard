@@ -12,15 +12,9 @@ import { genreNameMap, parseGenres } from '../src/genres';
 import { categoryOf } from '../src/categories';
 import { PlayActivity } from '../src/PlayActivity';
 import { familyWeb } from '../src/FamilyRelated';
-
-const PLAT: Record<string, string> = {
-  pc: 'PC', playstation5: 'PlayStation 5', playstation4: 'PlayStation 4', playstation3: 'PlayStation 3',
-  'xbox-series-x': 'Xbox Series X|S', 'xbox-one': 'Xbox One', xbox360: 'Xbox 360',
-  'nintendo-switch': 'Nintendo Switch', 'nintendo-switch-2': 'Switch 2', ios: 'iOS', android: 'Android',
-  macos: 'macOS', linux: 'Linux',
-};
-const prettyPlat = (slug: string) => PLAT[slug] ?? slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-const parseArr = (j?: string | null): string[] => { if (!j) return []; try { const a = JSON.parse(j); return Array.isArray(a) ? a : []; } catch { return []; } };
+import { ownedOn, prettyPlat } from '../src/platforms';
+import { asGame } from '../src/asGame';
+import type { ShowRow } from '../src/db';
 
 function Card({ children, style }: any) { return <View style={[s.card, style]}>{children}</View>; }
 function Big({ label, value }: { label: string; value: string | number }) {
@@ -29,15 +23,28 @@ function Big({ label, value }: { label: string; value: string | number }) {
 function Mini({ label, value }: { label: string; value: number }) {
   return <View style={s.mini}><Text style={font.h1}>{(value ?? 0).toLocaleString()}</Text><Text style={[font.muted, { fontSize: 12, textAlign: 'center' }]}>{label}</Text></View>;
 }
-function Bars({ rows, max }: { rows: [string, number][]; max: number }) {
+/** A numbered row of a ranking. It opens the game. */
+function Ranked({ game, place, value }: { game: ShowRow; place: number; value: string }) {
+  const router = useRouter();
+  return (
+    <Pressable {...asGame(game.tvdb_id, game.title, game.family_uri)} accessibilityRole="link" style={s.listRow} onPress={() => router.push(`/show/${game.tvdb_id}`)}>
+      <Text style={s.rank}>{place}</Text>
+      <Image source={{ uri: game.poster ?? posterFor(game.title) }} style={s.thumb} contentFit="cover" />
+      <Text style={[font.body, { flex: 1 }]} numberOfLines={1}>{game.title}</Text>
+      <Text style={[font.muted, { color: colors.accent, fontWeight: '700' }]}>{value}</Text>
+    </Pressable>
+  );
+}
+/** `onOpen` gets the place of the row: it shows those games in the library. */
+function Bars({ rows, max, onOpen }: { rows: [string, number][]; max: number; onOpen: (index: number) => void }) {
   return (
     <Card style={{ gap: space(2) }}>
-      {rows.map(([label, count]) => (
-        <View key={label} style={{ flexDirection: 'row', alignItems: 'center' }}>
+      {rows.map(([label, count], index) => (
+        <Pressable key={label} accessibilityRole="link" onPress={() => onOpen(index)} style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text style={[font.muted, { width: 120 }]} numberOfLines={1}>{label}</Text>
           <View style={s.barTrack}><View style={[s.barFill, { width: `${(count / max) * 100}%` }]} /></View>
           <Text style={[font.muted, { width: 40, textAlign: 'right' }]}>{count.toLocaleString()}</Text>
-        </View>
+        </Pressable>
       ))}
     </Card>
   );
@@ -79,14 +86,17 @@ export default function StatsScreen() {
   const avgRating = rated.length ? rated.reduce((n, g) => n + (g.user_rating || 0), 0) / rated.length : 0;
   const topRated = [...rated].sort((a, b) => (b.user_rating || 0) - (a.user_rating || 0)).slice(0, 10);
 
+  const mostPlayed = games.filter((g) => (g.playtime_minutes ?? 0) > 0).sort((a, b) => (b.playtime_minutes || 0) - (a.playtime_minutes || 0)).slice(0, 10);
+  const library = (params: Record<string, string>) => router.push({ pathname: '/', params: { browse: '1', ts: String(Date.now()), ...params } });
+
   const genreCounts = new Map<number, number>();
   for (const g of games) for (const id of parseGenres(g.genres)) genreCounts.set(id, (genreCounts.get(id) ?? 0) + 1);
-  const topGenres = [...genreCounts.entries()].filter(([id]) => genreNames[id]).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id, c]) => [genreNames[id], c] as [string, number]);
+  const topGenres = [...genreCounts.entries()].filter(([id]) => genreNames[id]).sort((a, b) => b[1] - a[1]).slice(0, 8);
   const maxGenre = Math.max(1, ...topGenres.map((x) => x[1]));
 
   const platCounts = new Map<string, number>();
-  for (const g of games) for (const slug of parseArr(g.owned_platforms)) platCounts.set(slug, (platCounts.get(slug) ?? 0) + 1);
-  const topPlatforms = [...platCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([slug, c]) => [prettyPlat(slug), c] as [string, number]);
+  for (const g of games) for (const slug of ownedOn(g)) platCounts.set(slug, (platCounts.get(slug) ?? 0) + 1);
+  const topPlatforms = [...platCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
   const maxPlat = Math.max(1, ...topPlatforms.map((x) => x[1]));
 
   const studioCounts = new Map<string, number>();
@@ -131,18 +141,20 @@ export default function StatsScreen() {
           <Mini label={t('stats.dlcs')} value={dlcs} />
         </Card>
 
+        {mostPlayed.length > 0 && (
+          <>
+            <Text style={[font.h2, { marginTop: space(2) }]}>{t('stats.mostPlayed')}</Text>
+            <Card style={{ paddingVertical: space(1) }}>
+              {mostPlayed.map((g, i) => <Ranked key={g.tvdb_id} game={g} place={i + 1} value={(g.playtime_minutes ?? 0) >= 60 ? Math.round((g.playtime_minutes ?? 0) / 60).toLocaleString() + ' h' : g.playtime_minutes + ' min'} />)}
+            </Card>
+          </>
+        )}
+
         {topRated.length > 0 && (
           <>
             <Text style={[font.h2, { marginTop: space(2) }]}>{t('stats.topRated')}</Text>
             <Card style={{ paddingVertical: space(1) }}>
-              {topRated.map((g, i) => (
-                <View key={g.tvdb_id} style={s.listRow}>
-                  <Text style={s.rank}>{i + 1}</Text>
-                  <Image source={{ uri: g.poster ?? posterFor(g.title) }} style={s.thumb} contentFit="cover" />
-                  <Text style={[font.body, { flex: 1 }]} numberOfLines={1}>{g.title}</Text>
-                  <Text style={[font.muted, { color: colors.accent, fontWeight: '700' }]}>★ {g.user_rating}/10</Text>
-                </View>
-              ))}
+              {topRated.map((g, i) => <Ranked key={g.tvdb_id} game={g} place={i + 1} value={`★ ${g.user_rating}/10`} />)}
             </Card>
           </>
         )}
@@ -151,21 +163,14 @@ export default function StatsScreen() {
           <>
             <Text style={[font.h2, { marginTop: space(2) }]}>{t('stats.mostDlc')}</Text>
             <Card style={{ paddingVertical: space(1) }}>
-              {mostDlc.map((g, i) => (
-                <View key={g.tvdb_id} style={s.listRow}>
-                  <Text style={s.rank}>{i + 1}</Text>
-                  <Image source={{ uri: g.poster ?? posterFor(g.title) }} style={s.thumb} contentFit="cover" />
-                  <Text style={[font.body, { flex: 1 }]} numberOfLines={1}>{g.title}</Text>
-                  <Text style={[font.muted, { color: colors.accent, fontWeight: '700' }]}>{t('stats.dlcUnit', { n: g.watched_episodes })}</Text>
-                </View>
-              ))}
+              {mostDlc.map((g, i) => <Ranked key={g.tvdb_id} game={g} place={i + 1} value={t('stats.dlcUnit', { n: g.watched_episodes })} />)}
             </Card>
           </>
         )}
 
-        {topGenres.length > 0 && <><Text style={[font.h2, { marginTop: space(2) }]}>{t('stats.topGenres')}</Text><Bars rows={topGenres} max={maxGenre} /></>}
-        {topPlatforms.length > 0 && <><Text style={[font.h2, { marginTop: space(2) }]}>{t('stats.topPlatforms')}</Text><Bars rows={topPlatforms} max={maxPlat} /></>}
-        {topStudios.length > 0 && <><Text style={[font.h2, { marginTop: space(2) }]}>{t('stats.topStudios')}</Text><Bars rows={topStudios} max={maxStudio} /></>}
+        {topGenres.length > 0 && <><Text style={[font.h2, { marginTop: space(2) }]}>{t('stats.topGenres')}</Text><Bars rows={topGenres.map(([id, c]) => [genreNames[id], c])} max={maxGenre} onOpen={(i) => library({ genre: String(topGenres[i][0]) })} /></>}
+        {topPlatforms.length > 0 && <><Text style={[font.h2, { marginTop: space(2) }]}>{t('stats.topPlatforms')}</Text><Bars rows={topPlatforms.map(([slug, c]) => [prettyPlat(slug), c])} max={maxPlat} onOpen={(i) => library({ platform: topPlatforms[i][0] })} /></>}
+        {topStudios.length > 0 && <><Text style={[font.h2, { marginTop: space(2) }]}>{t('stats.topStudios')}</Text><Bars rows={topStudios} max={maxStudio} onOpen={(i) => library({ q: topStudios[i][0] })} /></>}
 
         {total === 0 && <Text style={[font.muted, { textAlign: 'center', marginTop: space(6) }]}>{t('games.emptyLibrary')}</Text>}
       </ScrollView>

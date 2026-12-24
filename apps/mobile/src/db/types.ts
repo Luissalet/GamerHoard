@@ -25,6 +25,8 @@ export interface ShowRow {
   steam_appid?: number | null;
   /** The user's own rating, 1-10 (shown as 5 stars with halves). */
   user_rating?: number | null;
+  /** Release date, YYYY-MM-DD, when it is known. */
+  released?: string | null;
   /** Free-form personal notes about the game. */
   notes?: string | null;
 }

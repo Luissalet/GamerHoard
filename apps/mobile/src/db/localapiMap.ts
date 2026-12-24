@@ -59,6 +59,6 @@ export function apiGameToRow(g: ApiGame): ShowRow {
     genres: genreNamesToIds(g.genres),
     owned_platforms: g.ownedPlatforms.length ? JSON.stringify(g.ownedPlatforms.map(platformSlug)) : null,
     platforms: g.platforms.length ? JSON.stringify(g.platforms.map(platformSlug)) : null,
-    playtime_minutes: g.playtimeMinutes || null, steam_appid: g.steamAppId, user_rating: g.rating, notes: g.notes || null,
+    playtime_minutes: g.playtimeMinutes || null, steam_appid: g.steamAppId, user_rating: g.rating, notes: g.notes || null, released: g.released,
   };
 }

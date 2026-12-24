@@ -18,6 +18,7 @@ import { searchMulti, searchPeople, trending, newReleases, popularList, topRated
 import { FriendsFeed } from '../../src/FriendsFeed';
 import { SkeletonRow, SkeletonGrid } from '../../src/Skeleton';
 import { asGame } from '../../src/asGame';
+import { familyWeb } from '../../src/FamilyRelated';
 
 const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const chunk = <T,>(arr: T[], n: number) => { const r: T[][] = []; for (let i = 0; i < arr.length; i += n) r.push(arr.slice(i, i + n)); return r; };
@@ -302,6 +303,7 @@ export default function ExploreScreen() {
         <NotificationBell style={{ marginHorizontal: space(4) }} />
       </View>
 
+      {familyWeb && rawgOk === false ? <Text style={[font.body, { paddingHorizontal: space(4), paddingTop: space(4) }]}>{t('explore.noKey')}</Text> : null}
       {!tmdbConfigured && !isCloud && <Text style={[font.muted, { padding: space(4) }]}>{t('explore.tmdbHint')}</Text>}
 
       {query.trim() ? (

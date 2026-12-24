@@ -7,6 +7,8 @@
 import 'intl-pluralrules';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { Platform } from 'react-native';
+import { BACKEND } from '../lib/backend';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import en from './en';
 import es from './es';
@@ -47,6 +49,8 @@ export async function loadStoredLanguage(): Promise<void> {
     if (saved && saved !== i18n.language && LANGS.some((l) => l.code === saved)) {
       await i18n.changeLanguage(saved);
     }
+    // The local web client starts in the language of the browser; the other builds start in English.
+    if (!saved && Platform.OS === 'web' && BACKEND === 'localapi' && /^es\b/i.test(navigator.language || '')) await i18n.changeLanguage('es');
   } catch {
     // ignore storage errors — keep the default language
   }

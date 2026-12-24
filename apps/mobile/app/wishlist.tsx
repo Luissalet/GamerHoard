@@ -5,12 +5,13 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { familyWeb, focusSection } from '../src/FamilyRelated';
-import { loadTrackedPurchases, loadWishlist, publishOrder, refreshOrderReceipts, type TrackedPurchaseOrder } from '../src/db/localapi';
+import { changeGameWish, loadTrackedPurchases, loadWishlist, publishOrder, refreshOrderReceipts, type TrackedPurchaseOrder } from '../src/db/localapi';
 import { PurchaseProgress } from '../src/PurchaseProgress';
 import { MemoryPublication } from '../src/MemoryPublication';
 import { colors, font, radius, space } from '../src/theme';
 import { useQuery } from '../src/useData';
 import { asGame } from '../src/asGame';
+import { AddLibraryGame } from '../src/AddLibraryGame';
 
 export default function WishlistScreen() {
   const router = useRouter();
@@ -57,6 +58,8 @@ function Wishes() {
           </Pressable>
         </View>
       ) : null}
+      {data ? <AddLibraryGame taken={(id) => data.items.some((item) => item.tvdbId === id)}
+        onAdd={async (id) => { await changeGameWish(id, { targetPrice: null, currency: 'EUR', url: '' }); setAttempt((n) => n + 1); }} /> : null}
       {data?.items.length === 0 ? <Text style={font.muted}>{t('wish.empty')}</Text> : null}
       {data?.items.map(({ gameId, title, tvdbId, wish }) => (
         <Pressable key={gameId} {...asGame(gameId, title)} accessibilityRole="link" onPress={() =>
@@ -69,6 +72,7 @@ function Wishes() {
               })}</Text>
             ) : null}
             {wish.url ? <Text style={font.muted} numberOfLines={1}>{wish.url}</Text> : null}
+            {wish.watchId ? <Text style={[font.muted, { color: colors.accent }]}>{i18n.language.startsWith('es') ? 'Precio vigilado' : 'Price watched'}</Text> : null}
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.accent} />
         </Pressable>

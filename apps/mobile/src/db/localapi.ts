@@ -198,6 +198,16 @@ export const loadJournal = ({ q, from, to, game, withReplay, offset, limit }: Jo
   return request<{ sessions: JournalSession[]; total: number; minutes: number; nextOffset: number | null }>('GET', '/api/sessions?' + params);
 };
 
+/** Every session of a stretch of time, newest first. */
+export async function loadSessionsBetween(from: string, to: string): Promise<JournalSession[]> {
+  const out: JournalSession[] = [];
+  for (let offset: number | null = 0; offset !== null && out.length < 5000;) {
+    const page: { sessions: JournalSession[]; nextOffset: number | null } = await loadJournal({ from, to, offset, limit: 100 });
+    out.push(...page.sessions);
+    offset = page.nextOffset;
+  }
+  return out;
+}
 export const loadJournalEntry = (game: string, session: string) =>
   request<JournalSession>('GET', '/api/sessions/entry?' + new URLSearchParams({ game, session }));
 export const publishJournalEntry = (id: string, sessionId: string, language: string, requestId: string) =>
