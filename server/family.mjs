@@ -9,6 +9,7 @@
 import * as famRelated from './hoard-commons/fam-related.js';
 import { reservationAddress, sessionAddress } from '../mcp/session-ref.mjs';
 import { activityDates } from './activity-memory.mjs';
+import { installKnown } from './hoard-commons/fam-known.js';
 import { installOpen } from './hoard-commons/fam-open.js';
 import { AGENDA_PATH, agendaAnswer, agendaError, installAgenda } from './hoard-link.js';
 import { gameUri } from '../mcp/library.mjs';
@@ -127,6 +128,7 @@ export function relatedReader(ask, now = Date.now) {
 export function installGameFamily(app, { library, ask = related, open = openTarget, timeoutS = 3.5, changePlan = null } = {}) {
   const read = relatedReader(ask);
   const panelScript = relatedScript();
+  installKnown(app, { scope: RELATED_SCOPE });   // related.js loads known.js from next to itself
   installOpen(app, { timeoutS: 3 });
   const gameOf = async (id) => (id ? findGame(await library.games(), id) : null);
   app.get(OPEN_GAME_PATH, async (req, res, next) => {
