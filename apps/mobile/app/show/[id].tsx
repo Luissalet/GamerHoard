@@ -235,7 +235,7 @@ function GameScreen({ id, family, section, planKey, reservationKey, deliveryId, 
   }
   if (!game) return <View style={s.center}><ActivityIndicator color={colors.accent} /></View>;
   const prColor = ({ watching: colors.accent, up_to_date: colors.success, finished: colors.purple, none: colors.surfaceAlt } as const)[pr.color];
-  const cover = game.poster ?? gameImg(det?.posterPath) ?? posterFor(game.tvdb_id);
+  const cover = game.poster ?? gameImg(det?.posterPath) ?? posterFor(game.title);
   const hero = gameImg(det?.backdrop) ?? cover;
   const hasDlc = (det?.dlcCount ?? 0) > 0;
   const cat = categoryOf(game);

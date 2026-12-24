@@ -48,7 +48,7 @@ function GameCell({ game, width, onPress, onLongPress }: { game: ShowRow; width:
       onHoverOut={() => setHover(false)}
     >
       <View>
-        <Image source={{ uri: game.poster ?? posterFor(game.tvdb_id) }} style={s.cover} contentFit="cover" transition={120} />
+        <Image source={{ uri: game.poster ?? posterFor(game.title) }} style={s.cover} contentFit="cover" transition={120} />
         {pr.color !== 'none' && (
           <View style={s.barTrack}><View style={{ height: 4, width: `${pr.frac * 100}%`, backgroundColor: barColor[pr.color] }} /></View>
         )}
@@ -68,7 +68,7 @@ function PlayingCard({ game, onPress, onLongPress }: { game: ShowRow; onPress: (
   const hours = game.playtime_minutes ? Math.round(game.playtime_minutes / 60) : null;
   return (
     <Pressable {...asGame(game.tvdb_id, game.title, game.family_uri)} style={{ width: 230 }} onPress={onPress} onLongPress={ownLongPress(onLongPress)} delayLongPress={350}>
-      <Image source={{ uri: game.poster ?? posterFor(game.tvdb_id) }} style={s.playingCover} contentFit="cover" transition={150} />
+      <Image source={{ uri: game.poster ?? posterFor(game.title) }} style={s.playingCover} contentFit="cover" transition={150} />
       <View style={s.playingBar}><View style={{ height: 4, width: `${Math.max(pr.frac * 100, 4)}%`, backgroundColor: barColor[pr.color] === 'transparent' ? colors.accent : barColor[pr.color] }} /></View>
       <Text style={[font.body, { fontWeight: '700', marginTop: 6 }]} numberOfLines={1}>{game.title}</Text>
       <Text style={[font.muted, { fontSize: 11, marginTop: 1 }]} numberOfLines={1}>

@@ -73,7 +73,7 @@ export function GameActionsModal({ game, onClose, onChanged }: {
       <Pressable style={s.overlay} onPress={onClose}>
         <Pressable style={s.sheet} onPress={(e) => e.stopPropagation()}>
           <View style={s.headRow}>
-            <Image source={{ uri: game.poster ?? posterFor(game.tvdb_id) }} style={s.cover} contentFit="cover" />
+            <Image source={{ uri: game.poster ?? posterFor(game.title) }} style={s.cover} contentFit="cover" />
             <View style={{ flex: 1, marginLeft: space(3) }}>
               <Text style={font.h2} numberOfLines={2}>{game.title}</Text>
               <Text style={[font.muted, { marginTop: 2 }]} numberOfLines={1}>

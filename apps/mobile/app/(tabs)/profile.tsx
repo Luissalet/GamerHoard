@@ -126,7 +126,7 @@ export default function ProfileScreen() {
           <>
             <SectionHeader title={t('profile.playing')} onPress={() => router.push('/')} />
             <DragScrollView contentContainerStyle={{ gap: space(3), paddingHorizontal: space(4) }}>
-              {playing.map((g) => <Thumb key={g.tvdb_id} uri={g.poster ?? posterFor(g.tvdb_id)} title={g.title} onPress={() => router.push(`/show/${g.tvdb_id}`)} />)}
+              {playing.map((g) => <Thumb key={g.tvdb_id} uri={g.poster ?? posterFor(g.title)} title={g.title} onPress={() => router.push(`/show/${g.tvdb_id}`)} />)}
             </DragScrollView>
           </>
         )}
@@ -135,7 +135,7 @@ export default function ProfileScreen() {
           <>
             <SectionHeader title={t('profile.favoriteGames')} icon="heart" iconColor={colors.danger} onPress={() => router.push({ pathname: '/', params: { fav: '1', ts: String(Date.now()) } })} />
             <DragScrollView contentContainerStyle={{ gap: space(3), paddingHorizontal: space(4) }}>
-              {favs.map((g) => <Thumb key={g.tvdb_id} uri={g.poster ?? posterFor(g.tvdb_id)} title={g.title} onPress={() => router.push(`/show/${g.tvdb_id}`)} />)}
+              {favs.map((g) => <Thumb key={g.tvdb_id} uri={g.poster ?? posterFor(g.title)} title={g.title} onPress={() => router.push(`/show/${g.tvdb_id}`)} />)}
             </DragScrollView>
           </>
         )}

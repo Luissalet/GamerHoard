@@ -88,7 +88,7 @@ export function NextGameModal({ visible, games, onClose, onChanged }: {
           {pick ? (
             <View style={{ alignItems: 'center' }}>
               <Pressable onPress={() => { onClose(); router.push(`/show/${pick.tvdb_id}`); }} style={{ width: '100%' }}>
-                <Image source={{ uri: pick.poster ?? posterFor(pick.tvdb_id) }} style={s.pickCover} contentFit="cover" transition={200} />
+                <Image source={{ uri: pick.poster ?? posterFor(pick.title) }} style={s.pickCover} contentFit="cover" transition={200} />
               </Pressable>
               <Text style={[font.h1, { marginTop: space(3), textAlign: 'center' }]} numberOfLines={2}>{pick.title}</Text>
               <Text style={[font.muted, { marginTop: 2 }]}>

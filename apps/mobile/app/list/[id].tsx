@@ -143,7 +143,7 @@ export default function ListDetail() {
           keyExtractor={(it, i) => `${it.kind}:${it.tvdb_id ?? it.uuid ?? i}`}
           contentContainerStyle={{ padding: gutter, paddingBottom: space(10) }}
           renderItem={({ item }) => {
-            const uri = item.poster ?? posterFor(item.kind === 'series' ? (item.tvdb_id ?? item.title) : item.title + (item.year ?? ''));
+            const uri = item.poster ?? posterFor(item.title + (item.year ?? ''));
             return (
               <Pressable accessibilityRole={editing ? 'button' : 'link'}
                 {...(item.kind === 'series' && item.tvdb_id != null ? asGame(item.tvdb_id, item.title) : {})}

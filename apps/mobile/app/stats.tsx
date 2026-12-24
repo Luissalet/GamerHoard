@@ -138,7 +138,7 @@ export default function StatsScreen() {
               {topRated.map((g, i) => (
                 <View key={g.tvdb_id} style={s.listRow}>
                   <Text style={s.rank}>{i + 1}</Text>
-                  <Image source={{ uri: g.poster ?? posterFor(g.tvdb_id) }} style={s.thumb} contentFit="cover" />
+                  <Image source={{ uri: g.poster ?? posterFor(g.title) }} style={s.thumb} contentFit="cover" />
                   <Text style={[font.body, { flex: 1 }]} numberOfLines={1}>{g.title}</Text>
                   <Text style={[font.muted, { color: colors.accent, fontWeight: '700' }]}>★ {g.user_rating}/10</Text>
                 </View>
@@ -154,7 +154,7 @@ export default function StatsScreen() {
               {mostDlc.map((g, i) => (
                 <View key={g.tvdb_id} style={s.listRow}>
                   <Text style={s.rank}>{i + 1}</Text>
-                  <Image source={{ uri: g.poster ?? posterFor(g.tvdb_id) }} style={s.thumb} contentFit="cover" />
+                  <Image source={{ uri: g.poster ?? posterFor(g.title) }} style={s.thumb} contentFit="cover" />
                   <Text style={[font.body, { flex: 1 }]} numberOfLines={1}>{g.title}</Text>
                   <Text style={[font.muted, { color: colors.accent, fontWeight: '700' }]}>{t('stats.dlcUnit', { n: g.watched_episodes })}</Text>
                 </View>
